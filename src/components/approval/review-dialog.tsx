@@ -297,6 +297,7 @@ function PreviewOrFiles({ post, clientName }: { post: Post; clientName?: string 
             media={(q.data ?? []).map((c) => ({ url: c.url, mime: c.file.mime_type, name: c.file.file_name }))}
             scheduledDate={post.scheduled_date}
             scheduledTime={post.scheduled_time}
+            published={post.status === "published"}
           />
         )
       ) : (

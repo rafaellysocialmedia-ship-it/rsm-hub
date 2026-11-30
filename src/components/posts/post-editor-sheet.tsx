@@ -222,7 +222,7 @@ export function PostEditorSheet({
 
   const creatives = usePostCreatives(post?.id);
   // Prévia ao lado em telas largas; no celular e em telas estreitas, aba "Prévia".
-  const wide = useMinWidth(1100);
+  const wide = useMinWidth(1280);
   const [mobileTab, setMobileTab] = useState<"edit" | "preview">("edit");
   // ---- Files & comments queries (only when editing)
   const {
@@ -1384,6 +1384,8 @@ export function PostEditorSheet({
             media={creatives.map((c) => ({ url: c.url, mime: c.file.mime_type, name: c.file.file_name }))}
             scheduledDate={form.scheduled_date}
             scheduledTime={form.scheduled_time}
+            published={form.status === "published"}
+            showMissingHandleHint
           />
         </aside>
       )}
@@ -1519,7 +1521,7 @@ export function PostEditorSheet({
             }}
             onPointerDownOutside={(event) => event.preventDefault()}
             className={cn(
-              "flex h-[100dvh] w-full max-w-none flex-col gap-0 overflow-hidden bg-card p-0 text-card-foreground sm:h-[min(90dvh,900px)] sm:w-[calc(100vw-3rem)] sm:max-w-[960px] sm:rounded-xl min-[1100px]:max-w-[1320px] [&>button]:hidden",
+              "flex h-[100dvh] w-full max-w-none flex-col gap-0 overflow-hidden bg-card p-0 text-card-foreground sm:h-[min(90dvh,900px)] sm:w-[calc(100vw-3rem)] sm:max-w-[960px] sm:rounded-xl xl:max-w-[1320px] [&>button]:hidden",
               maximized && "sm:h-[calc(100dvh-2rem)] sm:w-[calc(100vw-2rem)] sm:max-w-none",
             )}
           >
@@ -1539,7 +1541,7 @@ export function PostEditorSheet({
             if (!value) request(() => onOpenChange(false));
           }}
         >
-          <SheetContent className="w-full overflow-hidden p-0 sm:max-w-2xl min-[1100px]:max-w-[1100px]">{content}</SheetContent>
+          <SheetContent className="w-full overflow-hidden p-0 sm:max-w-2xl xl:max-w-[1180px]">{content}</SheetContent>
         </Sheet>
       )}
       <Dialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>

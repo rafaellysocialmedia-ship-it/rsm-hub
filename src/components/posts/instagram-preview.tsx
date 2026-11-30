@@ -41,6 +41,9 @@ type Props = {
   className?: string;
   /** Mostra a escolha de formato (Feed, Carrossel, Reels, Story). */
   allowKindSwitch?: boolean;
+  published?: boolean;
+  /** Equipe: avisa quando o @ não está cadastrado em Acessos. */
+  showMissingHandleHint?: boolean;
 };
 
 /**
@@ -58,6 +61,8 @@ export function InstagramPreview({
   scheduledTime,
   className,
   allowKindSwitch = true,
+  published = false,
+  showMissingHandleHint = false,
 }: Props) {
   const identity = useInstagramIdentity(clientId, clientName);
   const items = useMemo(
@@ -106,6 +111,8 @@ export function InstagramPreview({
           text={text}
           scheduledDate={scheduledDate}
           scheduledTime={scheduledTime}
+          published={published}
+          hint={showMissingHandleHint}
         />
       ) : kind === "reels" ? (
         <ReelsFrame identity={identity} items={meta} text={text} />
@@ -230,7 +237,11 @@ function FeedPost({
   text,
   scheduledDate,
   scheduledTime,
+  published,
+  hint,
 }: {
+  published?: boolean;
+  hint?: boolean;
   identity: IgIdentity;
   kind: "feed" | "carrossel";
   items: MediaMeta[];
@@ -290,7 +301,9 @@ function FeedPost({
           <Avatar identity={identity} />
           <div className="min-w-0 flex-1 leading-tight">
             <p className="truncate text-[13px] font-semibold">{displayName(identity)}</p>
-            {!identity.handle && <p className="truncate text-[11px] text-neutral-500">@ não cadastrado na ficha</p>}
+            {!identity.handle && hint && (
+              <p className="truncate text-[11px] text-neutral-500">@ não cadastrado em Acessos do cliente</p>
+            )}
           </div>
           <MoreHorizontal className="h-5 w-5 text-neutral-700" aria-hidden />
         </header>
@@ -361,7 +374,7 @@ function FeedPost({
           <Caption identity={identity} text={text} />
           {scheduledDate && (
             <p className="text-[10px] uppercase tracking-wide text-neutral-400">
-              Programado para {scheduledDate.split("-").reverse().join("/")}
+              {published ? "Publicado em" : "Programado para"} {scheduledDate.split("-").reverse().join("/")}
               {scheduledTime ? ` às ${scheduledTime.slice(0, 5)}` : ""}
             </p>
           )}
