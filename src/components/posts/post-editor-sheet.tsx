@@ -68,6 +68,8 @@ import { cn } from "@/lib/utils";
 import { Switch } from "@/components/ui/switch";
 import { PostBadges, useChangeReasons } from "./post-badges";
 import { InternalReviewPanel } from "./internal-review-panel";
+import { InstagramPreview } from "./instagram-preview";
+import { useMinWidth } from "@/hooks/use-min-width";
 import { sanitizeHtml } from "@/lib/sanitize";
 
 export type EditorController = {
@@ -219,6 +221,9 @@ export function PostEditorSheet({
     setForm((f) => ({ ...f, [k]: v as Post[K] }));
 
   const creatives = usePostCreatives(post?.id);
+  // Prévia ao lado em telas largas; no celular e em telas estreitas, aba "Prévia".
+  const wide = useMinWidth(1100);
+  const [mobileTab, setMobileTab] = useState<"edit" | "preview">("edit");
   // ---- Files & comments queries (only when editing)
   const {
     data: files = [],
@@ -659,7 +664,32 @@ export function PostEditorSheet({
         )}
       </Header>
 
-      <ScrollArea className={persistent ? "min-h-0 flex-1" : "h-[calc(100vh-9rem)]"}>
+      {!wide && (
+        <div
+          role="tablist"
+          aria-label="Editor e prévia"
+          className="flex shrink-0 gap-1 border-b border-border px-4 py-2"
+        >
+          {(["edit", "preview"] as const).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              role="tab"
+              aria-selected={mobileTab === tab}
+              onClick={() => setMobileTab(tab)}
+              className={cn(
+                "h-9 flex-1 rounded-md text-sm",
+                mobileTab === tab ? "bg-muted font-semibold text-foreground" : "text-muted-foreground",
+              )}
+            >
+              {tab === "edit" ? "Editar" : "Prévia"}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className={cn("flex min-h-0", persistent ? "flex-1" : "h-[calc(100vh-9rem)]")}>
+      {(wide || mobileTab === "edit") && (
+      <ScrollArea className="min-h-0 min-w-0 flex-1">
         {isEdit && (
           <div className="flex flex-wrap items-center gap-2 px-6 pt-3">
             <Button size="sm" variant="outline" onClick={() => setShowHistory(true)}>
@@ -1335,6 +1365,29 @@ export function PostEditorSheet({
           </details>
         </fieldset>
       </ScrollArea>
+      )}
+      {(wide || mobileTab === "preview") && (
+        <aside
+          aria-label="Prévia no Instagram"
+          className={cn(
+            "min-h-0 overflow-y-auto bg-muted/30 p-4",
+            wide ? "w-[400px] shrink-0 border-l border-border" : "flex-1",
+          )}
+        >
+          <h3 className="mb-3 text-sm font-semibold">Prévia</h3>
+          <InstagramPreview
+            clientId={form.client_id}
+            clientName={clients.find((c) => c.id === form.client_id)?.name}
+            format={form.format}
+            caption={form.caption}
+            hashtags={form.hashtags}
+            media={creatives.map((c) => ({ url: c.url, mime: c.file.mime_type, name: c.file.file_name }))}
+            scheduledDate={form.scheduled_date}
+            scheduledTime={form.scheduled_time}
+          />
+        </aside>
+      )}
+      </div>
 
       <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border bg-card px-6 py-3 pb-[max(.75rem,env(safe-area-inset-bottom))]">
         <p role="status" className="mr-auto text-xs text-muted-foreground">
@@ -1466,7 +1519,7 @@ export function PostEditorSheet({
             }}
             onPointerDownOutside={(event) => event.preventDefault()}
             className={cn(
-              "flex h-[100dvh] w-full max-w-none flex-col gap-0 overflow-hidden bg-card p-0 text-card-foreground sm:h-[min(90dvh,900px)] sm:w-[calc(100vw-3rem)] sm:max-w-[960px] sm:rounded-xl [&>button]:hidden",
+              "flex h-[100dvh] w-full max-w-none flex-col gap-0 overflow-hidden bg-card p-0 text-card-foreground sm:h-[min(90dvh,900px)] sm:w-[calc(100vw-3rem)] sm:max-w-[960px] sm:rounded-xl min-[1100px]:max-w-[1320px] [&>button]:hidden",
               maximized && "sm:h-[calc(100dvh-2rem)] sm:w-[calc(100vw-2rem)] sm:max-w-none",
             )}
           >
@@ -1486,7 +1539,7 @@ export function PostEditorSheet({
             if (!value) request(() => onOpenChange(false));
           }}
         >
-          <SheetContent className="w-full overflow-hidden p-0 sm:max-w-2xl">{content}</SheetContent>
+          <SheetContent className="w-full overflow-hidden p-0 sm:max-w-2xl min-[1100px]:max-w-[1100px]">{content}</SheetContent>
         </Sheet>
       )}
       <Dialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>

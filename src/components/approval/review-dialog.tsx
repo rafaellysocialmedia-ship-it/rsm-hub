@@ -29,6 +29,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { QueryState } from "@/components/workspace/account-panels";
 import { ReviewLinks } from "./review-links";
+import { InstagramPreview } from "@/components/posts/instagram-preview";
 import { useChangeReasons } from "@/components/posts/post-badges";
 export function invalidateReviews(qc: ReturnType<typeof useQueryClient>) {
   for (const key of [
@@ -172,7 +173,7 @@ export function ReviewDialog({
                 )}
               </div>
             )}
-            <CreativeStage postId={post.id} />
+            <PreviewOrFiles post={post} clientName={client.data?.name} />
             {["scheduled", "published"].includes(post.status) && (
               <p className="text-xs text-muted-foreground">
                 {post.publication_source === "manual"
@@ -263,6 +264,48 @@ export function ReviewDialog({
     </Dialog>
   );
 }
+/** Prévia no formato do Instagram (padrão) ou os arquivos em tamanho real. */
+function PreviewOrFiles({ post, clientName }: { post: Post; clientName?: string }) {
+  const [mode, setMode] = useState<"preview" | "files">("preview");
+  const q = usePostCreativeQuery(post.id);
+  return (
+    <section className="space-y-3">
+      <div role="tablist" aria-label="Como ver o conteúdo" className="inline-flex rounded-lg bg-muted p-1">
+        {(["preview", "files"] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            role="tab"
+            aria-selected={mode === m}
+            onClick={() => setMode(m)}
+            className={`h-8 rounded-md px-3 text-sm ${mode === m ? "bg-background font-semibold shadow-sm" : "text-muted-foreground"}`}
+          >
+            {m === "preview" ? "Prévia no Instagram" : "Arquivos originais"}
+          </button>
+        ))}
+      </div>
+      {mode === "preview" ? (
+        q.isLoading ? (
+          <MediaSkeleton className="h-80 w-full" />
+        ) : (
+          <InstagramPreview
+            clientId={post.client_id}
+            clientName={clientName}
+            format={post.format}
+            caption={post.caption}
+            hashtags={post.hashtags}
+            media={(q.data ?? []).map((c) => ({ url: c.url, mime: c.file.mime_type, name: c.file.file_name }))}
+            scheduledDate={post.scheduled_date}
+            scheduledTime={post.scheduled_time}
+          />
+        )
+      ) : (
+        <CreativeStage postId={post.id} />
+      )}
+    </section>
+  );
+}
+
 export function CreativeStage({ postId }: { postId: string }) {
   const q = usePostCreativeQuery(postId);
   const items = q.data ?? [];

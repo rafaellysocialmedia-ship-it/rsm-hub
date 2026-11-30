@@ -27,6 +27,7 @@ import { PostNetworkBadges } from "@/components/posts/post-network-badges";
 import { QueryState } from "./account-panels";
 import { statusMeta, postNetworks, POST_STATUS, matchesStageFilter, type Post } from "@/lib/posts";
 import { PostBadges } from "@/components/posts/post-badges";
+import { ProfileGrid } from "./profile-grid";
 export function ClientCalendarPage({
   clientId,
   defaultClientId,
@@ -41,7 +42,10 @@ export function ClientCalendarPage({
   /** Posts above the monthly plan; they get an "Extra" tag (team view only). */
   extraPostIds?: ReadonlySet<string>;
 }) {
-  const { user } = useAuth();
+  const { user, hasRole } = useAuth();
+  // Grade do perfil: na agenda de um cliente (ficha do cliente) ou no portal do próprio cliente.
+  const profileAvailable =
+    providedPosts === undefined && (!!clientId || !(hasRole("administrator") || hasRole("team")));
   const { today, zone } = useCalendarToday();
   const scope = `calendar:${user?.id}:${clientId ?? "all"}`;
   const [cursorText, setCursorText] = useStickyState(`${scope}:date`, "");
@@ -510,6 +514,7 @@ export function ClientCalendarPage({
                 { value: "day", label: "Dia" },
                 { value: "list", label: "Lista" },
                 { value: "grid", label: "Grade" },
+                ...(profileAvailable ? [{ value: "profile", label: "Grade do perfil" }] : []),
               ]
           ).map((mode) => (
             <Button
@@ -633,7 +638,15 @@ export function ClientCalendarPage({
         </p>
       )}
       <QueryState loading={!providedPosts && q.isLoading} error={q.error}>
-        {view === "month" || view === "week" || view === "day" ? (
+        {view === "profile" && profileAvailable ? (
+          <ProfileGrid
+            posts={all}
+            clientId={clientId}
+            today={today}
+            canEdit={workspace.canEdit}
+            onOpen={(p) => workspace.openPost(p)}
+          />
+        ) : view === "month" || view === "week" || view === "day" ? (
           <div className="w-full overflow-x-auto rounded-lg">
             <div
               className={`grid gap-1 rounded-lg border border-border/60 bg-muted/20 p-1 ${view === "day" || (isMobile && view === "week") ? "grid-cols-1" : "grid-cols-7"}`}
@@ -649,7 +662,7 @@ export function ClientCalendarPage({
             {list.map((p) => item(p, view === "grid", true))}
           </div>
         )}
-        {!list.length && (
+        {view !== "profile" && !list.length && (
           <p className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
             Nenhum conteúdo neste período com os filtros selecionados.
           </p>
