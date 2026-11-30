@@ -278,9 +278,17 @@ function PreviewOrFiles({ post, clientName }: { post: Post; clientName?: string 
             role="tab"
             aria-selected={mode === m}
             onClick={() => setMode(m)}
-            className={`h-8 rounded-md px-3 text-sm ${mode === m ? "bg-background font-semibold shadow-sm" : "text-muted-foreground"}`}
+            className={`h-8 whitespace-nowrap rounded-md px-3 text-sm ${mode === m ? "bg-background font-semibold shadow-sm" : "text-muted-foreground"}`}
           >
-            {m === "preview" ? "Prévia no Instagram" : "Arquivos originais"}
+            {m === "preview" ? (
+              <>
+                Prévia<span className="hidden sm:inline"> no Instagram</span>
+              </>
+            ) : (
+              <>
+                Arquivos<span className="hidden sm:inline"> originais</span>
+              </>
+            )}
           </button>
         ))}
       </div>

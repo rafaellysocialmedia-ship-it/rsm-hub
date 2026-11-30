@@ -288,7 +288,8 @@ function Tile({
       >
         <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", stage.dot)} aria-hidden />
         <span className="truncate">
-          {upcoming ? `${stageOf(post.status).label} · ${fmtDate(post)}` : `Publicado · ${fmtDate(post)}`}
+          <span className="hidden sm:inline">{upcoming ? stageOf(post.status).label : "Publicado"} · </span>
+          {fmtDate(post)}
         </span>
       </span>
       {draggable && (
