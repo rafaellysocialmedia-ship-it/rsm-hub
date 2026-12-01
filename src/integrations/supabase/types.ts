@@ -20,6 +20,7 @@ export type Database = {
       navigation_preferences: {Row:{user_id:string;sidebar_open:boolean;favorites:Json;calendar_density:string;calendar_filters_open:boolean};Insert:{user_id:string;sidebar_open?:boolean;favorites?:Json;calendar_density?:string;calendar_filters_open?:boolean};Update:{sidebar_open?:boolean;favorites?:Json;calendar_density?:string;calendar_filters_open?:boolean};Relationships:[]};
       approval_links: {Row:{id:string;kind:"post"|"month";client_id:string|null;month:string|null;post_id:string|null;revision:number|null;expires_at:string;revoked_at:string|null;created_at:string;created_by:string;token_hash:string};Insert:never;Update:{revoked_at?:string};Relationships:[]};
       approval_sends: {Row:{id:string;client_id:string;month:string;link_id:string|null;channel:"email"|"whatsapp";kind:"send"|"reminder";post_ids:string[];recipient:string|null;message:string|null;sent_by:string|null;sent_at:string;team_reminded_at:string|null;client_reminded_at:string|null};Insert:never;Update:never;Relationships:[]};
+      client_approvers: {Row:{id:string;client_id:string;name:string;whatsapp:string|null;created_at:string;created_by:string|null};Insert:{client_id:string;name:string;whatsapp?:string|null};Update:{name?:string;whatsapp?:string|null};Relationships:[]};
       meeting_recaps: { Row: MeetingRecap; Insert: Pick<MeetingRecap,"meeting_id"|"summary"> & Partial<MeetingRecap>; Update: Partial<MeetingRecap>; Relationships: [] };
       client_request_messages: { Row: RequestMessage; Insert: Pick<RequestMessage,"request_id"|"body"> & Partial<RequestMessage>; Update: Partial<RequestMessage>; Relationships: [] };
 
@@ -1063,6 +1064,7 @@ export type Database = {
         Row: {
           format_quotas: Json
           churned: boolean
+          is_internal: boolean
           churn_date: string | null
           churn_reason: string | null
           churn_notes: string | null
@@ -1105,6 +1107,7 @@ export type Database = {
         Insert: {
           format_quotas?: Json
           churned?: boolean
+          is_internal?: boolean
           churn_date?: string | null
           churn_reason?: string | null
           churn_notes?: string | null
@@ -1147,6 +1150,7 @@ export type Database = {
         Update: {
           format_quotas?: Json
           churned?: boolean
+          is_internal?: boolean
           churn_date?: string | null
           churn_reason?: string | null
           churn_notes?: string | null
@@ -3525,6 +3529,10 @@ export type Database = {
       approve_internal_review: {Args:{_post_id:string;_checklist:Json;_expected_updated_at?:string};Returns:Json};
       return_to_production: {Args:{_post_id:string;_comment:string};Returns:Json};
       public_review: {Args:{_token:string};Returns:Json};
+      public_link_meta: {Args:{_token:string;_name?:string};Returns:Json};
+      public_link_open: {Args:{_token:string;_visitor:string;_name?:string};Returns:undefined};
+      public_pilot_survey: {Args:{_token:string;_name:string;_had_doubt:boolean|null;_doubt_text:string|null;_ease:number|null;_would_use:string|null};Returns:undefined};
+      pilot_report: {Args:{_client_id:string};Returns:Json};
       public_decide: {Args:{_token:string;_post_id:string;_decision:Database["public"]["Enums"]["approval_decision"];_name:string;_feedback?:string;_expected_updated_at?:string};Returns:Json};
       public_approve_all: {Args:{_token:string;_name:string;_items:Json};Returns:number};
       create_month_link: {Args:{_client_id:string;_month:string;_days?:number};Returns:Json};

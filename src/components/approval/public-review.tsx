@@ -45,6 +45,28 @@ type ReviewData = {
 };
 
 const NAME_KEY = "rsm:aprovacao:nome";
+const VISITOR_KEY = "rsm:aprovacao:visitante";
+
+type LinkMeta = {
+  pilot: boolean;
+  handle?: string | null;
+  mine?: { post_id: string; decision: "approved" | "changes_requested" }[];
+  survey_done?: boolean;
+};
+
+/** Identificador anônimo deste navegador (só para contar quem abriu o link do piloto). */
+function visitorId() {
+  try {
+    let v = localStorage.getItem(VISITOR_KEY);
+    if (!v) {
+      v = crypto.randomUUID().replace(/-/g, "");
+      localStorage.setItem(VISITOR_KEY, v);
+    }
+    return v;
+  } catch {
+    return null;
+  }
+}
 
 function readName() {
   try {
@@ -108,6 +130,29 @@ export function PublicReview({ token }: { token: string }) {
   const [bulkError, setBulkError] = useState<string | null>(null);
 
   const data = q.data;
+  const ok = data?.state === "ok";
+  // Modo piloto (cliente interno), @ do Instagram e decisões já feitas por esta pessoa.
+  const meta = useQuery({
+    queryKey: ["public-review-meta", token, name],
+    enabled: ok,
+    queryFn: async () => {
+      const { data: m, error } = await supabase.rpc("public_link_meta", { _token: token, _name: name || undefined });
+      if (error) throw error;
+      return m as unknown as LinkMeta;
+    },
+  });
+  const pilot = !!meta.data?.pilot;
+  useEffect(() => {
+    if (!pilot) return;
+    const v = visitorId();
+    if (v) void supabase.rpc("public_link_open", { _token: token, _visitor: v, _name: name || undefined });
+  }, [pilot, token, name]);
+  useEffect(() => {
+    const mine = meta.data?.mine;
+    if (!pilot || !mine?.length) return;
+    setSession((s) => ({ ...Object.fromEntries(mine.map((d) => [d.post_id, d.decision])), ...s }));
+  }, [pilot, meta.data]);
+  const [surveySent, setSurveySent] = useState(false);
   const posts = useMemo(() => data?.posts ?? [], [data]);
   const pending = posts.filter((p) => !session[p.id]);
   const paths = useMemo(() => posts.flatMap((p) => p.files.map((f) => f.storage_path)), [posts]);
@@ -200,12 +245,20 @@ export function PublicReview({ token }: { token: string }) {
               <p className="text-sm text-muted-foreground">com ajuste</p>
             </div>
           </div>
-          {changesTotal > 0 && (
+          {changesTotal > 0 && !pilot && (
             <p className="text-sm text-muted-foreground">
               A equipe vai ajustar e te enviar a nova versão para aprovar.
             </p>
           )}
         </div>
+        {pilot && !meta.data?.survey_done && !surveySent && (
+          <PilotSurvey token={token} name={name} onDone={() => setSurveySent(true)} />
+        )}
+        {pilot && (surveySent || meta.data?.survey_done) && (
+          <p className="mx-auto max-w-md pb-10 text-center text-sm text-muted-foreground">
+            Obrigada pelas respostas! Elas ajudam a deixar a aprovação mais simples 💜
+          </p>
+        )}
       </Shell>
     );
   }
@@ -278,6 +331,7 @@ export function PublicReview({ token }: { token: string }) {
             className="underline underline-offset-2"
             onClick={() => {
               setName("");
+              setSession({});
             }}
           >
             trocar
@@ -300,7 +354,7 @@ export function PublicReview({ token }: { token: string }) {
             post={p}
             token={token}
             name={name}
-            client={data.client!}
+            client={{ ...data.client!, handle: meta.data?.handle ?? null }}
             permissions={data.permissions ?? { approve: true, request_changes: true }}
             urls={media.data}
             decided={session[p.id]}
@@ -360,7 +414,7 @@ function PostCard({
   post: LinkPost;
   token: string;
   name: string;
-  client: NonNullable<ReviewData["client"]>;
+  client: NonNullable<ReviewData["client"]> & { handle?: string | null };
   permissions: { approve: boolean; request_changes: boolean };
   urls?: Map<string, string | null>;
   decided?: "approved" | "changes_requested";
@@ -421,7 +475,7 @@ function PostCard({
       {!decided && (
         <div className="bg-muted/30 px-3 py-4">
           <InstagramPreview
-            identity={{ name: client.name, handle: null, logo: client.logo ?? null }}
+            identity={{ name: client.name, handle: client.handle ?? null, logo: client.logo ?? null }}
             format={post.format}
             caption={post.caption}
             hashtags={post.hashtags}
@@ -530,5 +584,119 @@ function StateCard({
       <p className="text-muted-foreground">{text}</p>
       {action}
     </div>
+  );
+}
+
+/** Pesquisa rápida do piloto (só cliente interno). Todas as perguntas são opcionais. */
+function PilotSurvey({ token, name, onDone }: { token: string; name: string; onDone: () => void }) {
+  const [hadDoubt, setHadDoubt] = useState<boolean | null>(null);
+  const [doubtText, setDoubtText] = useState("");
+  const [ease, setEase] = useState<number | null>(null);
+  const [wouldUse, setWouldUse] = useState<"sim" | "talvez" | "nao" | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const empty = hadDoubt === null && !doubtText.trim() && ease === null && wouldUse === null;
+
+  const send = async () => {
+    setBusy(true);
+    setError(null);
+    const { error } = await supabase.rpc("public_pilot_survey", {
+      _token: token,
+      _name: name,
+      _had_doubt: hadDoubt,
+      _doubt_text: doubtText.trim() || null,
+      _ease: ease,
+      _would_use: wouldUse,
+    });
+    setBusy(false);
+    if (error) {
+      setError(friendlyError(error.message));
+      return;
+    }
+    onDone();
+  };
+
+  const chip = (active: boolean) =>
+    cn(
+      "min-h-11 rounded-xl border px-3 text-sm font-medium transition-colors",
+      active ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted",
+    );
+
+  return (
+    <section aria-labelledby="pilot-survey" className="mx-auto max-w-md space-y-6 rounded-2xl border bg-card p-5 mb-10">
+      <div>
+        <h2 id="pilot-survey" className="text-lg font-semibold">3 perguntas rápidas (opcional)</h2>
+        <p className="text-sm text-muted-foreground">Leva menos de 1 minuto e me ajuda muito.</p>
+      </div>
+
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium">1. Em algum momento você ficou em dúvida sobre o que fazer?</legend>
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" className={chip(hadDoubt === true)} aria-pressed={hadDoubt === true} onClick={() => setHadDoubt(hadDoubt === true ? null : true)}>
+            Sim
+          </button>
+          <button type="button" className={chip(hadDoubt === false)} aria-pressed={hadDoubt === false} onClick={() => setHadDoubt(hadDoubt === false ? null : false)}>
+            Não
+          </button>
+        </div>
+        <Textarea
+          rows={2}
+          className="text-base"
+          aria-label="Conte onde ficou em dúvida"
+          placeholder={hadDoubt ? "Onde você ficou em dúvida?" : "Quer comentar algo? (opcional)"}
+          value={doubtText}
+          onChange={(e) => setDoubtText(e.target.value)}
+        />
+      </fieldset>
+
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium">2. De 0 a 10, quão fácil foi?</legend>
+        <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-11">
+          {Array.from({ length: 11 }, (_, n) => (
+            <button
+              key={n}
+              type="button"
+              className={cn(chip(ease === n), "px-0 tabular-nums")}
+              aria-pressed={ease === n}
+              aria-label={`Nota ${n}`}
+              onClick={() => setEase(ease === n ? null : n)}
+            >
+              {n}
+            </button>
+          ))}
+        </div>
+        <div className="flex justify-between text-xs text-muted-foreground">
+          <span>0 = muito difícil</span>
+          <span>10 = muito fácil</span>
+        </div>
+      </fieldset>
+
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium">3. Você usaria isso em vez do WhatsApp?</legend>
+        <div className="grid grid-cols-3 gap-2">
+          {(
+            [
+              ["sim", "Sim"],
+              ["talvez", "Talvez"],
+              ["nao", "Não"],
+            ] as const
+          ).map(([v, label]) => (
+            <button key={v} type="button" className={chip(wouldUse === v)} aria-pressed={wouldUse === v} onClick={() => setWouldUse(wouldUse === v ? null : v)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+      <Button className="h-12 w-full text-base" onClick={send} disabled={busy || empty}>
+        {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+        Enviar respostas
+      </Button>
+    </section>
   );
 }

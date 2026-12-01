@@ -33,7 +33,7 @@ export function PostBalanceCard({ clientId, canEdit }: Props) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("clients")
-        .select("monthly_post_quota,start_date")
+        .select("monthly_post_quota,start_date,is_internal")
         .eq("id", clientId)
         .maybeSingle();
       if (error) throw error;
@@ -99,6 +99,14 @@ export function PostBalanceCard({ clientId, canEdit }: Props) {
   const preview = summary.contracted + summary.previous + value - summary.used;
   const pct =
     summary.available > 0 ? Math.min(100, Math.round((summary.used / summary.available) * 100)) : 0;
+
+  if (client?.is_internal) {
+    return (
+      <div className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
+        Cliente interno: não tem saldo de posts do plano.
+      </div>
+    );
+  }
 
   return (
     <Card className="shadow-soft">

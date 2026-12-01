@@ -160,7 +160,7 @@ function FinancePage() {
     queryKey: ["finance", "clients"],
     enabled: isStaff,
     queryFn: async () => {
-      const { data, error } = await supabase.from("clients").select("id, name").order("name");
+      const { data, error } = await supabase.from("clients").select("id, name").eq("is_internal", false).order("name");
       if (error) throw error;
       return (data ?? []) as { id: string; name: string }[];
     },

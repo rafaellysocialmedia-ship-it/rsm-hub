@@ -204,9 +204,14 @@ function ClientMasterPage() {
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-xl font-semibold tracking-tight">{client.name}</h1>
               <StatusBadge status={client.status} />
+              {client.is_internal && (
+                <span className="rounded-full border border-violet-300 bg-violet-50 px-2 py-0.5 text-xs font-medium text-violet-800 dark:bg-violet-950/40 dark:text-violet-200">
+                  Cliente interno
+                </span>
+              )}
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
-              {client.plan || "Plano a definir"} · {client.segment || "Sem segmento"}
+              {client.is_internal ? "Fora do faturamento e do saldo de posts" : client.plan || "Plano a definir"} · {client.segment || "Sem segmento"}
             </p>
             {tab !== "overview" && !client.churned && headerAlerts.length > 0 && (
               <button

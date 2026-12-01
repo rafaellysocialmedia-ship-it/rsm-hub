@@ -70,6 +70,7 @@ function PostsControl() {
       const { data, error } = await supabase
         .from("clients")
         .select("id,name,status,monthly_post_quota,start_date")
+        .eq("is_internal", false)
         .eq("status", "active")
         .eq("churned", false)
         .order("name");

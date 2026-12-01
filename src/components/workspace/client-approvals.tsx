@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import { SendToClientButton } from "@/components/approval/send-to-client-dialog";
 import { ApprovalMetrics } from "@/components/approval/approval-metrics";
 import { MonthLinks } from "@/components/approval/month-links";
+import { PilotPanel } from "@/components/approval/pilot-panel";
 export function ClientPortal({
   defaultTab = "pending",
   clientId,
@@ -131,6 +132,7 @@ export function ClientPortal({
           )}
         </div>
       </header>
+      {staff && clientId && <PilotPanel clientId={clientId} />}
       {staff && clientId && <ApprovalMetrics clientId={clientId} />}
       {staff && clientId && <MonthLinks clientId={clientId} />}
       <div className="flex flex-wrap gap-3">

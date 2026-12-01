@@ -91,6 +91,7 @@ export function useFinanceClients() {
       const { data, error } = await supabase
         .from("clients")
         .select("id, name, status, plan")
+        .eq("is_internal", false)
         .order("name");
       if (error) throw error;
       return data ?? [];
