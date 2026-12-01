@@ -145,7 +145,8 @@ export function PublicReview({ token }: { token: string }) {
   useEffect(() => {
     if (!pilot) return;
     const v = visitorId();
-    if (v) void supabase.rpc("public_link_open", { _token: token, _visitor: v, _name: name || undefined });
+    // O cliente do Supabase só envia a chamada quando ela é aguardada (then).
+    if (v) void supabase.rpc("public_link_open", { _token: token, _visitor: v, _name: name || undefined }).then(() => undefined);
   }, [pilot, token, name]);
   useEffect(() => {
     const mine = meta.data?.mine;
