@@ -13,6 +13,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ReviewTokenRouteImport } from './routes/review.$token'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as AuthenticatedSplatRouteImport } from './routes/_authenticated/$'
 import { Route as AuthenticatedTrafegoIndexRouteImport } from './routes/_authenticated/trafego.index'
@@ -22,10 +23,11 @@ import { Route as AuthenticatedPortalIndexRouteImport } from './routes/_authenti
 import { Route as AuthenticatedInicioIndexRouteImport } from './routes/_authenticated/inicio.index'
 import { Route as AuthenticatedFinanceiroIndexRouteImport } from './routes/_authenticated/financeiro.index'
 import { Route as AuthenticatedClientesIndexRouteImport } from './routes/_authenticated/clientes.index'
+import { Route as ApiApprovalSendEmailRouteImport } from './routes/api/approval/send-email'
+import { Route as ApiApprovalRemindersRouteImport } from './routes/api/approval/reminders'
 import { Route as AuthenticatedTrafegoMetricasRouteImport } from './routes/_authenticated/trafego.metricas'
 import { Route as AuthenticatedTrafegoLandingPagesRouteImport } from './routes/_authenticated/trafego.landing-pages'
 import { Route as AuthenticatedTrafegoCrmRouteImport } from './routes/_authenticated/trafego.crm'
-import { Route as AuthenticatedReviewTokenRouteImport } from './routes/_authenticated/review.$token'
 import { Route as AuthenticatedRelatoriosMensalRouteImport } from './routes/_authenticated/relatorios.mensal'
 import { Route as AuthenticatedPortalCalendarRouteImport } from './routes/_authenticated/portal.calendar'
 import { Route as AuthenticatedInicioReunioesRouteImport } from './routes/_authenticated/inicio.reunioes'
@@ -77,6 +79,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReviewTokenRoute = ReviewTokenRouteImport.update({
+  id: '/review/$token',
+  path: '/review/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiChatRoute = ApiChatRouteImport.update({
@@ -131,6 +138,16 @@ const AuthenticatedClientesIndexRoute =
     path: '/clientes/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiApprovalSendEmailRoute = ApiApprovalSendEmailRouteImport.update({
+  id: '/api/approval/send-email',
+  path: '/api/approval/send-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiApprovalRemindersRoute = ApiApprovalRemindersRouteImport.update({
+  id: '/api/approval/reminders',
+  path: '/api/approval/reminders',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedTrafegoMetricasRoute =
   AuthenticatedTrafegoMetricasRouteImport.update({
     id: '/trafego/metricas',
@@ -148,12 +165,6 @@ const AuthenticatedTrafegoCrmRoute = AuthenticatedTrafegoCrmRouteImport.update({
   path: '/trafego/crm',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedReviewTokenRoute =
-  AuthenticatedReviewTokenRouteImport.update({
-    id: '/review/$token',
-    path: '/review/$token',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedRelatoriosMensalRoute =
   AuthenticatedRelatoriosMensalRouteImport.update({
     id: '/relatorios/mensal',
@@ -358,6 +369,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/$': typeof AuthenticatedSplatRoute
   '/api/chat': typeof ApiChatRoute
+  '/review/$token': typeof ReviewTokenRoute
   '/clientes/$clientId': typeof AuthenticatedClientesClientIdRoute
   '/clientes/comercial': typeof AuthenticatedClientesComercialRoute
   '/clientes/retencao': typeof AuthenticatedClientesRetencaoRoute
@@ -381,10 +393,11 @@ export interface FileRoutesByFullPath {
   '/inicio/reunioes': typeof AuthenticatedInicioReunioesRoute
   '/portal/calendar': typeof AuthenticatedPortalCalendarRoute
   '/relatorios/mensal': typeof AuthenticatedRelatoriosMensalRoute
-  '/review/$token': typeof AuthenticatedReviewTokenRoute
   '/trafego/crm': typeof AuthenticatedTrafegoCrmRoute
   '/trafego/landing-pages': typeof AuthenticatedTrafegoLandingPagesRoute
   '/trafego/metricas': typeof AuthenticatedTrafegoMetricasRoute
+  '/api/approval/reminders': typeof ApiApprovalRemindersRoute
+  '/api/approval/send-email': typeof ApiApprovalSendEmailRoute
   '/clientes/': typeof AuthenticatedClientesIndexRoute
   '/financeiro/': typeof AuthenticatedFinanceiroIndexRoute
   '/inicio/': typeof AuthenticatedInicioIndexRoute
@@ -409,6 +422,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/$': typeof AuthenticatedSplatRoute
   '/api/chat': typeof ApiChatRoute
+  '/review/$token': typeof ReviewTokenRoute
   '/clientes/$clientId': typeof AuthenticatedClientesClientIdRoute
   '/clientes/comercial': typeof AuthenticatedClientesComercialRoute
   '/clientes/retencao': typeof AuthenticatedClientesRetencaoRoute
@@ -431,10 +445,11 @@ export interface FileRoutesByTo {
   '/inicio/reunioes': typeof AuthenticatedInicioReunioesRoute
   '/portal/calendar': typeof AuthenticatedPortalCalendarRoute
   '/relatorios/mensal': typeof AuthenticatedRelatoriosMensalRoute
-  '/review/$token': typeof AuthenticatedReviewTokenRoute
   '/trafego/crm': typeof AuthenticatedTrafegoCrmRoute
   '/trafego/landing-pages': typeof AuthenticatedTrafegoLandingPagesRoute
   '/trafego/metricas': typeof AuthenticatedTrafegoMetricasRoute
+  '/api/approval/reminders': typeof ApiApprovalRemindersRoute
+  '/api/approval/send-email': typeof ApiApprovalSendEmailRoute
   '/clientes': typeof AuthenticatedClientesIndexRoute
   '/financeiro': typeof AuthenticatedFinanceiroIndexRoute
   '/inicio': typeof AuthenticatedInicioIndexRoute
@@ -461,6 +476,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/$': typeof AuthenticatedSplatRoute
   '/api/chat': typeof ApiChatRoute
+  '/review/$token': typeof ReviewTokenRoute
   '/_authenticated/clientes/$clientId': typeof AuthenticatedClientesClientIdRoute
   '/_authenticated/clientes/comercial': typeof AuthenticatedClientesComercialRoute
   '/_authenticated/clientes/retencao': typeof AuthenticatedClientesRetencaoRoute
@@ -484,10 +500,11 @@ export interface FileRoutesById {
   '/_authenticated/inicio/reunioes': typeof AuthenticatedInicioReunioesRoute
   '/_authenticated/portal/calendar': typeof AuthenticatedPortalCalendarRoute
   '/_authenticated/relatorios/mensal': typeof AuthenticatedRelatoriosMensalRoute
-  '/_authenticated/review/$token': typeof AuthenticatedReviewTokenRoute
   '/_authenticated/trafego/crm': typeof AuthenticatedTrafegoCrmRoute
   '/_authenticated/trafego/landing-pages': typeof AuthenticatedTrafegoLandingPagesRoute
   '/_authenticated/trafego/metricas': typeof AuthenticatedTrafegoMetricasRoute
+  '/api/approval/reminders': typeof ApiApprovalRemindersRoute
+  '/api/approval/send-email': typeof ApiApprovalSendEmailRoute
   '/_authenticated/clientes/': typeof AuthenticatedClientesIndexRoute
   '/_authenticated/financeiro/': typeof AuthenticatedFinanceiroIndexRoute
   '/_authenticated/inicio/': typeof AuthenticatedInicioIndexRoute
@@ -514,6 +531,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/$'
     | '/api/chat'
+    | '/review/$token'
     | '/clientes/$clientId'
     | '/clientes/comercial'
     | '/clientes/retencao'
@@ -537,10 +555,11 @@ export interface FileRouteTypes {
     | '/inicio/reunioes'
     | '/portal/calendar'
     | '/relatorios/mensal'
-    | '/review/$token'
     | '/trafego/crm'
     | '/trafego/landing-pages'
     | '/trafego/metricas'
+    | '/api/approval/reminders'
+    | '/api/approval/send-email'
     | '/clientes/'
     | '/financeiro/'
     | '/inicio/'
@@ -565,6 +584,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/$'
     | '/api/chat'
+    | '/review/$token'
     | '/clientes/$clientId'
     | '/clientes/comercial'
     | '/clientes/retencao'
@@ -587,10 +607,11 @@ export interface FileRouteTypes {
     | '/inicio/reunioes'
     | '/portal/calendar'
     | '/relatorios/mensal'
-    | '/review/$token'
     | '/trafego/crm'
     | '/trafego/landing-pages'
     | '/trafego/metricas'
+    | '/api/approval/reminders'
+    | '/api/approval/send-email'
     | '/clientes'
     | '/financeiro'
     | '/inicio'
@@ -616,6 +637,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/$'
     | '/api/chat'
+    | '/review/$token'
     | '/_authenticated/clientes/$clientId'
     | '/_authenticated/clientes/comercial'
     | '/_authenticated/clientes/retencao'
@@ -639,10 +661,11 @@ export interface FileRouteTypes {
     | '/_authenticated/inicio/reunioes'
     | '/_authenticated/portal/calendar'
     | '/_authenticated/relatorios/mensal'
-    | '/_authenticated/review/$token'
     | '/_authenticated/trafego/crm'
     | '/_authenticated/trafego/landing-pages'
     | '/_authenticated/trafego/metricas'
+    | '/api/approval/reminders'
+    | '/api/approval/send-email'
     | '/_authenticated/clientes/'
     | '/_authenticated/financeiro/'
     | '/_authenticated/inicio/'
@@ -668,6 +691,9 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiChatRoute: typeof ApiChatRoute
+  ReviewTokenRoute: typeof ReviewTokenRoute
+  ApiApprovalRemindersRoute: typeof ApiApprovalRemindersRoute
+  ApiApprovalSendEmailRoute: typeof ApiApprovalSendEmailRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -698,6 +724,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/review/$token': {
+      id: '/review/$token'
+      path: '/review/$token'
+      fullPath: '/review/$token'
+      preLoaderRoute: typeof ReviewTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/chat': {
@@ -763,6 +796,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedClientesIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/approval/send-email': {
+      id: '/api/approval/send-email'
+      path: '/api/approval/send-email'
+      fullPath: '/api/approval/send-email'
+      preLoaderRoute: typeof ApiApprovalSendEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/approval/reminders': {
+      id: '/api/approval/reminders'
+      path: '/api/approval/reminders'
+      fullPath: '/api/approval/reminders'
+      preLoaderRoute: typeof ApiApprovalRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/trafego/metricas': {
       id: '/_authenticated/trafego/metricas'
       path: '/trafego/metricas'
@@ -782,13 +829,6 @@ declare module '@tanstack/react-router' {
       path: '/trafego/crm'
       fullPath: '/trafego/crm'
       preLoaderRoute: typeof AuthenticatedTrafegoCrmRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/review/$token': {
-      id: '/_authenticated/review/$token'
-      path: '/review/$token'
-      fullPath: '/review/$token'
-      preLoaderRoute: typeof AuthenticatedReviewTokenRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/relatorios/mensal': {
@@ -1069,7 +1109,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedInicioReunioesRoute: typeof AuthenticatedInicioReunioesRoute
   AuthenticatedPortalCalendarRoute: typeof AuthenticatedPortalCalendarRoute
   AuthenticatedRelatoriosMensalRoute: typeof AuthenticatedRelatoriosMensalRoute
-  AuthenticatedReviewTokenRoute: typeof AuthenticatedReviewTokenRoute
   AuthenticatedTrafegoCrmRoute: typeof AuthenticatedTrafegoCrmRoute
   AuthenticatedTrafegoLandingPagesRoute: typeof AuthenticatedTrafegoLandingPagesRoute
   AuthenticatedTrafegoMetricasRoute: typeof AuthenticatedTrafegoMetricasRoute
@@ -1122,7 +1161,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedInicioReunioesRoute: AuthenticatedInicioReunioesRoute,
   AuthenticatedPortalCalendarRoute: AuthenticatedPortalCalendarRoute,
   AuthenticatedRelatoriosMensalRoute: AuthenticatedRelatoriosMensalRoute,
-  AuthenticatedReviewTokenRoute: AuthenticatedReviewTokenRoute,
   AuthenticatedTrafegoCrmRoute: AuthenticatedTrafegoCrmRoute,
   AuthenticatedTrafegoLandingPagesRoute: AuthenticatedTrafegoLandingPagesRoute,
   AuthenticatedTrafegoMetricasRoute: AuthenticatedTrafegoMetricasRoute,
@@ -1158,6 +1196,9 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiChatRoute: ApiChatRoute,
+  ReviewTokenRoute: ReviewTokenRoute,
+  ApiApprovalRemindersRoute: ApiApprovalRemindersRoute,
+  ApiApprovalSendEmailRoute: ApiApprovalSendEmailRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

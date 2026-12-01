@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { ApprovalLinkSettings } from "@/components/approval/approval-link-settings";
 
 const TOGGLES: { key: string; label: string; desc: string }[] = [
   {key:"can_view_finance",label:"Financeiro no portal",desc:"Libera cobranças e valores desta conta."},
@@ -47,7 +48,7 @@ export function PortalSettingsCard({ clientId }: { clientId: string }) {
   });
 
   const update = useMutation({
-    mutationFn: async (patch: Record<string, boolean>) => {
+    mutationFn: async (patch: Record<string, boolean | string | null>) => {
       const { error } = await supabase
         .from("client_portal_settings")
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -93,6 +94,8 @@ export function PortalSettingsCard({ clientId }: { clientId: string }) {
             </div>
           );
         })}
+        <Separator className="my-3" />
+        <ApprovalLinkSettings clientId={clientId} settings={settings ?? null} onChange={(patch) => update.mutate(patch)} saving={update.isPending} />
       </CardContent>
     </Card>
   );

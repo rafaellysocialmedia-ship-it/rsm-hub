@@ -29,6 +29,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { QueryState } from "@/components/workspace/account-panels";
 import { ReviewLinks } from "./review-links";
+import { ExternalDecisionForm } from "./external-decision-form";
+import { CHANNEL_LABEL } from "@/lib/approval-message";
 import { InstagramPreview } from "@/components/posts/instagram-preview";
 import { useChangeReasons } from "@/components/posts/post-badges";
 export function invalidateReviews(qc: ReturnType<typeof useQueryClient>) {
@@ -200,6 +202,7 @@ export function ReviewDialog({
             )}
             <ReviewHistory postId={post.id} />
             <PostTextVersions postId={post.id} />
+            {staff && post.status === "review" && <ExternalDecisionForm post={post} />}
             {staff && <ReviewLinks post={post} />}
           </div>
           <aside className="border-t bg-card p-4 lg:overflow-y-auto lg:border-l lg:border-t-0 lg:p-5">
@@ -567,6 +570,9 @@ function ReviewHistory({ postId }: { postId: string }) {
         feedback: string | null;
         actor_name: string | null;
         created_at: string;
+        channel?: "portal" | "link" | "equipe" | null;
+        external_source?: string | null;
+        note?: string | null;
         snapshot: { caption?: string; files: { storage_path: string; file_name: string }[] };
       }[];
     },
@@ -588,7 +594,13 @@ function ReviewHistory({ postId }: { postId: string }) {
             <p className="mt-1 text-muted-foreground">
               {e.actor_name ?? "Aprovador da conta"} ·{" "}
               {new Date(e.created_at).toLocaleString("pt-BR")}
+              {e.channel && (
+                <span className="ml-2 inline-flex rounded-full border px-2 py-0.5 text-xs">
+                  {e.channel === "equipe" ? `Recebido por fora${e.external_source ? ` · ${e.external_source}` : ""}` : CHANNEL_LABEL[e.channel]}
+                </span>
+              )}
             </p>
+            {e.note && <p className="mt-1 text-xs text-muted-foreground">Observação: {e.note}</p>}
             {e.feedback && <p className="mt-2 whitespace-pre-wrap">{e.feedback}</p>}
             <details className="mt-2">
               <summary className="cursor-pointer text-primary">Conteúdo desta decisão</summary>

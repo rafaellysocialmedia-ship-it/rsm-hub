@@ -44,6 +44,8 @@ type Props = {
   published?: boolean;
   /** Equipe: avisa quando o @ não está cadastrado em Acessos. */
   showMissingHandleHint?: boolean;
+  /** Identidade já conhecida (ex.: link público, sem acesso à ficha). */
+  identity?: IgIdentity;
 };
 
 /**
@@ -63,8 +65,10 @@ export function InstagramPreview({
   allowKindSwitch = true,
   published = false,
   showMissingHandleHint = false,
+  identity: identityOverride,
 }: Props) {
-  const identity = useInstagramIdentity(clientId, clientName);
+  const fetched = useInstagramIdentity(identityOverride ? null : clientId, clientName);
+  const identity = identityOverride ?? fetched;
   const items = useMemo(
     () =>
       media

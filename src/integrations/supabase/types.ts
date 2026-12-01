@@ -18,7 +18,8 @@ export type Database = {
   public: {
     Tables: {
       navigation_preferences: {Row:{user_id:string;sidebar_open:boolean;favorites:Json;calendar_density:string;calendar_filters_open:boolean};Insert:{user_id:string;sidebar_open?:boolean;favorites?:Json;calendar_density?:string;calendar_filters_open?:boolean};Update:{sidebar_open?:boolean;favorites?:Json;calendar_density?:string;calendar_filters_open?:boolean};Relationships:[]};
-      approval_links: {Row:{id:string;post_id:string;revision:number;expires_at:string;revoked_at:string|null;created_at:string;created_by:string;token_hash:string};Insert:never;Update:{revoked_at?:string};Relationships:[]};
+      approval_links: {Row:{id:string;kind:"post"|"month";client_id:string|null;month:string|null;post_id:string|null;revision:number|null;expires_at:string;revoked_at:string|null;created_at:string;created_by:string;token_hash:string};Insert:never;Update:{revoked_at?:string};Relationships:[]};
+      approval_sends: {Row:{id:string;client_id:string;month:string;link_id:string|null;channel:"email"|"whatsapp";kind:"send"|"reminder";post_ids:string[];recipient:string|null;message:string|null;sent_by:string|null;sent_at:string;team_reminded_at:string|null;client_reminded_at:string|null};Insert:never;Update:never;Relationships:[]};
       meeting_recaps: { Row: MeetingRecap; Insert: Pick<MeetingRecap,"meeting_id"|"summary"> & Partial<MeetingRecap>; Update: Partial<MeetingRecap>; Relationships: [] };
       client_request_messages: { Row: RequestMessage; Insert: Pick<RequestMessage,"request_id"|"body"> & Partial<RequestMessage>; Update: Partial<RequestMessage>; Relationships: [] };
 
@@ -753,6 +754,9 @@ export type Database = {
         Row: {
           can_view_finance: boolean
           can_upload_materials: boolean
+          require_login_to_approve: boolean
+          reminder_email_enabled: boolean
+          approval_message: string | null
 
           can_approve: boolean
           can_comment: boolean
@@ -770,6 +774,9 @@ export type Database = {
         Insert: {
           can_view_finance?: boolean
           can_upload_materials?: boolean
+          require_login_to_approve?: boolean
+          reminder_email_enabled?: boolean
+          approval_message?: string | null
 
           can_approve?: boolean
           can_comment?: boolean
@@ -787,6 +794,9 @@ export type Database = {
         Update: {
           can_view_finance?: boolean
           can_upload_materials?: boolean
+          require_login_to_approve?: boolean
+          reminder_email_enabled?: boolean
+          approval_message?: string | null
 
           can_approve?: boolean
           can_comment?: boolean
@@ -3514,6 +3524,15 @@ export type Database = {
       content_flow_settings: {Args:Record<PropertyKey,never>;Returns:Json};
       approve_internal_review: {Args:{_post_id:string;_checklist:Json;_expected_updated_at?:string};Returns:Json};
       return_to_production: {Args:{_post_id:string;_comment:string};Returns:Json};
+      public_review: {Args:{_token:string};Returns:Json};
+      public_decide: {Args:{_token:string;_post_id:string;_decision:Database["public"]["Enums"]["approval_decision"];_name:string;_feedback?:string;_expected_updated_at?:string};Returns:Json};
+      public_approve_all: {Args:{_token:string;_name:string;_items:Json};Returns:number};
+      create_month_link: {Args:{_client_id:string;_month:string;_days?:number};Returns:Json};
+      log_approval_send: {Args:{_client_id:string;_month:string;_link_id:string|null;_channel:string;_recipient:string|null;_message:string;_kind?:string};Returns:string};
+      record_external_decision: {Args:{_post_id:string;_decision:Database["public"]["Enums"]["approval_decision"];_source:string;_note?:string;_feedback?:string};Returns:Json};
+      approval_metrics: {Args:{_client_id:string};Returns:Json};
+      due_client_reminders: {Args:{_key:string};Returns:Json};
+      log_client_reminder: {Args:{_key:string;_send_id:string;_link_id:string;_recipient:string};Returns:undefined};
       get_approval_link_post: {Args:{_token:string};Returns:Json};
       decide_approval_link: {Args:{_token:string;_expected_updated_at:string;_decision:Database["public"]["Enums"]["approval_decision"];_feedback?:string};Returns:Json};
       get_post_review_history: {Args:{_post_id:string};Returns:Json};

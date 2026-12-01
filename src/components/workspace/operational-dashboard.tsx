@@ -1,3 +1,4 @@
+import { ApprovalFollowUps } from "@/components/approval/approval-follow-ups";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -241,6 +242,7 @@ export function OperationalDashboard({ name }: { name: string }) {
           <Link to="/clientes">Gerenciar clientes e histórico</Link>
         </Button>
       </header>
+      <ApprovalFollowUps />
       <QueryState loading={q.isLoading} error={q.error}>
         {(() => {
           // Cards que pedem ação: só aparecem em destaque quando há algo a fazer.

@@ -18,6 +18,9 @@ import { QueryState } from "./account-panels";
 import { statusMeta, postNetworks, matchesStageFilter, type Post } from "@/lib/posts";
 import { PostBadges, useChangeReasons } from "@/components/posts/post-badges";
 import { toast } from "sonner";
+import { SendToClientButton } from "@/components/approval/send-to-client-dialog";
+import { ApprovalMetrics } from "@/components/approval/approval-metrics";
+import { MonthLinks } from "@/components/approval/month-links";
 export function ClientPortal({
   defaultTab = "pending",
   clientId,
@@ -121,8 +124,15 @@ export function ClientPortal({
             Abra a prévia para conferir a arte, a legenda e conversar com a equipe.
           </p>
         </div>
-        <span className="text-sm text-muted-foreground">{list.length} conteúdo(s)</span>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-sm text-muted-foreground">{list.length} conteúdo(s)</span>
+          {staff && (clientId || accountFilter) && (q.data ?? []).some((p) => p.status === "review" && p.client_id === (clientId || accountFilter)) && (
+            <SendToClientButton clientId={(clientId || accountFilter)!} />
+          )}
+        </div>
       </header>
+      {staff && clientId && <ApprovalMetrics clientId={clientId} />}
+      {staff && clientId && <MonthLinks clientId={clientId} />}
       <div className="flex flex-wrap gap-3">
         {staff && !clientId && (
           <select

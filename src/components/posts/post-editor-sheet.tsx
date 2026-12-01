@@ -68,6 +68,7 @@ import { cn } from "@/lib/utils";
 import { Switch } from "@/components/ui/switch";
 import { PostBadges, useChangeReasons } from "./post-badges";
 import { InternalReviewPanel } from "./internal-review-panel";
+import { SendToClientButton } from "@/components/approval/send-to-client-dialog";
 import { InstagramPreview } from "./instagram-preview";
 import { useMinWidth } from "@/hooks/use-min-width";
 import { sanitizeHtml } from "@/lib/sanitize";
@@ -789,6 +790,12 @@ export function PostEditorSheet({
                 <p className="mt-2 text-xs text-muted-foreground">
                   Faça o ajuste e envie para a revisão interna.
                 </p>
+              </div>
+            )}
+            {isEdit && post && baseline.current.status === "review" && post.client_id && (isAdmin || hasRole("team")) && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-violet-200 bg-violet-50 p-3 text-sm">
+                <p className="text-violet-900">Este post está em Aprovação do cliente. Envie o link do mês para o cliente aprovar.</p>
+                <SendToClientButton clientId={post.client_id} size="sm" />
               </div>
             )}
             {isEdit && post && baseline.current.status === "editing" && !readOnly && (
