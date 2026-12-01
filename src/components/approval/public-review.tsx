@@ -235,7 +235,7 @@ export function PublicReview({ token }: { token: string }) {
               onChange={(e) => setNameDraft(e.target.value)}
               autoComplete="name"
               className="h-12 text-base"
-              placeholder="Ex.: Amélia Rosa"
+              placeholder="Ex.: Maria Souza"
               autoFocus
             />
           </label>
