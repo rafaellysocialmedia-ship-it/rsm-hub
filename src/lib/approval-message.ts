@@ -68,7 +68,11 @@ export function fillMessage(
     .replaceAll("{mes}", vars.mes)
     .replaceAll("{quantidade}", String(vars.quantidade))
     .replaceAll("{link}", vars.link)
-    .replaceAll("{prazo}", vars.prazo);
+    .replaceAll("{prazo}", vars.prazo)
+    // Singular quando for 1: "São 1 posts" → "É 1 post", "faltam 1 posts" → "falta 1 post".
+    .replace(/São 1 posts/g, "É 1 post")
+    .replace(/faltam 1 posts/g, "falta 1 post")
+    .replace(/\b1 posts\b/g, "1 post");
 }
 
 /** Número para o wa.me: só dígitos, com 55 quando faltar o país. */
