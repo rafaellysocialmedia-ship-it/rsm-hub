@@ -309,7 +309,7 @@ export function PublicReview({ token }: { token: string }) {
           />
         ))}
       </ol>
-      {pending.length > 1 && (data.permissions?.approve ?? true) && (
+      {pending.length > 0 && (data.permissions?.approve ?? true) && (
         <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 p-3 pb-[max(.75rem,env(safe-area-inset-bottom))] backdrop-blur">
           <div className="mx-auto max-w-xl">
             {bulkError && <p className="mb-2 text-sm text-destructive">{bulkError}</p>}
