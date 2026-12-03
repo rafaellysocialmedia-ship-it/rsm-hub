@@ -23,6 +23,10 @@ import { Route as AuthenticatedPortalIndexRouteImport } from './routes/_authenti
 import { Route as AuthenticatedInicioIndexRouteImport } from './routes/_authenticated/inicio.index'
 import { Route as AuthenticatedFinanceiroIndexRouteImport } from './routes/_authenticated/financeiro.index'
 import { Route as AuthenticatedClientesIndexRouteImport } from './routes/_authenticated/clientes.index'
+import { Route as ApiInstagramSyncRouteImport } from './routes/api/instagram/sync'
+import { Route as ApiInstagramStatusRouteImport } from './routes/api/instagram/status'
+import { Route as ApiInstagramConnectUrlRouteImport } from './routes/api/instagram/connect-url'
+import { Route as ApiInstagramCallbackRouteImport } from './routes/api/instagram/callback'
 import { Route as ApiApprovalSendEmailRouteImport } from './routes/api/approval/send-email'
 import { Route as ApiApprovalRemindersRouteImport } from './routes/api/approval/reminders'
 import { Route as AuthenticatedTrafegoMetricasRouteImport } from './routes/_authenticated/trafego.metricas'
@@ -138,6 +142,26 @@ const AuthenticatedClientesIndexRoute =
     path: '/clientes/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiInstagramSyncRoute = ApiInstagramSyncRouteImport.update({
+  id: '/api/instagram/sync',
+  path: '/api/instagram/sync',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInstagramStatusRoute = ApiInstagramStatusRouteImport.update({
+  id: '/api/instagram/status',
+  path: '/api/instagram/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInstagramConnectUrlRoute = ApiInstagramConnectUrlRouteImport.update({
+  id: '/api/instagram/connect-url',
+  path: '/api/instagram/connect-url',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInstagramCallbackRoute = ApiInstagramCallbackRouteImport.update({
+  id: '/api/instagram/callback',
+  path: '/api/instagram/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiApprovalSendEmailRoute = ApiApprovalSendEmailRouteImport.update({
   id: '/api/approval/send-email',
   path: '/api/approval/send-email',
@@ -398,6 +422,10 @@ export interface FileRoutesByFullPath {
   '/trafego/metricas': typeof AuthenticatedTrafegoMetricasRoute
   '/api/approval/reminders': typeof ApiApprovalRemindersRoute
   '/api/approval/send-email': typeof ApiApprovalSendEmailRoute
+  '/api/instagram/callback': typeof ApiInstagramCallbackRoute
+  '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
+  '/api/instagram/status': typeof ApiInstagramStatusRoute
+  '/api/instagram/sync': typeof ApiInstagramSyncRoute
   '/clientes/': typeof AuthenticatedClientesIndexRoute
   '/financeiro/': typeof AuthenticatedFinanceiroIndexRoute
   '/inicio/': typeof AuthenticatedInicioIndexRoute
@@ -450,6 +478,10 @@ export interface FileRoutesByTo {
   '/trafego/metricas': typeof AuthenticatedTrafegoMetricasRoute
   '/api/approval/reminders': typeof ApiApprovalRemindersRoute
   '/api/approval/send-email': typeof ApiApprovalSendEmailRoute
+  '/api/instagram/callback': typeof ApiInstagramCallbackRoute
+  '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
+  '/api/instagram/status': typeof ApiInstagramStatusRoute
+  '/api/instagram/sync': typeof ApiInstagramSyncRoute
   '/clientes': typeof AuthenticatedClientesIndexRoute
   '/financeiro': typeof AuthenticatedFinanceiroIndexRoute
   '/inicio': typeof AuthenticatedInicioIndexRoute
@@ -505,6 +537,10 @@ export interface FileRoutesById {
   '/_authenticated/trafego/metricas': typeof AuthenticatedTrafegoMetricasRoute
   '/api/approval/reminders': typeof ApiApprovalRemindersRoute
   '/api/approval/send-email': typeof ApiApprovalSendEmailRoute
+  '/api/instagram/callback': typeof ApiInstagramCallbackRoute
+  '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
+  '/api/instagram/status': typeof ApiInstagramStatusRoute
+  '/api/instagram/sync': typeof ApiInstagramSyncRoute
   '/_authenticated/clientes/': typeof AuthenticatedClientesIndexRoute
   '/_authenticated/financeiro/': typeof AuthenticatedFinanceiroIndexRoute
   '/_authenticated/inicio/': typeof AuthenticatedInicioIndexRoute
@@ -560,6 +596,10 @@ export interface FileRouteTypes {
     | '/trafego/metricas'
     | '/api/approval/reminders'
     | '/api/approval/send-email'
+    | '/api/instagram/callback'
+    | '/api/instagram/connect-url'
+    | '/api/instagram/status'
+    | '/api/instagram/sync'
     | '/clientes/'
     | '/financeiro/'
     | '/inicio/'
@@ -612,6 +652,10 @@ export interface FileRouteTypes {
     | '/trafego/metricas'
     | '/api/approval/reminders'
     | '/api/approval/send-email'
+    | '/api/instagram/callback'
+    | '/api/instagram/connect-url'
+    | '/api/instagram/status'
+    | '/api/instagram/sync'
     | '/clientes'
     | '/financeiro'
     | '/inicio'
@@ -666,6 +710,10 @@ export interface FileRouteTypes {
     | '/_authenticated/trafego/metricas'
     | '/api/approval/reminders'
     | '/api/approval/send-email'
+    | '/api/instagram/callback'
+    | '/api/instagram/connect-url'
+    | '/api/instagram/status'
+    | '/api/instagram/sync'
     | '/_authenticated/clientes/'
     | '/_authenticated/financeiro/'
     | '/_authenticated/inicio/'
@@ -694,6 +742,10 @@ export interface RootRouteChildren {
   ReviewTokenRoute: typeof ReviewTokenRoute
   ApiApprovalRemindersRoute: typeof ApiApprovalRemindersRoute
   ApiApprovalSendEmailRoute: typeof ApiApprovalSendEmailRoute
+  ApiInstagramCallbackRoute: typeof ApiInstagramCallbackRoute
+  ApiInstagramConnectUrlRoute: typeof ApiInstagramConnectUrlRoute
+  ApiInstagramStatusRoute: typeof ApiInstagramStatusRoute
+  ApiInstagramSyncRoute: typeof ApiInstagramSyncRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -795,6 +847,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/clientes/'
       preLoaderRoute: typeof AuthenticatedClientesIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/instagram/sync': {
+      id: '/api/instagram/sync'
+      path: '/api/instagram/sync'
+      fullPath: '/api/instagram/sync'
+      preLoaderRoute: typeof ApiInstagramSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/instagram/status': {
+      id: '/api/instagram/status'
+      path: '/api/instagram/status'
+      fullPath: '/api/instagram/status'
+      preLoaderRoute: typeof ApiInstagramStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/instagram/connect-url': {
+      id: '/api/instagram/connect-url'
+      path: '/api/instagram/connect-url'
+      fullPath: '/api/instagram/connect-url'
+      preLoaderRoute: typeof ApiInstagramConnectUrlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/instagram/callback': {
+      id: '/api/instagram/callback'
+      path: '/api/instagram/callback'
+      fullPath: '/api/instagram/callback'
+      preLoaderRoute: typeof ApiInstagramCallbackRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/approval/send-email': {
       id: '/api/approval/send-email'
@@ -1199,6 +1279,10 @@ const rootRouteChildren: RootRouteChildren = {
   ReviewTokenRoute: ReviewTokenRoute,
   ApiApprovalRemindersRoute: ApiApprovalRemindersRoute,
   ApiApprovalSendEmailRoute: ApiApprovalSendEmailRoute,
+  ApiInstagramCallbackRoute: ApiInstagramCallbackRoute,
+  ApiInstagramConnectUrlRoute: ApiInstagramConnectUrlRoute,
+  ApiInstagramStatusRoute: ApiInstagramStatusRoute,
+  ApiInstagramSyncRoute: ApiInstagramSyncRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,4 +1,7 @@
 import { calendarDateLabel } from "@/lib/calendar-period";
+import { useInstagramResults } from "@/components/instagram/use-instagram-results";
+import { LinkReview } from "@/components/instagram/link-review";
+import { fmtWhen } from "@/components/instagram/metrics";
 import { EmptyState } from "@/components/empty-state";
 import { CardsSkeleton } from "@/components/skeletons";
 import { createFileRoute } from "@tanstack/react-router";
@@ -106,8 +109,10 @@ function AnalyticsPage() {
 
   const metricByPost = useMemo(() => {
     const m = new Map<string, Metric>();
+    // A métrica importada do Instagram tem prioridade sobre o registro manual.
     metrics.forEach((x) => {
-      if (!m.has(x.post_id)) m.set(x.post_id, x);
+      const cur = m.get(x.post_id);
+      if (!cur || (x.source === "instagram" && cur.source !== "instagram")) m.set(x.post_id, x);
     });
     return m;
   }, [metrics]);
@@ -144,6 +149,25 @@ function AnalyticsPage() {
 
   const clientMap = useMemo(() => new Map(clients.map((c) => [c.id, c.name])), [clients]);
 
+  // Lote 11: com Instagram conectado, os 4 números do topo vêm da importação.
+  const imported = useInstagramResults(clientFilter === "all" ? null : clientFilter, period);
+  const connected = imported.data?.connectedClients ?? new Set<string>();
+  const top = useMemo(() => {
+    const manualPosts = filteredPosts.filter((p) => !p.client_id || !connected.has(p.client_id));
+    const ids = new Set(manualPosts.map((p) => p.id));
+    const rel = [...metricByPost.values()].filter((m) => ids.has(m.post_id) && m.source !== "instagram");
+    const sum = (k: keyof Metric) => rel.reduce((acc, m) => acc + ((m[k] as number) ?? 0), 0);
+    const i = imported.data;
+    return {
+      reach: (i?.reach ?? 0) + sum("reach"),
+      engagement: (i?.engagement ?? 0) + sum("likes") + sum("comments") + sum("shares") + sum("saves"),
+      followers: connected.size ? (i?.followers ?? 0) : sum("followers_gained"),
+      posts: (i?.posts ?? 0) + manualPosts.length,
+      hasData: rel.length > 0 || (i?.posts ?? 0) > 0,
+      mode: connected.size === 0 ? "manual" : manualPosts.length > 0 && clientFilter === "all" ? "mixed" : "instagram",
+    };
+  }, [filteredPosts, connected, metricByPost, imported.data, clientFilter]);
+
   const weekStart = useMemo(() => {
     const d = new Date();
     d.setDate(d.getDate() - 7);
@@ -169,7 +193,7 @@ function AnalyticsPage() {
           <h1 className="text-2xl font-semibold tracking-tight">Resultados</h1>
           <p className="text-sm text-muted-foreground">
             {isStaff
-              ? "Registre as métricas de cada publicação para acompanhar o alcance real."
+              ? "Métricas importadas do Instagram; registro manual só para quem não conectou."
               : "Métricas dos seus posts publicados."}
           </p>
         </div>
@@ -222,7 +246,7 @@ function AnalyticsPage() {
       </div>
       {metricsLoading || postsLoading ? (
         <CardsSkeleton count={4} />
-      ) : totals.postsWithData === 0 ? (
+      ) : !top.hasData ? (
         // Sem métricas: um aviso com a ação, em vez de 10 cards com traço.
         <EmptyState
           icon={BarChart3}
@@ -235,35 +259,26 @@ function AnalyticsPage() {
       ) : (
         <div className="space-y-3">
           {/* No topo, só os 4 números principais; o restante fica em "Ver mais métricas". */}
+          <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            {top.mode !== "manual" && (
+              <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/5 text-emerald-700 dark:text-emerald-300">
+                Importado do Instagram · atualizado {fmtWhen(imported.data?.lastUpdate)}
+              </Badge>
+            )}
+            {top.mode !== "instagram" && <Badge variant="outline">Manual</Badge>}
+            {top.mode === "mixed" && <span>Clientes sem Instagram conectado entram com o registro manual.</span>}
+          </p>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <MetricCard hasData={top.hasData} icon={Eye} label="Alcance" value={top.reach} tone="text-sky-500" />
+          <MetricCard hasData={top.hasData} icon={TrendingUp} label="Engajamento" value={top.engagement} tone="text-primary" />
           <MetricCard
-            hasData={totals.postsWithData > 0}
-            icon={Eye}
-            label="Alcance"
-            value={totals.reach}
-            tone="text-sky-500"
-          />
-          <MetricCard
-            hasData={totals.postsWithData > 0}
-            icon={TrendingUp}
-            label="Engajamento"
-            value={totals.engagement}
-            tone="text-primary"
-          />
-          <MetricCard
-            hasData={totals.postsWithData > 0}
+            hasData={top.hasData}
             icon={Users}
-            label="Seguidores"
-            value={totals.followers}
+            label={top.mode === "manual" ? "Seguidores ganhos" : "Seguidores"}
+            value={top.followers}
             tone="text-amber-500"
           />
-          <MetricCard
-            hasData
-            icon={LayoutList}
-            label="Publicações"
-            value={filteredPosts.length}
-            tone="text-brand-accent"
-          />
+          <MetricCard hasData icon={LayoutList} label="Publicações" value={top.posts} tone="text-brand-accent" />
           </div>
           <Button variant="ghost" size="sm" onClick={() => setShowMore((v) => !v)} aria-expanded={showMore}>
             {showMore ? "Ver menos métricas" : "Ver mais métricas"}
@@ -462,8 +477,23 @@ function AnalyticsPage() {
                       {p.scheduled_date && <span>· {calendarDateLabel(p.scheduled_date)}</span>}
                     </div>
                   </div>
+                  {m && (
+                    <Badge
+                      variant="outline"
+                      className={m.source === "instagram" ? "border-emerald-500/30 text-emerald-700 dark:text-emerald-300" : ""}
+                      title={m.source === "instagram" ? "Importado do Instagram" : "Registrado à mão"}
+                    >
+                      {m.source === "instagram" ? `Instagram · ${fmtWhen(m.collected_at)}` : "Manual"}
+                    </Badge>
+                  )}
                   {m ? (
                     <div className="hidden gap-4 text-xs text-muted-foreground md:flex">
+                      {m.views != null && (
+                        <span title="Visualizações">
+                          <BarChart3 className="mr-1 inline h-3 w-3" />
+                          {m.views.toLocaleString("pt-BR")}
+                        </span>
+                      )}
                       <span>
                         <Eye className="mr-1 inline h-3 w-3" />
                         {m.reach.toLocaleString("pt-BR")}
@@ -482,7 +512,7 @@ function AnalyticsPage() {
                       Sem métricas
                     </Badge>
                   )}
-                  {isStaff && (
+                  {isStaff && !(p.client_id && connected.has(p.client_id)) && (
                     <Button
                       size="sm"
                       variant="outline"
@@ -503,6 +533,17 @@ function AnalyticsPage() {
           )}
         </CardContent>
       </Card>
+
+      {isStaff && connected.size > 0 && (
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">Instagram: vínculos e posts fora do RSM</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <LinkReview clientId={clientFilter === "all" ? undefined : clientFilter} />
+          </CardContent>
+        </Card>
+      )}
 
       {editingPost && (
         <MetricsDialog

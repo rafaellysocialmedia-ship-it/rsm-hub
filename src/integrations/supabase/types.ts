@@ -21,6 +21,9 @@ export type Database = {
       approval_links: {Row:{id:string;kind:"post"|"month";client_id:string|null;month:string|null;post_id:string|null;revision:number|null;expires_at:string;revoked_at:string|null;created_at:string;created_by:string;token_hash:string};Insert:never;Update:{revoked_at?:string};Relationships:[]};
       approval_sends: {Row:{id:string;client_id:string;month:string;link_id:string|null;channel:"email"|"whatsapp";kind:"send"|"reminder";post_ids:string[];recipient:string|null;message:string|null;sent_by:string|null;sent_at:string;team_reminded_at:string|null;client_reminded_at:string|null};Insert:never;Update:never;Relationships:[]};
       client_approvers: {Row:{id:string;client_id:string;name:string;whatsapp:string|null;created_at:string;created_by:string|null};Insert:{client_id:string;name:string;whatsapp?:string|null};Update:{name?:string;whatsapp?:string|null};Relationships:[]};
+      instagram_connections: {Row:{id:string;client_id:string;ig_user_id:string;username:string|null;name:string|null;account_type:string|null;profile_picture_url:string|null;followers_count:number|null;media_count:number|null;status:"active"|"expired"|"error"|"disconnected";last_error:string|null;token_expires_at:string|null;token_refreshed_at:string|null;connected_by:string|null;connected_at:string;last_sync_at:string|null;backfill_done:boolean;alerted_at:string|null};Insert:never;Update:never;Relationships:[]};
+      instagram_media: {Row:{id:string;connection_id:string;client_id:string;post_id:string|null;link_status:"linked"|"suggested"|"external";link_source:string|null;suggested_post_id:string|null;media_type:string|null;media_product_type:string|null;caption:string|null;permalink:string|null;thumbnail_url:string|null;posted_at:string|null;metrics:Json;metrics_updated_at:string|null;next_sync_at:string|null;created_at:string};Insert:never;Update:never;Relationships:[]};
+      instagram_account_daily: {Row:{connection_id:string;client_id:string;day:string;followers:number|null;reach:number|null;views:number|null;profile_views:number|null;updated_at:string};Insert:never;Update:never;Relationships:[]};
       meeting_recaps: { Row: MeetingRecap; Insert: Pick<MeetingRecap,"meeting_id"|"summary"> & Partial<MeetingRecap>; Update: Partial<MeetingRecap>; Relationships: [] };
       client_request_messages: { Row: RequestMessage; Insert: Pick<RequestMessage,"request_id"|"body"> & Partial<RequestMessage>; Update: Partial<RequestMessage>; Relationships: [] };
 
@@ -2667,6 +2670,10 @@ export type Database = {
           reach: number
           saves: number
           shares: number
+          source: string
+          views: number | null
+          total_interactions: number | null
+          follows: number | null
           updated_at: string
           video_views: number
         }
@@ -2687,6 +2694,10 @@ export type Database = {
           reach?: number
           saves?: number
           shares?: number
+          source?: string
+          views?: number | null
+          total_interactions?: number | null
+          follows?: number | null
           updated_at?: string
           video_views?: number
         }
@@ -2707,6 +2718,10 @@ export type Database = {
           reach?: number
           saves?: number
           shares?: number
+          source?: string
+          views?: number | null
+          total_interactions?: number | null
+          follows?: number | null
           updated_at?: string
           video_views?: number
         }
@@ -2764,6 +2779,8 @@ export type Database = {
           publication_source: string | null
           extra_request_id: string | null
           in_recording: boolean
+          instagram_media_id: string | null
+          instagram_permalink: string | null
           content_revision: number
           caption: string | null
           client_id: string | null
@@ -2796,6 +2813,8 @@ export type Database = {
           publication_source?: string | null
           extra_request_id?: string | null
           in_recording?: boolean
+          instagram_media_id?: string | null
+          instagram_permalink?: string | null
           content_revision?: number
           caption?: string | null
           client_id?: string | null
@@ -2828,6 +2847,8 @@ export type Database = {
           publication_source?: string | null
           extra_request_id?: string | null
           in_recording?: boolean
+          instagram_media_id?: string | null
+          instagram_permalink?: string | null
           content_revision?: number
           caption?: string | null
           client_id?: string | null
@@ -3529,6 +3550,16 @@ export type Database = {
       approve_internal_review: {Args:{_post_id:string;_checklist:Json;_expected_updated_at?:string};Returns:Json};
       return_to_production: {Args:{_post_id:string;_comment:string};Returns:Json};
       public_review: {Args:{_token:string};Returns:Json};
+      ig_begin_connect: {Args:{_client_id:string};Returns:string};
+      ig_state_client: {Args:{_state:string};Returns:string|null};
+      ig_complete_connect: {Args:{_state:string;_profile:Json;_token_enc:string;_expires_in:number;_origin?:string};Returns:string};
+      ig_disconnect: {Args:{_client_id:string};Returns:undefined};
+      ig_request_sync: {Args:{_client_id:string;_origin?:string};Returns:undefined};
+      ig_sync_work: {Args:{_key:string;_connection_id?:string};Returns:Json};
+      ig_sync_save: {Args:{_key:string;_payload:Json};Returns:Json};
+      ig_continue: {Args:{_key:string;_connection_id:string;_origin?:string};Returns:undefined};
+      ig_confirm_link: {Args:{_media_id:string;_post_id:string|null};Returns:undefined};
+      set_post_instagram_link: {Args:{_post_id:string;_permalink:string};Returns:undefined};
       public_link_meta: {Args:{_token:string;_name?:string};Returns:Json};
       public_link_open: {Args:{_token:string;_visitor:string;_name?:string};Returns:undefined};
       public_pilot_survey: {Args:{_token:string;_name:string;_had_doubt:boolean|null;_doubt_text:string|null;_ease:number|null;_would_use:string|null};Returns:undefined};

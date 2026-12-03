@@ -3,6 +3,8 @@ import { ClientSwitcher } from "@/components/navigation/client-switcher";
 import { Deliveries } from "@/components/workspace/deliveries";
 import { toast } from "sonner";
 import { GroupedNavigation, profileGroups } from "@/components/workspace/grouped-navigation";
+import { InstagramConnectionCard } from "@/components/instagram/instagram-connection";
+import { ClientResultsSummary } from "@/components/instagram/client-results-summary";
 import { ClientCalendarPage } from "@/components/workspace/client-calendar";
 import { ClientPortal } from "@/components/workspace/client-approvals";
 import { AccountHeaderFacts } from "@/components/workspace/account-header-facts";
@@ -90,8 +92,13 @@ export const Route = createFileRoute("/_authenticated/clientes/$clientId")({
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(params.clientId))
       throw redirect({ to: "/clientes", replace: true });
   },
-  validateSearch: (search: Record<string, unknown>): { tab?: string } => ({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { tab?: string; secao?: string; ig?: string; motivo?: string } => ({
     tab: typeof search.tab === "string" ? search.tab : undefined,
+    secao: typeof search.secao === "string" ? search.secao : undefined,
+    ig: typeof search.ig === "string" ? search.ig : undefined,
+    motivo: typeof search.motivo === "string" ? search.motivo : undefined,
   }),
   head: () => ({
     meta: [
@@ -125,7 +132,7 @@ function ClientMasterPage() {
   const canEdit = hasRole("administrator") || hasRole("team");
   const isAdmin = hasRole("administrator");
   const viewAs = useStartViewAs();
-  const { tab: requestedTab } = Route.useSearch();
+  const { tab: requestedTab, secao, ig: igResult, motivo: igReason } = Route.useSearch();
   const navigate = Route.useNavigate();
   const tab = requestedTab || "overview";
   const setTab = (value: string) => {
@@ -135,7 +142,7 @@ function ClientMasterPage() {
   const [postOpen, setPostOpen] = useState(false);
   const [meetingOpen, setMeetingOpen] = useState(false);
   const [taskOpen, setTaskOpen] = useState(false);
-  const [settingsTab, setSettingsTab] = useState("info");
+  const [settingsTab, setSettingsTab] = useState(secao || "info");
   const openSettings = (section: string) => {
     setSettingsTab(section);
     setTab("settings");
@@ -384,6 +391,7 @@ function ClientMasterPage() {
           <ContractsCard clientId={client.id} />
         </TabsContent>
         <TabsContent value="reports" className="mt-5 space-y-5">
+          <ClientResultsSummary clientId={client.id} onConnect={() => openSettings("integrations")} />
           <MonthlyReports
             clientId={client.id}
             clientName={client.name}
@@ -462,7 +470,8 @@ function ClientMasterPage() {
             <TabsContent value="assets">
               <DigitalAssetsTab clientId={client.id} canEdit={canEdit} />
             </TabsContent>
-            <TabsContent value="integrations">
+            <TabsContent value="integrations" className="space-y-4">
+              <InstagramConnectionCard clientId={client.id} clientName={client.name} igResult={igResult} igReason={igReason} />
               <IntegrationsTab clientId={client.id} />
             </TabsContent>
             <TabsContent value="portal">
@@ -507,7 +516,7 @@ const SETTINGS_SECTIONS = [
   { value: "team", label: "Equipe", description: "Quem da RSM trabalha nesta conta" },
   { value: "accounts", label: "Acessos", description: "Redes sociais e contas do cliente (sem senhas)" },
   { value: "assets", label: "Ativos digitais", description: "Landing pages, domínios, hospedagem e pixels" },
-  { value: "integrations", label: "Integrações", description: "Reservado para conexões futuras" },
+  { value: "integrations", label: "Redes", description: "Conectar o Instagram e importar métricas" },
   { value: "portal", label: "Painel do cliente", description: "O que o cliente vê no portal" },
   { value: "chat", label: "Chat interno", description: "Conversa da equipe sobre a conta" },
 ] as const;

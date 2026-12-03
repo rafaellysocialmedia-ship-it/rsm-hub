@@ -68,6 +68,8 @@ import { cn } from "@/lib/utils";
 import { Switch } from "@/components/ui/switch";
 import { PostBadges, useChangeReasons } from "./post-badges";
 import { InternalReviewPanel } from "./internal-review-panel";
+import { PostInstagramMetrics } from "@/components/instagram/post-instagram-metrics";
+import { MarkPublishedDialog } from "@/components/instagram/mark-published-dialog";
 import { SendToClientButton } from "@/components/approval/send-to-client-dialog";
 import { InstagramPreview } from "./instagram-preview";
 import { useMinWidth } from "@/hooks/use-min-width";
@@ -304,6 +306,7 @@ export function PostEditorSheet({
 
   // ---- Save
   type SaveOptions = { status?: PostStatus; message?: string };
+  const [publishOpen, setPublishOpen] = useState(false);
   const saveMutation = useMutation({
     mutationFn: async (variables: SaveOptions | void) => {
       const opts = (variables || {}) as SaveOptions;
@@ -798,6 +801,7 @@ export function PostEditorSheet({
                 <SendToClientButton clientId={post.client_id} size="sm" />
               </div>
             )}
+            {isEdit && post && baseline.current.status === "published" && <PostInstagramMetrics postId={post.id} />}
             {isEdit && post && baseline.current.status === "editing" && !readOnly && (
               <InternalReviewPanel
                 postId={post.id}
@@ -1466,12 +1470,7 @@ export function PostEditorSheet({
                 </Button>
               )}
               {stage === "agendado" && (
-                <Button
-                  onClick={() =>
-                    saveMutation.mutate({ status: "published", message: "Marcado como publicado" })
-                  }
-                  disabled={busy}
-                >
+                <Button onClick={() => setPublishOpen(true)} disabled={busy}>
                   Marcar como publicado
                 </Button>
               )}
@@ -1479,6 +1478,16 @@ export function PostEditorSheet({
           );
         })()}
       </div>
+      {publishOpen && post && (
+        <MarkPublishedDialog
+          postId={post.id}
+          onCancel={() => setPublishOpen(false)}
+          onConfirm={() => {
+            setPublishOpen(false);
+            saveMutation.mutate({ status: "published", message: "Marcado como publicado" });
+          }}
+        />
+      )}
       {saveMutation.error && (
         <p role="alert" className="px-6 pb-3 text-sm text-destructive">
           {saveMutation.error.message}{" "}
