@@ -227,7 +227,14 @@
 .rsm-subnav button { min-height:32px; padding:.35rem .65rem; border-radius:.5rem; font-size:.8125rem; }
 .rsm-subnav button[data-state="active"] { color:var(--primary);background:var(--card);box-shadow:0 1px 3px #42145d12; }
 .rsm-approval-media img,.rsm-approval-media video { max-height:65vh; width:100%;object-fit:contain; }
-@media(max-width:640px) { .rsm-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));} .rsm-tabs button {padding:.5rem .3rem;} .rsm-approval-actions {padding-bottom:max(1rem,env(safe-area-inset-bottom));} }
+/* Celular: abas numa única linha rolável na horizontal (Lote 10). */
+@media(max-width:640px) {
+  .rsm-tabs, .rsm-subnav { display:flex; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  .rsm-tabs::-webkit-scrollbar, .rsm-subnav::-webkit-scrollbar { display:none; }
+  .rsm-tabs button, .rsm-subnav button { flex:0 0 auto; }
+  .rsm-subnav { padding:.4rem 0; }
+  .rsm-approval-actions {padding-bottom:max(1rem,env(safe-area-inset-bottom));}
+}
 
 /* Compact desktop density without sacrificing mobile tap targets. */
 @media(max-width:640px) { .rsm-app-dense button:not([data-radix-collection-item]) { min-height: 36px; } .rsm-tabs button, .rsm-subnav button { min-height:40px; } }
