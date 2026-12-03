@@ -6,7 +6,7 @@ import { encryptToken, exchangeCode, getProfile, IgError } from "@/lib/instagram
  * Volta do login do Instagram. Troca o código pelo token longo (60 dias), confere se a conta é
  * profissional, criptografa o token e guarda no banco. Nada disso passa pelo navegador.
  */
-export const Route = createFileRoute("/api/instagram/callback")({
+export const Route = createFileRoute("/api/integrations/instagram/callback")({
   server: {
     handlers: {
       GET: async ({ request }) => {

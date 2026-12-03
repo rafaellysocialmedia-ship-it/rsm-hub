@@ -26,7 +26,6 @@ import { Route as AuthenticatedClientesIndexRouteImport } from './routes/_authen
 import { Route as ApiInstagramSyncRouteImport } from './routes/api/instagram/sync'
 import { Route as ApiInstagramStatusRouteImport } from './routes/api/instagram/status'
 import { Route as ApiInstagramConnectUrlRouteImport } from './routes/api/instagram/connect-url'
-import { Route as ApiInstagramCallbackRouteImport } from './routes/api/instagram/callback'
 import { Route as ApiApprovalSendEmailRouteImport } from './routes/api/approval/send-email'
 import { Route as ApiApprovalRemindersRouteImport } from './routes/api/approval/reminders'
 import { Route as AuthenticatedTrafegoMetricasRouteImport } from './routes/_authenticated/trafego.metricas'
@@ -58,6 +57,7 @@ import { Route as AuthenticatedClientesClientIdRouteImport } from './routes/_aut
 import { Route as AuthenticatedTrafegoCampanhasIndexRouteImport } from './routes/_authenticated/trafego.campanhas.index'
 import { Route as AuthenticatedConteudoIaIndexRouteImport } from './routes/_authenticated/conteudo.ia.index'
 import { Route as AuthenticatedConfiguracoesCursosIndexRouteImport } from './routes/_authenticated/configuracoes.cursos.index'
+import { Route as ApiIntegrationsInstagramCallbackRouteImport } from './routes/api/integrations/instagram/callback'
 import { Route as AuthenticatedTrafegoCampanhasCampaignIdRouteImport } from './routes/_authenticated/trafego.campanhas.$campaignId'
 import { Route as AuthenticatedConteudoIaFerramentasRouteImport } from './routes/_authenticated/conteudo.ia.ferramentas'
 import { Route as AuthenticatedConteudoIaThreadIdRouteImport } from './routes/_authenticated/conteudo.ia.$threadId'
@@ -155,11 +155,6 @@ const ApiInstagramStatusRoute = ApiInstagramStatusRouteImport.update({
 const ApiInstagramConnectUrlRoute = ApiInstagramConnectUrlRouteImport.update({
   id: '/api/instagram/connect-url',
   path: '/api/instagram/connect-url',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiInstagramCallbackRoute = ApiInstagramCallbackRouteImport.update({
-  id: '/api/instagram/callback',
-  path: '/api/instagram/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiApprovalSendEmailRoute = ApiApprovalSendEmailRouteImport.update({
@@ -344,6 +339,12 @@ const AuthenticatedConfiguracoesCursosIndexRoute =
     path: '/configuracoes/cursos/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiIntegrationsInstagramCallbackRoute =
+  ApiIntegrationsInstagramCallbackRouteImport.update({
+    id: '/api/integrations/instagram/callback',
+    path: '/api/integrations/instagram/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedTrafegoCampanhasCampaignIdRoute =
   AuthenticatedTrafegoCampanhasCampaignIdRouteImport.update({
     id: '/trafego/campanhas/$campaignId',
@@ -422,7 +423,6 @@ export interface FileRoutesByFullPath {
   '/trafego/metricas': typeof AuthenticatedTrafegoMetricasRoute
   '/api/approval/reminders': typeof ApiApprovalRemindersRoute
   '/api/approval/send-email': typeof ApiApprovalSendEmailRoute
-  '/api/instagram/callback': typeof ApiInstagramCallbackRoute
   '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
   '/api/instagram/status': typeof ApiInstagramStatusRoute
   '/api/instagram/sync': typeof ApiInstagramSyncRoute
@@ -440,6 +440,7 @@ export interface FileRoutesByFullPath {
   '/conteudo/ia/$threadId': typeof AuthenticatedConteudoIaThreadIdRoute
   '/conteudo/ia/ferramentas': typeof AuthenticatedConteudoIaFerramentasRoute
   '/trafego/campanhas/$campaignId': typeof AuthenticatedTrafegoCampanhasCampaignIdRoute
+  '/api/integrations/instagram/callback': typeof ApiIntegrationsInstagramCallbackRoute
   '/configuracoes/cursos/': typeof AuthenticatedConfiguracoesCursosIndexRoute
   '/conteudo/ia/': typeof AuthenticatedConteudoIaIndexRoute
   '/trafego/campanhas/': typeof AuthenticatedTrafegoCampanhasIndexRoute
@@ -478,7 +479,6 @@ export interface FileRoutesByTo {
   '/trafego/metricas': typeof AuthenticatedTrafegoMetricasRoute
   '/api/approval/reminders': typeof ApiApprovalRemindersRoute
   '/api/approval/send-email': typeof ApiApprovalSendEmailRoute
-  '/api/instagram/callback': typeof ApiInstagramCallbackRoute
   '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
   '/api/instagram/status': typeof ApiInstagramStatusRoute
   '/api/instagram/sync': typeof ApiInstagramSyncRoute
@@ -496,6 +496,7 @@ export interface FileRoutesByTo {
   '/conteudo/ia/$threadId': typeof AuthenticatedConteudoIaThreadIdRoute
   '/conteudo/ia/ferramentas': typeof AuthenticatedConteudoIaFerramentasRoute
   '/trafego/campanhas/$campaignId': typeof AuthenticatedTrafegoCampanhasCampaignIdRoute
+  '/api/integrations/instagram/callback': typeof ApiIntegrationsInstagramCallbackRoute
   '/configuracoes/cursos': typeof AuthenticatedConfiguracoesCursosIndexRoute
   '/conteudo/ia': typeof AuthenticatedConteudoIaIndexRoute
   '/trafego/campanhas': typeof AuthenticatedTrafegoCampanhasIndexRoute
@@ -537,7 +538,6 @@ export interface FileRoutesById {
   '/_authenticated/trafego/metricas': typeof AuthenticatedTrafegoMetricasRoute
   '/api/approval/reminders': typeof ApiApprovalRemindersRoute
   '/api/approval/send-email': typeof ApiApprovalSendEmailRoute
-  '/api/instagram/callback': typeof ApiInstagramCallbackRoute
   '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
   '/api/instagram/status': typeof ApiInstagramStatusRoute
   '/api/instagram/sync': typeof ApiInstagramSyncRoute
@@ -555,6 +555,7 @@ export interface FileRoutesById {
   '/_authenticated/conteudo/ia/$threadId': typeof AuthenticatedConteudoIaThreadIdRoute
   '/_authenticated/conteudo/ia/ferramentas': typeof AuthenticatedConteudoIaFerramentasRoute
   '/_authenticated/trafego/campanhas/$campaignId': typeof AuthenticatedTrafegoCampanhasCampaignIdRoute
+  '/api/integrations/instagram/callback': typeof ApiIntegrationsInstagramCallbackRoute
   '/_authenticated/configuracoes/cursos/': typeof AuthenticatedConfiguracoesCursosIndexRoute
   '/_authenticated/conteudo/ia/': typeof AuthenticatedConteudoIaIndexRoute
   '/_authenticated/trafego/campanhas/': typeof AuthenticatedTrafegoCampanhasIndexRoute
@@ -596,7 +597,6 @@ export interface FileRouteTypes {
     | '/trafego/metricas'
     | '/api/approval/reminders'
     | '/api/approval/send-email'
-    | '/api/instagram/callback'
     | '/api/instagram/connect-url'
     | '/api/instagram/status'
     | '/api/instagram/sync'
@@ -614,6 +614,7 @@ export interface FileRouteTypes {
     | '/conteudo/ia/$threadId'
     | '/conteudo/ia/ferramentas'
     | '/trafego/campanhas/$campaignId'
+    | '/api/integrations/instagram/callback'
     | '/configuracoes/cursos/'
     | '/conteudo/ia/'
     | '/trafego/campanhas/'
@@ -652,7 +653,6 @@ export interface FileRouteTypes {
     | '/trafego/metricas'
     | '/api/approval/reminders'
     | '/api/approval/send-email'
-    | '/api/instagram/callback'
     | '/api/instagram/connect-url'
     | '/api/instagram/status'
     | '/api/instagram/sync'
@@ -670,6 +670,7 @@ export interface FileRouteTypes {
     | '/conteudo/ia/$threadId'
     | '/conteudo/ia/ferramentas'
     | '/trafego/campanhas/$campaignId'
+    | '/api/integrations/instagram/callback'
     | '/configuracoes/cursos'
     | '/conteudo/ia'
     | '/trafego/campanhas'
@@ -710,7 +711,6 @@ export interface FileRouteTypes {
     | '/_authenticated/trafego/metricas'
     | '/api/approval/reminders'
     | '/api/approval/send-email'
-    | '/api/instagram/callback'
     | '/api/instagram/connect-url'
     | '/api/instagram/status'
     | '/api/instagram/sync'
@@ -728,6 +728,7 @@ export interface FileRouteTypes {
     | '/_authenticated/conteudo/ia/$threadId'
     | '/_authenticated/conteudo/ia/ferramentas'
     | '/_authenticated/trafego/campanhas/$campaignId'
+    | '/api/integrations/instagram/callback'
     | '/_authenticated/configuracoes/cursos/'
     | '/_authenticated/conteudo/ia/'
     | '/_authenticated/trafego/campanhas/'
@@ -742,10 +743,10 @@ export interface RootRouteChildren {
   ReviewTokenRoute: typeof ReviewTokenRoute
   ApiApprovalRemindersRoute: typeof ApiApprovalRemindersRoute
   ApiApprovalSendEmailRoute: typeof ApiApprovalSendEmailRoute
-  ApiInstagramCallbackRoute: typeof ApiInstagramCallbackRoute
   ApiInstagramConnectUrlRoute: typeof ApiInstagramConnectUrlRoute
   ApiInstagramStatusRoute: typeof ApiInstagramStatusRoute
   ApiInstagramSyncRoute: typeof ApiInstagramSyncRoute
+  ApiIntegrationsInstagramCallbackRoute: typeof ApiIntegrationsInstagramCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -867,13 +868,6 @@ declare module '@tanstack/react-router' {
       path: '/api/instagram/connect-url'
       fullPath: '/api/instagram/connect-url'
       preLoaderRoute: typeof ApiInstagramConnectUrlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/instagram/callback': {
-      id: '/api/instagram/callback'
-      path: '/api/instagram/callback'
-      fullPath: '/api/instagram/callback'
-      preLoaderRoute: typeof ApiInstagramCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/approval/send-email': {
@@ -1093,6 +1087,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedConfiguracoesCursosIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/integrations/instagram/callback': {
+      id: '/api/integrations/instagram/callback'
+      path: '/api/integrations/instagram/callback'
+      fullPath: '/api/integrations/instagram/callback'
+      preLoaderRoute: typeof ApiIntegrationsInstagramCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/trafego/campanhas/$campaignId': {
       id: '/_authenticated/trafego/campanhas/$campaignId'
       path: '/trafego/campanhas/$campaignId'
@@ -1279,10 +1280,10 @@ const rootRouteChildren: RootRouteChildren = {
   ReviewTokenRoute: ReviewTokenRoute,
   ApiApprovalRemindersRoute: ApiApprovalRemindersRoute,
   ApiApprovalSendEmailRoute: ApiApprovalSendEmailRoute,
-  ApiInstagramCallbackRoute: ApiInstagramCallbackRoute,
   ApiInstagramConnectUrlRoute: ApiInstagramConnectUrlRoute,
   ApiInstagramStatusRoute: ApiInstagramStatusRoute,
   ApiInstagramSyncRoute: ApiInstagramSyncRoute,
+  ApiIntegrationsInstagramCallbackRoute: ApiIntegrationsInstagramCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

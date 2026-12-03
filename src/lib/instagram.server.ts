@@ -19,7 +19,8 @@ export function igConfigured() {
   return !!(e.appId && e.appSecret && e.encKey);
 }
 
-export const redirectUri = (origin: string) => `${origin}/api/instagram/callback`;
+// Mesmo endereço já cadastrado no app "RSM Marketing" da Meta.
+export const redirectUri = (origin: string) => `${origin}/api/integrations/instagram/callback`;
 
 export function authorizeUrl(origin: string, state: string) {
   const p = new URLSearchParams({
