@@ -8,6 +8,7 @@ import {
   fmtInt,
   pctChange,
   reportMonthLabel,
+  reportMonthTitle,
   type ReportData,
   type ReportTopPost,
 } from "@/lib/client-report";
@@ -71,8 +72,8 @@ export function ReportView({ data, comment, nextStep, hidden, thumbs = {}, agenc
           <ClientLogo path={data.client.logo} name={data.client.name} className="h-16 w-16 border-2 border-white/40 bg-white text-[#42145D]" />
           <div className="min-w-0">
             <h1 className="text-2xl font-semibold leading-tight sm:text-3xl">{data.client.name}</h1>
-            <p className="mt-1 text-sm capitalize text-white/80">
-              {month}
+            <p className="mt-1 text-sm text-white/80">
+              {reportMonthTitle(data.month)}
               {data.instagram.username ? ` · @${data.instagram.username}` : ""}
             </p>
           </div>
@@ -130,6 +131,7 @@ export function ReportView({ data, comment, nextStep, hidden, thumbs = {}, agenc
                 <Delivery label="vídeos" done={data.deliveries.videos_done} contracted={data.deliveries.videos_contracted} />
               )}
             </div>
+            {data.deliveries.total_contracted > 0 && (
             <p className="mt-3 text-sm text-[#5E5470]">
               Saldo de posts:{" "}
               <strong className="text-[#1F1530]">
@@ -140,6 +142,7 @@ export function ReportView({ data, comment, nextStep, hidden, thumbs = {}, agenc
                     : "em dia"}
               </strong>
             </p>
+            )}
           </Section>,
         )}
 

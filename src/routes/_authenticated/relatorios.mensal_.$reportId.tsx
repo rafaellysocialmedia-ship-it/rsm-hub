@@ -10,7 +10,7 @@ import { SendReportDialog } from "@/components/reports/send-report-dialog";
 import {
   REPORT_SECTIONS,
   REPORT_STATUS,
-  reportMonthLabel,
+  reportMonthTitle,
   reportUrl,
   type ClientReport,
 } from "@/lib/client-report";
@@ -157,7 +157,7 @@ function ReviewReportPage() {
             <ArrowLeft className="h-4 w-4" /> Relatório mensal
           </Link>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight">
-            {r.data.client.name} · <span className="capitalize">{reportMonthLabel(r.report_month)}</span>
+            {r.data.client.name} · {reportMonthTitle(r.report_month)}
           </h1>
         </div>
         <Badge variant="outline" className={st.className}>

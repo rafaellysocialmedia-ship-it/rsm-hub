@@ -101,6 +101,12 @@ export function reportMonthLabel(month: string, withYear = true) {
   return withYear ? `${name} de ${y}` : name;
 }
 
+/** "Novembro de 2026" (só a primeira letra maiúscula). */
+export function reportMonthTitle(month: string, withYear = true) {
+  const t = reportMonthLabel(month, withYear);
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
 /** Mês anterior ao atual (fuso do navegador), em AAAA-MM-01. */
 export function previousMonthStart(now = new Date()) {
   const d = new Date(now.getFullYear(), now.getMonth() - 1, 1);

@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Copy, Download, ExternalLink, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { REPORT_STATUS, reportMonthLabel, reportUrl, type ReportStatus } from "@/lib/client-report";
+import { REPORT_STATUS, reportMonthTitle, reportUrl, type ReportStatus } from "@/lib/client-report";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -56,7 +56,7 @@ export function ClientReportHistory({ clientId }: { clientId: string }) {
             return (
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
-                  <p className="font-medium capitalize">{reportMonthLabel(r.report_month)}</p>
+                  <p className="font-medium">{reportMonthTitle(r.report_month)}</p>
                   <p className="text-xs text-muted-foreground">
                     {r.sent_at ? `Enviado em ${new Date(r.sent_at).toLocaleDateString("pt-BR")}` : "Ainda não enviado"}
                     {r.sent_at && (r.first_opened_at ? ` · aberto ${r.open_count}×` : " · ainda não aberto")}

@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { isActiveClient } from "@/lib/active-clients";
 import type { Client } from "@/lib/clients";
-import { REPORT_STATUS, previousMonthStart, reportMonthLabel, type ReportStatus } from "@/lib/client-report";
+import { REPORT_STATUS, previousMonthStart, reportMonthLabel, reportMonthTitle, type ReportStatus } from "@/lib/client-report";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -129,13 +129,13 @@ function MonthlyReportPage() {
         description="No dia 1, às 6h, o RSM cria um rascunho do mês anterior para cada cliente ativo. Nada é enviado sem a sua revisão."
         actions={
           <Select value={month.slice(0, 7)} onValueChange={(v) => void navigate({ search: { mes: v }, replace: true })}>
-            <SelectTrigger className="w-full capitalize sm:w-56" aria-label="Mês do relatório">
+            <SelectTrigger className="w-full sm:w-56" aria-label="Mês do relatório">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {lastMonths(12).map((m) => (
-                <SelectItem key={m} value={m} className="capitalize">
-                  {reportMonthLabel(`${m}-01`)}
+                <SelectItem key={m} value={m}>
+                  {reportMonthTitle(`${m}-01`)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -147,8 +147,7 @@ function MonthlyReportPage() {
         <div className="flex flex-wrap gap-2 text-sm">
           {(["draft", "reviewed", "sent"] as ReportStatus[]).map((s) => (
             <Badge key={s} variant="outline" className={REPORT_STATUS[s].className}>
-              {counts[s]} {REPORT_STATUS[s].label.toLowerCase()}
-              {counts[s] === 1 || s === "draft" ? "" : "s"}
+              {counts[s]} {counts[s] === 1 ? REPORT_STATUS[s].label.toLowerCase() : { draft: "rascunhos", reviewed: "revisados", sent: "enviados" }[s]}
             </Badge>
           ))}
         </div>
