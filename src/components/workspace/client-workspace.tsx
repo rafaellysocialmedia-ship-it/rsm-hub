@@ -69,11 +69,10 @@ export function ClientWorkspace() {
                 className="h-14 w-14 shrink-0"
               />
               <div className="min-w-0">
-                <p className="text-sm font-medium text-primary">RSM · Painel do cliente</p>
-                <h1 className="mt-1 text-2xl font-semibold tracking-tight">
+                <h1 className="text-2xl font-semibold tracking-tight">
                   Olá, {profile?.name?.split(" ")[0] || query.data.name}.
                 </h1>
-                <p className="mt-2 text-sm text-muted-foreground">
+                <p className="mt-1 text-sm text-muted-foreground">
                   {query.data.name}
                   {query.data.plan && ` · ${query.data.plan}`}
                 </p>

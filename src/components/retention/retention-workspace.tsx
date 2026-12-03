@@ -130,11 +130,11 @@ export function RetentionWorkspace({ clientId }: { clientId?: string }) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2
-            className={clientId ? "text-xl font-semibold" : "text-2xl font-semibold tracking-tight"}
-          >
-            {clientId ? "Saúde e acompanhamento" : "Retenção"}
-          </h2>
+          {clientId ? (
+            <h2 className="text-xl font-semibold">Saúde e acompanhamento</h2>
+          ) : (
+            <h1 className="text-2xl font-semibold tracking-tight">Retenção</h1>
+          )}
           <p className="mt-1 text-sm text-muted-foreground">
             Sinais da operação, contatos e próximos passos. Uso interno da RSM.
           </p>

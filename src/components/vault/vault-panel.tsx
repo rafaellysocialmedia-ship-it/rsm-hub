@@ -87,15 +87,14 @@ export function VaultPanel({ scope }: { scope: "agency" | { clientId: string } }
 
   return (
     <div className={scope === "agency" ? "space-y-6 p-4 md:p-6 lg:p-8" : "space-y-6"}>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-brand">
-            <KeyRound className="h-5 w-5 text-white" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{scope === "agency" ? "Acessos da agência" : "Acessos"}</h1>
-            <p className="text-sm text-muted-foreground">{scope === "agency" ? "Credenciais da agência, sem cliente vinculado" : "Credenciais criptografadas deste cliente"}</p>
-          </div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          {scope === "agency" ? (
+            <h1 className="text-2xl font-semibold tracking-tight">Acessos da agência</h1>
+          ) : (
+            <h2 className="text-xl font-semibold">Acessos</h2>
+          )}
+          <p className="mt-1 text-sm text-muted-foreground">{scope === "agency" ? "Credenciais da agência, sem cliente vinculado." : "Credenciais criptografadas deste cliente."}</p>
         </div>
         <Button onClick={() => { setEditing(null); setDialogOpen(true); }} className="gap-1.5">
           <Plus className="h-4 w-4" />Adicionar acesso

@@ -267,12 +267,12 @@ function StaffDashboard({ qc, name }: { qc: ReturnType<typeof useQueryClient>; n
       <AttentionToday />
       <RetentionDashboardCard />
       {/* Header */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-sm text-muted-foreground">
+          <h1 className="text-2xl font-semibold tracking-tight">Visão geral</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
             Bem-vindo de volta{name ? `, ${name}` : ""}.
           </p>
-          <h1 className="text-3xl font-semibold tracking-tight">Visão geral</h1>
         </div>
         <Badge variant="outline" className="w-fit gap-1.5 border-emerald-500/30 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400">
           <span className="relative flex h-2 w-2">

@@ -302,7 +302,7 @@ export function MeetingDialog({ open, onOpenChange, meeting, clients, defaultCli
                 Cancelar
               </Button>
               <Button type="submit" disabled={save.isPending}>
-                {save.isPending ? "Salvando..." : "Salvar"}
+                {save.isPending ? "Salvando..." : meeting ? "Salvar reunião" : "Agendar reunião"}
               </Button>
             </DialogFooter>
           </form>

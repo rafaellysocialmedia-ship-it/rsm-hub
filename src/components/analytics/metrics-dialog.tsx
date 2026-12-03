@@ -119,7 +119,7 @@ export function MetricsDialog({ open, onOpenChange, postId, metric }: Props) {
             <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
             <Button onClick={() => save.mutate()} disabled={save.isPending}>
               {save.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Salvar
+              Salvar métricas
             </Button>
           </div>
         </DialogFooter>

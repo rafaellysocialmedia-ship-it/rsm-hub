@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Megaphone, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useTrafficAccess, useTrafficClients } from "@/hooks/use-traffic";
@@ -32,13 +32,13 @@ import { ListSkeleton, PageSkeleton } from "@/components/skeletons";
 export const Route = createFileRoute("/_authenticated/trafego/")({
   head: () => ({
     meta: [
-      { title: "Dashboard de Tráfego Pago · Hub de Performance" },
+      { title: "Painel de tráfego pago · RSM" },
       {
         name: "description",
         content:
           "Investimento, cliques, impressões, leads, conversões, CPC, CPM, CTR e CPA das campanhas de tráfego pago.",
       },
-      { property: "og:title", content: "Dashboard de Tráfego Pago" },
+      { property: "og:title", content: "Painel de tráfego pago" },
       { property: "og:description", content: "Painel de performance das campanhas de tráfego pago." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -119,14 +119,11 @@ function TrafficDashboard() {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-6 py-10">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <Megaphone className="h-5 w-5 text-muted-foreground" />
-            <h1 className="text-2xl font-semibold tracking-tight">Visão geral</h1>
-          </div>
+          <h1 className="text-2xl font-semibold tracking-tight">Visão geral</h1>
           <p className="text-sm text-muted-foreground">
-            {client ? `Performance das campanhas de ${client.name}.` : "Hub de performance das campanhas."}
+            {client ? `Desempenho das campanhas de ${client.name}.` : "Desempenho de todas as campanhas."}
           </p>
         </div>
         {isStaff && (

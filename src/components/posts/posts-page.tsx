@@ -91,8 +91,8 @@ export function validatePostsSearch(section: PostsSection) {
 const VIEW_OPTIONS = [
   ["calendar", CalendarDays, "Calendário"],
   ["list", ListIcon, "Lista"],
-  ["timeline", GanttChart, "Timeline"],
-  ["kanban", KanbanSquare, "Kanban"],
+  ["timeline", GanttChart, "Linha do tempo"],
+  ["kanban", KanbanSquare, "Quadro"],
   ["table", Table2, "Tabela"],
 ] as const;
 
@@ -398,8 +398,8 @@ export function PostsPage({ section }: { section: PostsSection }) {
       {/* Compact editorial workspace: heading, quota, filters, view mode, calendar. */}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <h1 className="text-lg font-semibold tracking-tight sm:text-xl">{POSTS_SECTIONS[section].title}</h1>
-          <p className="text-[11px] text-muted-foreground">Planejamento e publicações</p>
+          <h1 className="text-2xl font-semibold tracking-tight">{POSTS_SECTIONS[section].title}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Planejamento e publicações de todos os clientes.</p>
         </div>
         <div className="flex items-center gap-1.5">
           <Button

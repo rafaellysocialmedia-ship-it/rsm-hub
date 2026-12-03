@@ -213,7 +213,7 @@ export const navigation: NavItem[] = [
     admin: true,
   },
   {
-    label: "Marketplace",
+    label: "Catálogo de serviços",
     href: "/configuracoes/marketplace",
     module: "marketplace.services",
     area: "configuracoes",

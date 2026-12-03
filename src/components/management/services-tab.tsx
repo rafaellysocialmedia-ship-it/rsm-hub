@@ -486,7 +486,7 @@ export function ServicesTab({ clientId, canEdit }: { clientId: string; canEdit: 
               Cancelar
             </Button>
             <Button onClick={() => upsert.mutate()} disabled={upsert.isPending}>
-              Salvar
+              Salvar serviço
             </Button>
           </DialogFooter>
         </DialogContent>

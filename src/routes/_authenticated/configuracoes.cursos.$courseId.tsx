@@ -221,7 +221,7 @@ function CourseDetail() {
             </Card>
           ) : (
             <div>
-              <h1 className="text-2xl font-bold tracking-tight">{course.title}</h1>
+              <h1 className="text-2xl font-semibold tracking-tight">{course.title}</h1>
               <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 {course.category && <Badge variant="secondary">{course.category}</Badge>}
                 {course.level && <Badge variant="outline">{course.level}</Badge>}

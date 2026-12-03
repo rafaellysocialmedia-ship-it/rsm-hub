@@ -4,7 +4,7 @@ import { isActiveClient, belongsToActiveClient } from "@/lib/active-clients";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { KanbanSquare, ListTodo, Plus, Search, SearchX } from "lucide-react";
+import { ListTodo, Plus, Search, SearchX } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -100,11 +100,9 @@ function TasksPage() {
 
   return (
     <div className="space-y-6 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-            <KanbanSquare className="h-6 w-6" />{" "}
-            Tarefas
+          <h1 className="text-2xl font-semibold tracking-tight">Tarefas
           </h1>
           <p className="text-sm text-muted-foreground">Gestão completa do seu fluxo de produção.</p>
         </div>

@@ -276,7 +276,7 @@ export function CredentialDialog({ open, onOpenChange, clients, credential, defa
             {editing ? "Fechar" : "Cancelar"}
           </Button>
           <Button onClick={() => save.mutate()} disabled={save.isPending}>
-            {save.isPending ? "Salvando…" : editing ? "Salvar" : "Criar credencial"}
+            {save.isPending ? "Salvando…" : editing ? "Salvar credencial" : "Criar credencial"}
           </Button>
         </DialogFooter>
       </DialogContent>

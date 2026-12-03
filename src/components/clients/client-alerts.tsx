@@ -16,6 +16,27 @@ const ROW: Record<AlertLevel, string> = {
 };
 const ICON = { urgent: AlertTriangle, warning: AlertCircle, info: Bell } as const;
 
+/**
+ * Nos chips da lista de clientes, cor só para o que pede ação da equipe:
+ * vencido/atrasado, excesso de posts e pedido aberto do cliente. O resto é aviso em cinza.
+ */
+const ACTION_KEYS = new Set([
+  "overdue_payments",
+  "late_posts",
+  "late_tasks",
+  "late_materials",
+  "complaints",
+  "awaiting_response",
+  "service_close_request",
+  "renegotiation_request",
+  "quota_excess",
+]);
+function chipLevel(alert: ClientAlert): AlertLevel {
+  if (ACTION_KEYS.has(alert.key)) return alert.level;
+  if (alert.key === "renewal" && alert.label === "Contrato vencido") return "urgent";
+  return "info";
+}
+
 /** Compact alert chips for client cards and list rows. */
 export function ClientAlertChips({
   alerts,
@@ -27,18 +48,21 @@ export function ClientAlertChips({
   className?: string;
 }) {
   if (!alerts.length) return null;
-  const hidden = alerts.slice(max);
+  // Primeiro o que pede ação; os avisos informativos vêm depois.
+  const sorted = [...alerts].sort((a, b) => Number(chipLevel(a) === "info") - Number(chipLevel(b) === "info"));
+  const hidden = sorted.slice(max);
   return (
     <ul className={cn("flex flex-wrap gap-1.5", className)} aria-label="Alertas do cliente">
-      {alerts.slice(0, max).map((alert) => {
-        const Icon = ICON[alert.level];
+      {sorted.slice(0, max).map((alert) => {
+        const level = chipLevel(alert);
+        const Icon = ICON[level];
         return (
           <li
             key={alert.key}
             title={alert.detail}
             className={cn(
               "inline-flex max-w-full items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-medium",
-              CHIP[alert.level],
+              CHIP[level],
             )}
           >
             <Icon className="size-3 shrink-0" aria-hidden />

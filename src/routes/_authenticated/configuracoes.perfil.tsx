@@ -1,10 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   Loader2,
   Save,
+  Upload,
+  Trash2,
   Bell,
   Building2,
   User as UserIcon,
@@ -45,14 +47,14 @@ function SettingsPage() {
   return (
     <div className="flex flex-col gap-6 p-6">
       <header className="flex flex-col gap-1">
-        <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Configurações</span>
         <h1 className="text-2xl font-semibold tracking-tight">Perfil</h1>
+        <p className="text-sm text-muted-foreground">Seus dados, foto, senha, notificações e aparência.</p>
       </header>
 
       <Tabs defaultValue="profile" className="w-full">
         <TabsList className="flex h-auto flex-wrap justify-start gap-1">
           <TabsTrigger value="profile"><UserIcon className="mr-1.5 h-3.5 w-3.5" /> Perfil</TabsTrigger>
-          {isAdmin && <TabsTrigger value="workspace"><Building2 className="mr-1.5 h-3.5 w-3.5" /> Workspace</TabsTrigger>}
+          {isAdmin && <TabsTrigger value="workspace"><Building2 className="mr-1.5 h-3.5 w-3.5" /> Espaço de trabalho</TabsTrigger>}
           {isAdmin && <TabsTrigger value="finance"><CircleDollarSign className="mr-1.5 h-3.5 w-3.5" /> Financeiro</TabsTrigger>}
           <TabsTrigger value="notifications"><Bell className="mr-1.5 h-3.5 w-3.5" /> Notificações</TabsTrigger>
           <TabsTrigger value="appearance"><Palette className="mr-1.5 h-3.5 w-3.5" /> Aparência</TabsTrigger>
@@ -96,11 +98,45 @@ function ProfileTab() {
 
   const save = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("profiles").update(form).eq("id", user!.id);
+      const { error } = await supabase.from("profiles").update({ ...form, avatar_url: form.avatar_url || null }).eq("id", user!.id);
       if (error) throw error;
     },
     onSuccess: () => {
       toast.success("Perfil atualizado");
+      qc.invalidateQueries({ queryKey: ["profile"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const fileRef = useRef<HTMLInputElement>(null);
+  const upload = useMutation({
+    mutationFn: async (file: File) => {
+      if (!file.type.startsWith("image/")) throw new Error("Escolha uma imagem (PNG, JPG ou WebP).");
+      if (file.size > 2 * 1024 * 1024) throw new Error("A foto pode ter no máximo 2 MB.");
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+      const path = `${user!.id}/avatar-${Date.now()}.${ext}`;
+      const { error } = await supabase.storage.from("avatars").upload(path, file, { contentType: file.type, upsert: true });
+      if (error) throw error;
+      const url = supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+      const { error: e2 } = await supabase.from("profiles").update({ avatar_url: url }).eq("id", user!.id);
+      if (e2) throw e2;
+      return url;
+    },
+    onSuccess: (url) => {
+      setForm((f) => ({ ...f, avatar_url: url }));
+      toast.success("Foto atualizada");
+      qc.invalidateQueries({ queryKey: ["profile"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  const removePhoto = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from("profiles").update({ avatar_url: null }).eq("id", user!.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      setForm((f) => ({ ...f, avatar_url: "" }));
+      toast.success("Foto removida");
       qc.invalidateQueries({ queryKey: ["profile"] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -129,28 +165,47 @@ function ProfileTab() {
             {form.avatar_url && <AvatarImage src={form.avatar_url} />}
             <AvatarFallback>{(form.name || user?.email || "?").slice(0, 2).toUpperCase()}</AvatarFallback>
           </Avatar>
-          <div className="flex-1 space-y-1.5">
-            <Label>URL do avatar</Label>
-            <Input value={form.avatar_url} onChange={(e) => setForm({ ...form, avatar_url: e.target.value })} placeholder="https://..." />
+          <div className="flex flex-1 flex-wrap items-center gap-2">
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              className="sr-only"
+              aria-label="Escolher foto de perfil"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) upload.mutate(file);
+                e.target.value = "";
+              }}
+            />
+            <Button type="button" variant="outline" className="gap-2" onClick={() => fileRef.current?.click()} disabled={upload.isPending}>
+              {upload.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />} Enviar foto
+            </Button>
+            {form.avatar_url && (
+              <Button type="button" variant="ghost" className="gap-2" onClick={() => removePhoto.mutate()} disabled={removePhoto.isPending}>
+                <Trash2 className="h-4 w-4" /> Remover foto
+              </Button>
+            )}
+            <p className="w-full text-xs text-muted-foreground">PNG, JPG ou WebP, até 2 MB.</p>
           </div>
         </div>
         <div className="grid gap-3 md:grid-cols-2">
           <Field label="Nome"><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
-          <Field label="Email"><Input value={user?.email ?? ""} disabled /></Field>
+          <Field label="E-mail"><Input value={user?.email ?? ""} disabled /></Field>
           <Field label="Cargo"><Input value={form.cargo} onChange={(e) => setForm({ ...form, cargo: e.target.value })} /></Field>
           <Field label="Telefone"><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></Field>
           <Field label="Empresa"><Input value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} /></Field>
         </div>
         <div className="flex justify-end">
           <Button onClick={() => save.mutate()} disabled={save.isPending} className="gap-2">
-            {save.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Salvar
+            {save.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Salvar perfil
           </Button>
         </div>
         <div className="border-t pt-4">
           <p className="mb-2 text-sm font-medium">Alterar senha</p>
           <div className="flex gap-2">
             <Input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Nova senha (mín. 6)" />
-            <Button variant="outline" onClick={() => changePwd.mutate()} disabled={changePwd.isPending || newPassword.length < 6}>Trocar</Button>
+            <Button variant="outline" onClick={() => changePwd.mutate()} disabled={changePwd.isPending || newPassword.length < 6}>Alterar senha</Button>
           </div>
         </div>
       </CardContent>
@@ -191,7 +246,7 @@ function WorkspaceTab() {
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("Workspace atualizado");
+      toast.success("Espaço de trabalho atualizado");
       qc.invalidateQueries({ queryKey: ["workspace-settings"] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -199,10 +254,10 @@ function WorkspaceTab() {
 
   return (
     <Card>
-      <CardHeader><CardTitle className="text-base">Workspace</CardTitle></CardHeader>
+      <CardHeader><CardTitle className="text-base">Espaço de trabalho</CardTitle></CardHeader>
       <CardContent className="space-y-4">
         <div className="grid gap-3 md:grid-cols-2">
-          <Field label="Nome do workspace"><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
+          <Field label="Nome do espaço de trabalho"><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
           <Field label="URL do logo"><Input value={form.logo_url} onChange={(e) => setForm({ ...form, logo_url: e.target.value })} placeholder="https://..." /></Field>
           <Field label="Fuso horário">
             <Select value={form.timezone} onValueChange={(v) => setForm({ ...form, timezone: v })}>
@@ -221,7 +276,7 @@ function WorkspaceTab() {
         </div>
         <div className="flex justify-end">
           <Button onClick={() => save.mutate()} disabled={save.isPending} className="gap-2">
-            {save.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Salvar
+            {save.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Salvar espaço de trabalho
           </Button>
         </div>
       </CardContent>

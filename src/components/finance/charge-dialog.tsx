@@ -211,7 +211,7 @@ export function ChargeDialog({
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancelar</Button>
           <Button onClick={() => save.mutate()} disabled={save.isPending}>
-            {save.isPending ? "Salvando..." : "Salvar"}
+            {save.isPending ? "Salvando..." : charge ? "Salvar cobrança" : "Criar cobrança"}
           </Button>
         </DialogFooter>
       </DialogContent>

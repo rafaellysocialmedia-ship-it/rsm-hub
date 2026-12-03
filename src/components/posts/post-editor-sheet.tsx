@@ -1231,7 +1231,7 @@ export function PostEditorSheet({
                                 onClick={updateComment}
                                 disabled={!editingCommentContent.trim()}
                               >
-                                Salvar
+                                Salvar comentário
                               </Button>
                             </div>
                           </div>
@@ -1438,7 +1438,7 @@ export function PostEditorSheet({
                 disabled={busy}
               >
                 {saveMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {draft ? "Salvar rascunho" : isEdit ? "Salvar" : "Criar"}
+                {draft ? "Salvar rascunho" : isEdit ? "Salvar post" : "Criar post"}
               </Button>
               {draft && isAdmin && (
                 <Button
@@ -1607,7 +1607,7 @@ export function PostEditorSheet({
                 }
               }}
             >
-              Salvar
+              Salvar alterações
             </Button>
             <Button
               variant="outline"

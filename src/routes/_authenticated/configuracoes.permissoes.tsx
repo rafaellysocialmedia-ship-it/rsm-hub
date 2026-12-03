@@ -47,7 +47,7 @@ type RoleRow = { user_id: string; role: AppRole };
 const ROLE_META: Record<AppRole, { label: string; desc: string; className: string }> = {
   administrator: {
     label: "Administrador",
-    desc: "Acesso total ao workspace, gestão de permissões e configurações.",
+    desc: "Acesso total ao espaço de trabalho, gestão de permissões e configurações.",
     className: "bg-primary/10 text-primary border-primary/20",
   },
   team: {
@@ -300,12 +300,9 @@ function PermissionsPage() {
   return (
     <div className="flex flex-col gap-6 p-6">
       <header className="flex flex-col gap-1">
-        <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-          <Shield className="h-3.5 w-3.5" /> Administração
-        </div>
         <h1 className="text-2xl font-semibold tracking-tight">Permissões</h1>
         <p className="text-sm text-muted-foreground">
-          Controle quem faz parte da equipe, dos clientes e quem administra o workspace.
+          Controle quem faz parte da equipe, dos clientes e quem administra o espaço de trabalho.
         </p>
       </header>
 
@@ -363,7 +360,78 @@ function PermissionsPage() {
           </div>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="overflow-x-auto">
+          {/* Celular: um card por usuário, sem rolagem lateral. */}
+          <ul className="divide-y md:hidden" aria-label="Usuários e papéis">
+            {loading &&
+              Array.from({ length: 3 }).map((_, i) => (
+                <li key={i} className="p-4">
+                  <Skeleton className="h-16 w-full" />
+                </li>
+              ))}
+            {!loading && filtered.length === 0 && (
+              <li className="py-10 text-center text-sm text-muted-foreground">Nenhum usuário encontrado.</li>
+            )}
+            {!loading &&
+              filtered.map((p) => {
+                const set = rolesByUser.get(p.id) ?? new Set<AppRole>();
+                const isSelf = p.id === user?.id;
+                return (
+                  <li key={p.id} className="space-y-3 p-4">
+                    <div className="flex items-center gap-3">
+                      <Avatar className="h-10 w-10">
+                        <AvatarImage src={p.avatar_url ?? undefined} />
+                        <AvatarFallback>{initials(p.name, p.email)}</AvatarFallback>
+                      </Avatar>
+                      <div className="min-w-0">
+                        <p className="flex items-center gap-2 truncate text-sm font-medium">
+                          {p.name || "Sem nome"}
+                          {isSelf && (
+                            <Badge variant="outline" className="h-4 px-1 text-[10px]">
+                              você
+                            </Badge>
+                          )}
+                        </p>
+                        <p className="truncate text-xs text-muted-foreground">{p.email}</p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {[p.cargo, p.company].filter(Boolean).join(" · ") || "Sem cargo"}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      {ROLES.map((r) => {
+                        const checked = set.has(r);
+                        const busy =
+                          toggleRole.isPending &&
+                          toggleRole.variables?.userId === p.id &&
+                          toggleRole.variables?.role === r;
+                        const disableSelfAdmin = isSelf && r === "administrator" && checked;
+                        return (
+                          <label
+                            key={r}
+                            className="flex min-h-11 items-center gap-2 rounded-lg border px-3 text-sm"
+                          >
+                            {busy ? (
+                              <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                            ) : (
+                              <Checkbox
+                                checked={checked}
+                                disabled={disableSelfAdmin || toggleRole.isPending}
+                                onCheckedChange={(v) =>
+                                  toggleRole.mutate({ userId: p.id, role: r, enable: !!v })
+                                }
+                                aria-label={`Alternar ${ROLE_META[r].label} de ${p.name || p.email}`}
+                              />
+                            )}
+                            {ROLE_META[r].label}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </li>
+                );
+              })}
+          </ul>
+          <div className="hidden overflow-x-auto md:block">
             <Table>
               <TableHeader>
                 <TableRow>

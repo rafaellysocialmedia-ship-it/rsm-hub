@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Gauge, History, ShieldAlert } from "lucide-react";
+import { History, ShieldAlert } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -117,9 +117,7 @@ function PostsControl() {
     <div className="mx-auto w-full max-w-6xl space-y-5 px-6 py-8">
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:flex sm:justify-between">
         <div className="min-w-0">
-          <h1 className="flex items-center gap-2 truncate text-2xl font-semibold tracking-tight">
-            <Gauge className="h-5 w-5 shrink-0 text-primary" /> Controle de posts
-          </h1>
+          <h1 className="truncate text-2xl font-semibold tracking-tight">Controle de posts</h1>
           <p className="mt-1 text-sm text-muted-foreground">{labelMonth(year, month)}</p>
         </div>
         <Badge variant="secondary" className="shrink-0">{rows.length} clientes</Badge>

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { Bot, Wrench, MessageSquare } from "lucide-react";
+import { Wrench, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/conteudo/ia")({
@@ -12,10 +12,9 @@ function AiLayout() {
   return (
     <div className="flex h-[calc(100vh-4rem)] flex-col">
       <div className="border-b border-border bg-card px-6 py-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-              <Bot className="h-6 w-6 text-primary" /> Assistente de IA
+            <h1 className="text-2xl font-semibold tracking-tight">Assistente de IA
             </h1>
             <p className="text-sm text-muted-foreground">
               Chat criativo e geradores para acelerar sua rotina de conteúdo.

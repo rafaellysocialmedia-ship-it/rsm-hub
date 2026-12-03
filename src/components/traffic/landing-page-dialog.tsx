@@ -223,7 +223,7 @@ export function LandingPageDialog({ open, onOpenChange, page, fixedClientId }: P
             Cancelar
           </Button>
           <Button disabled={!name.trim() || !clientId || save.isPending} onClick={() => save.mutate()}>
-            Salvar
+            Salvar landing page
           </Button>
         </DialogFooter>
       </DialogContent>

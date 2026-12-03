@@ -129,7 +129,7 @@ export function FolderDialog({
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
             <Button onClick={() => save.mutate()} disabled={save.isPending}>
-              {save.isPending ? "Salvando…" : isEdit ? "Salvar" : "Criar pasta"}
+              {save.isPending ? "Salvando…" : isEdit ? "Salvar pasta" : "Criar pasta"}
             </Button>
           </div>
         </DialogFooter>

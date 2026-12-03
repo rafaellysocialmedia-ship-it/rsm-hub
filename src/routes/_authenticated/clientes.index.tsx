@@ -26,6 +26,7 @@ import { formatDate, formatDateTime, type ClientService } from "@/lib/client-mas
 import { useStaffMembers } from "@/hooks/use-staff";
 
 import { Badge } from "@/components/ui/badge";
+import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -145,26 +146,17 @@ function ManagementClientsPage() {
 
   return (
     <div className="mx-auto w-full max-w-[1600px] space-y-5 px-4 py-5 sm:px-6 sm:py-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <Building2 className="size-5" aria-hidden />
-            </div>
-            <div>
-              <h1 className="text-2xl font-semibold tracking-tight">Clientes</h1>
-              <p className="text-sm text-muted-foreground">
-                Todos os clientes e suas principais informações em um só lugar.
-              </p>
-            </div>
-          </div>
-        </div>
-        {canManage && (
-          <Button onClick={() => setNewClientOpen(true)} className="gap-2">
-            <Plus className="size-4" /> Novo cliente
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title="Clientes"
+        description="Todos os clientes e suas principais informações em um só lugar."
+        actions={
+          canManage && (
+            <Button onClick={() => setNewClientOpen(true)} className="gap-2">
+              <Plus className="size-4" /> Adicionar cliente
+            </Button>
+          )
+        }
+      />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         {[
           { label: "Clientes cadastrados", value: clients?.length ?? 0, icon: Building2 },

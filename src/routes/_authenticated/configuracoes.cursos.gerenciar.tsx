@@ -140,9 +140,9 @@ function AdminCoursesPage() {
 
   return (
     <div className="space-y-6 p-6">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Gerenciar cursos</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Gerenciar cursos</h1>
           <p className="text-sm text-muted-foreground">Crie, precifique e acompanhe as vendas.</p>
         </div>
         <div className="flex gap-2">
@@ -552,7 +552,7 @@ function CourseFormDialog({
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
           <Button onClick={handleSave} disabled={saving}>
-            {saving ? "Salvando…" : "Salvar"}
+            {saving ? "Salvando…" : "Salvar curso"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -856,7 +856,7 @@ function LessonDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button onClick={save} disabled={saving}>{saving ? "Salvando…" : "Salvar"}</Button>
+          <Button onClick={save} disabled={saving}>{saving ? "Salvando…" : "Salvar lição"}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

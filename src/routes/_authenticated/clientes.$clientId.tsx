@@ -202,7 +202,7 @@ function ClientMasterPage() {
           <ClientLogo path={client.logo_url} name={client.name} className="h-10 w-10" />
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-semibold tracking-tight">{client.name}</h1>
+              <h1 className="text-2xl font-semibold tracking-tight">{client.name}</h1>
               <StatusBadge status={client.status} />
               {client.is_internal && (
                 <span className="rounded-full border border-violet-300 bg-violet-50 px-2 py-0.5 text-xs font-medium text-violet-800 dark:bg-violet-950/40 dark:text-violet-200">

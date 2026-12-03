@@ -206,7 +206,7 @@ export function FilePreviewDialog({
                   </Button>
                   <Button size="sm" className="gap-1.5" onClick={() => save.mutate()} disabled={save.isPending}>
                     {save.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                    Salvar
+                    Salvar arquivo
                   </Button>
                 </>
               ) : (

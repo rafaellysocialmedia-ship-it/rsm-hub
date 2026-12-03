@@ -251,9 +251,6 @@ function StaffApprovals() {
   return (
     <div className="flex flex-col gap-6 p-6">
       <header className="flex flex-col gap-1">
-        <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-          Aprovações
-        </span>
         <h1 className="text-2xl font-semibold tracking-tight">Fila de aprovação dos clientes</h1>
         <p className="text-sm text-muted-foreground">
           Todos os posts em revisão ou aprovados. Você recebe notificação sempre que um cliente

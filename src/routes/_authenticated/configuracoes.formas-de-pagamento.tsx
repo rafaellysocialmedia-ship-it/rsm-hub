@@ -2,7 +2,7 @@ import { TableRowsSkeleton } from "@/components/skeletons";
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CreditCard, Pencil, Plus, Star } from "lucide-react";
+import { Pencil, Plus, Star } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -115,10 +115,9 @@ function PaymentMethodsPage() {
 
   return (
     <div className="space-y-6 p-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-            <CreditCard className="h-6 w-6 text-primary" /> Formas de pagamento
+          <h1 className="text-2xl font-semibold tracking-tight">Formas de pagamento
           </h1>
           <p className="text-sm text-muted-foreground">
             Estrutura pronta para integrações futuras com gateways de pagamento.
@@ -322,7 +321,7 @@ function MethodDialog({
             Cancelar
           </Button>
           <Button onClick={() => save.mutate()} disabled={save.isPending}>
-            Salvar
+            Salvar forma de pagamento
           </Button>
         </DialogFooter>
       </DialogContent>

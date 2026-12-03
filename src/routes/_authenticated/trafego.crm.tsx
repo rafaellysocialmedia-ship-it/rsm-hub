@@ -1,16 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Mail,
-  Phone,
-  Plus,
-  Search,
-  Trash2,
-  Users2,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Mail, Phone, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -152,10 +143,9 @@ function Crm({ isStaff, clientId }: { isStaff: boolean; clientId: string | null 
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5 px-6 py-8">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-            <Users2 className="h-5 w-5 shrink-0 text-primary" /> CRM
+          <h1 className="text-2xl font-semibold tracking-tight">CRM
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Acompanhe cada lead gerado pelas campanhas até a conversão.

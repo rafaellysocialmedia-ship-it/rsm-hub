@@ -56,10 +56,10 @@ export function CommercialWorkspace() {
   );
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-4">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">Comercial</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
+          <h1 className="text-2xl font-semibold tracking-tight">Comercial</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
             Da primeira conversa ao início da operação.
           </p>
         </div>

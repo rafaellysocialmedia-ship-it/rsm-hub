@@ -249,7 +249,7 @@ export function ContractDialog({
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancelar</Button>
           <Button onClick={() => save.mutate()} disabled={save.isPending}>
-            {save.isPending ? "Salvando..." : "Salvar"}
+            {save.isPending ? "Salvando..." : contract ? "Salvar contrato" : "Criar contrato"}
           </Button>
         </DialogFooter>
       </DialogContent>

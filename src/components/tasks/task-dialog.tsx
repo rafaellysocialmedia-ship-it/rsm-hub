@@ -324,7 +324,7 @@ export function TaskDialog({
             <>
               <Separator />
               <div className="space-y-2">
-                <Label>Checklist</Label>
+                <Label>Lista de itens</Label>
                 <div className="space-y-1.5">
                   {(checklist.data ?? []).map((item) => (
                     <div
@@ -453,7 +453,7 @@ export function TaskDialog({
               Cancelar
             </Button>
             <Button onClick={() => save.mutate()} disabled={save.isPending}>
-              Salvar
+              Salvar tarefa
             </Button>
           </div>
         </div>

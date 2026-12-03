@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CreditCard, FileText, Settings2, ShieldCheck, Users2 } from "lucide-react";
+import { CreditCard, FileText, ShieldCheck, Users2 } from "lucide-react";
 
 import { useFinanceAccess, usePaymentMethods } from "@/hooks/use-finance";
 
@@ -68,8 +68,7 @@ function FinanceSettingsPage() {
   return (
     <div className="space-y-6 p-6">
       <header>
-        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-          <Settings2 className="h-6 w-6 text-primary" /> Configuração financeira
+        <h1 className="text-2xl font-semibold tracking-tight">Configuração financeira
         </h1>
         <p className="text-sm text-muted-foreground">
           Módulo exclusivamente interno — clientes nunca têm acesso ao financeiro administrativo.

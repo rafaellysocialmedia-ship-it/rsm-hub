@@ -235,7 +235,7 @@ export function AccountsTab({ clientId, canEdit }: { clientId: string; canEdit: 
               Cancelar
             </Button>
             <Button onClick={() => add.mutate()} disabled={add.isPending}>
-              Salvar
+              Salvar acesso
             </Button>
           </DialogFooter>
         </DialogContent>

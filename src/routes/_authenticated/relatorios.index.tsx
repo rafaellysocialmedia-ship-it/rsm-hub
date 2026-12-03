@@ -164,11 +164,8 @@ function AnalyticsPage() {
 
   return (
     <div className="flex flex-col gap-6 p-6">
-      <header className="flex flex-col gap-1 md:flex-row md:items-end md:justify-between">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-            Resultados
-          </span>
           <h1 className="text-2xl font-semibold tracking-tight">Resultados</h1>
           <p className="text-sm text-muted-foreground">
             {isStaff

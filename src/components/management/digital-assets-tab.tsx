@@ -648,7 +648,7 @@ function AssetSection({
               Cancelar
             </Button>
             <Button onClick={() => save.mutate()} disabled={save.isPending}>
-              Salvar
+              Salvar registro
             </Button>
           </DialogFooter>
         </DialogContent>

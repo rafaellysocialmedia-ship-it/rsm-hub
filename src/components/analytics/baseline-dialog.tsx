@@ -226,7 +226,7 @@ export function BaselineDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-          <Button onClick={() => save.mutate()} disabled={save.isPending}>Salvar</Button>
+          <Button onClick={() => save.mutate()} disabled={save.isPending}>Salvar métricas</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

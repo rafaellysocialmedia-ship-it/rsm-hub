@@ -357,7 +357,7 @@ export function PostDetailSheet({
                 )}
 
                 {approval?.feedback && (
-                  <Block label="Feedback do cliente">
+                  <Block label="Retorno do cliente">
                     <p className="rounded-lg border border-border bg-muted/20 p-3 text-sm">{approval.feedback}</p>
                   </Block>
                 )}
@@ -552,7 +552,7 @@ function CommentItem({
         <div className="mt-2 space-y-2">
           <Textarea rows={3} value={editingContent} onChange={(e) => setEditingContent(e.target.value)} />
           <div className="flex gap-2">
-            <Button size="sm" className="h-7 text-xs" onClick={onSaveEdit}>Salvar</Button>
+            <Button size="sm" className="h-7 text-xs" onClick={onSaveEdit}>Salvar comentário</Button>
             <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={onCancelEdit}>Cancelar</Button>
           </div>
         </div>

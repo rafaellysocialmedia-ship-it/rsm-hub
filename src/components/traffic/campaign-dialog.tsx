@@ -265,7 +265,7 @@ export function CampaignDialog({ open, onOpenChange, campaign, defaultClientId }
             Cancelar
           </Button>
           <Button disabled={disabled} onClick={() => save.mutate()}>
-            Salvar
+            Salvar campanha
           </Button>
         </DialogFooter>
       </DialogContent>

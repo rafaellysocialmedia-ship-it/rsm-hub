@@ -1,17 +1,7 @@
 import { useMemo } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import {
-  BadgeCheck,
-  BarChart3,
-  Camera,
-  GraduationCap,
-  LayoutTemplate,
-  Megaphone,
-  Palette,
-  Sparkles,
-  Store,
-} from "lucide-react";
+import { BadgeCheck, BarChart3, Camera, GraduationCap, LayoutTemplate, Megaphone, Palette, Sparkles } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -26,7 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export const Route = createFileRoute("/_authenticated/configuracoes/marketplace")({
   head: () => ({
     meta: [
-      { title: "Serviços · Social Media Hub" },
+      { title: "Catálogo de serviços · RSM" },
       {
         name: "description",
         content:
@@ -150,11 +140,9 @@ function MarketplacePage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 px-6 py-8">
-      <header className="flex flex-wrap items-end justify-between gap-3">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-            <Store className="h-5 w-5 shrink-0 text-primary" /> Marketplace
-          </h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Catálogo de serviços</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {isStaff
               ? "Catálogo da agência e onde cada serviço já está sendo entregue."

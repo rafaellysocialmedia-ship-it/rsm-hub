@@ -2,7 +2,7 @@ import { PageSkeleton } from "@/components/skeletons";
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ExternalLink, Globe, Pencil, Plus } from "lucide-react";
+import { ExternalLink, Pencil, Plus } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useTrafficAccess } from "@/hooks/use-traffic";
@@ -61,12 +61,9 @@ function LandingPagesPage() {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-6 py-10">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <Globe className="h-5 w-5 text-muted-foreground" />
-            <h1 className="text-2xl font-semibold tracking-tight">Landing pages</h1>
-          </div>
+          <h1 className="text-2xl font-semibold tracking-tight">Landing pages</h1>
           <p className="text-sm text-muted-foreground">
             Páginas de captação vinculadas aos clientes da operação.
           </p>

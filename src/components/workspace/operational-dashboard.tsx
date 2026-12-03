@@ -223,19 +223,11 @@ export function OperationalDashboard({ name }: { name: string }) {
     }));
   return (
     <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-sm text-muted-foreground">
-            Olá, {name}.{" "}
-            {new Date(today + "T12:00:00").toLocaleDateString("pt-BR", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-            })}
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">Sua atenção hoje</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Pendências e próximos compromissos das contas ativas.
+          <h1 className="text-2xl font-semibold tracking-tight">Sua atenção hoje</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Olá, {name}. {new Date(today + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })} · pendências e compromissos das contas ativas.
           </p>
         </div>
         <Button asChild variant="outline">

@@ -129,7 +129,7 @@ export function MetricDialog({ open, onOpenChange, campaignId, metric }: Props) 
             Cancelar
           </Button>
           <Button disabled={save.isPending || !date} onClick={() => save.mutate()}>
-            Salvar
+            Salvar métricas
           </Button>
         </DialogFooter>
       </DialogContent>

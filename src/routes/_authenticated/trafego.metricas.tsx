@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, BarChart3, History, LineChart, Pencil, Plus, Target } from "lucide-react";
+import { AlertTriangle, BarChart3, History, Pencil, Plus, Target } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useTrafficAccess, useTrafficClients } from "@/hooks/use-traffic";
@@ -238,12 +238,9 @@ function TrafficAnalyticsPage() {
   if (!allowed) return <TrafficLocked />;
 
   const header = (
-    <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div>
-        <div className="flex items-center gap-2">
-          <LineChart className="h-5 w-5 text-muted-foreground" />
-          <h1 className="text-2xl font-semibold tracking-tight">Métricas</h1>
-        </div>
+        <h1 className="text-2xl font-semibold tracking-tight">Métricas</h1>
         <p className="text-sm text-muted-foreground">
           {client
             ? `Resultados das campanhas de ${client.name}.`

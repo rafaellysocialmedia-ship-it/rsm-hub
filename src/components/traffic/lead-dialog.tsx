@@ -261,7 +261,7 @@ export function LeadDialog({ open, onOpenChange, lead, defaultStage, defaultClie
               disabled={!name.trim() || !clientId || save.isPending}
               onClick={() => save.mutate()}
             >
-              Salvar
+              Salvar lead
             </Button>
           </div>
         </DialogFooter>

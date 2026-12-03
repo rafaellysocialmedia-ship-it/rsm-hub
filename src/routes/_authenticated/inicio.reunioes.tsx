@@ -4,7 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { format, isAfter, isBefore, startOfDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { Video, Plus, Pencil, Trash2, Calendar as CalendarIcon, Clock, MapPin, ExternalLink, Search } from "lucide-react";
+import { Plus, Pencil, Trash2, Calendar as CalendarIcon, Clock, MapPin, ExternalLink, Search } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -128,11 +128,8 @@ function MeetingsPage() {
 
   return (
     <div className="flex flex-col gap-6 p-6">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-            <Video className="h-3.5 w-3.5" /> Reuniões
-          </div>
           <h1 className="text-2xl font-semibold tracking-tight">Reuniões</h1>
           <p className="text-sm text-muted-foreground">Organize encontros com clientes, links e pautas.</p>
         </div>

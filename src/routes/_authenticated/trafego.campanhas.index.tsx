@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Plus, Search, Target } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useTrafficAccess } from "@/hooks/use-traffic";
@@ -91,12 +91,9 @@ function CampaignsPage() {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-6 py-10">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <Target className="h-5 w-5 text-muted-foreground" />
-            <h1 className="text-2xl font-semibold tracking-tight">Campanhas</h1>
-          </div>
+          <h1 className="text-2xl font-semibold tracking-tight">Campanhas</h1>
           <p className="text-sm text-muted-foreground">
             Cadastro manual das campanhas, preparado para integrações futuras.
           </p>

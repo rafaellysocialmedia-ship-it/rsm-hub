@@ -110,7 +110,7 @@ export function GroupedNavigation({
     Financeiro: CircleDollarSign,
   };
   return (
-    <div className="space-y-1 border-b border-border/60 pb-2">
+    <div className="space-y-1 border-b border-border/60 pb-2 max-md:sticky max-md:top-12 max-md:z-20 max-md:bg-background/95 max-md:pt-1 max-md:backdrop-blur">
       {!hidePrimary && (
         <nav
           aria-label="Áreas da conta"

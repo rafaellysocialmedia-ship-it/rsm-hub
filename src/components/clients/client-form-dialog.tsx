@@ -342,7 +342,7 @@ export function ClientFormDialog({
             <Field label="WhatsApp" hint="Canal principal para falar com o cliente.">
               <Input {...form.register("whatsapp")} placeholder="(85) 90000-0000" />
             </Field>
-            <Field label="Email" error={form.formState.errors.email?.message}>
+            <Field label="E-mail" error={form.formState.errors.email?.message}>
               <Input type="email" {...form.register("email")} placeholder="cliente@exemplo.com" />
             </Field>
             <Field label="Telefone fixo">

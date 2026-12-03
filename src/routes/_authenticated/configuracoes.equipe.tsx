@@ -111,9 +111,8 @@ function TeamPage() {
 
   return (
     <div className="flex flex-col gap-6 p-6">
-      <header className="flex flex-col gap-1 md:flex-row md:items-end md:justify-between">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Equipe</span>
           <h1 className="text-2xl font-semibold tracking-tight">Equipe</h1>
           <p className="text-sm text-muted-foreground">Convide colegas, altere papéis e revogue acessos.</p>
         </div>
@@ -125,7 +124,7 @@ function TeamPage() {
             <DialogHeader><DialogTitle>Convidar novo membro</DialogTitle></DialogHeader>
             <div className="space-y-3">
               <div className="space-y-1.5">
-                <label className="text-sm font-medium">Email</label>
+                <label className="text-sm font-medium">E-mail</label>
                 <Input type="email" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} placeholder="colega@empresa.com" />
               </div>
               <div className="space-y-1.5">

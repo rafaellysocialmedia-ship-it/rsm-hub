@@ -385,7 +385,7 @@ export function FinanceDialog({
                 Cancelar
               </Button>
               <Button type="submit" disabled={save.isPending}>
-                {save.isPending ? "Salvando..." : "Salvar"}
+                {save.isPending ? "Salvando..." : transaction ? "Salvar transação" : "Registrar transação"}
               </Button>
             </DialogFooter>
           </form>

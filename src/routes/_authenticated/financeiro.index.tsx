@@ -1,31 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
+import { PageHeader } from "@/components/layout/page-header";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  ArrowDownRight,
-  ArrowUpRight,
-  CalendarClock,
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  CircleDollarSign,
-  Download,
-  Handshake,
-  MoreHorizontal,
-  Pencil,
-  Plus,
-  Receipt,
-  Repeat,
-  Search,
-  Trash2,
-  TrendingDown,
-  TrendingUp,
-  Undo2,
-  Users2,
-  Wallet,
-  AlertTriangle,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, CalendarClock, CheckCircle2, ChevronLeft, ChevronRight, Download, Handshake, MoreHorizontal, Pencil, Plus, Receipt, Repeat, Search, Trash2, TrendingDown, TrendingUp, Undo2, Users2, Wallet, AlertTriangle, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -399,12 +376,23 @@ function FinancePage() {
 
   return (
     <div className="flex flex-col gap-6 p-4 sm:p-6">
-      <header className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-            <CircleDollarSign className="h-3.5 w-3.5" /> Financeiro
-          </div>
-          <h1 className="text-2xl font-semibold tracking-tight">Painel</h1>
+      <PageHeader
+        title="Painel financeiro"
+        description="Faturamento, recebimentos, despesas e lucro do mês."
+        actions={
+          <>
+            <Button variant="outline" onClick={exportCsv}>
+              <Download className="mr-2 h-4 w-4" /> Exportar
+            </Button>
+            <Button variant="outline" onClick={() => setDialog({ tx: null, type: "expense" })}>
+              <TrendingDown className="mr-2 h-4 w-4" /> Nova despesa
+            </Button>
+            <Button onClick={() => setDialog({ tx: null, type: "income" })}>
+              <Plus className="mr-2 h-4 w-4" /> Nova receita
+            </Button>
+          </>
+        }
+      >
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <Button
               size="icon"
@@ -433,19 +421,7 @@ function FinancePage() {
               </Button>
             )}
           </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={exportCsv}>
-            <Download className="mr-2 h-4 w-4" /> Exportar
-          </Button>
-          <Button variant="outline" onClick={() => setDialog({ tx: null, type: "expense" })}>
-            <TrendingDown className="mr-2 h-4 w-4" /> Nova despesa
-          </Button>
-          <Button onClick={() => setDialog({ tx: null, type: "income" })}>
-            <Plus className="mr-2 h-4 w-4" /> Nova receita
-          </Button>
-        </div>
-      </header>
+      </PageHeader>
 
       {isLoading ? (
         <Skeleton className="h-48 w-full" />
@@ -462,7 +438,7 @@ function FinancePage() {
           />
           <Kpi
             icon={TrendingUp}
-            tone="success"
+            tone={summary.received > 0 ? "success" : "neutral"}
             label="Recebido"
             value={brl(summary.received)}
             hint="Pagamentos recebidos no mês"
@@ -491,7 +467,7 @@ function FinancePage() {
           />
           <Kpi
             icon={TrendingDown}
-            tone={summary.expenses > 0 ? "warning" : "neutral"}
+            tone="neutral"
             label="Despesas"
             value={brl(summary.expenses)}
             hint={`${brl(summary.expensesPaid)} pagas · ${brl(summary.expensesOpen)} a pagar`}
@@ -501,7 +477,7 @@ function FinancePage() {
           />
           <Kpi
             icon={Wallet}
-            tone={summary.profit < 0 ? "danger" : "success"}
+            tone={summary.profit > 0 ? "success" : "neutral"}
             label="Lucro do mês"
             value={brl(summary.profit)}
             hint={`Recebido − despesas pagas · previsto ${brl(summary.expectedProfit)}`}
@@ -1012,10 +988,10 @@ function Delta({ value, vs, upIsBad }: { value: number; vs?: string; upIsBad: bo
     <span
       className={cn(
         "inline-flex items-center gap-0.5 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium",
-        // Comparação não é alerta: vermelho e amarelo ficam só para vencido / a vencer.
-        good ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : "bg-muted text-muted-foreground",
+        // Comparação não é alerta: sempre cinza, com seta. Vermelho e amarelo ficam só para vencido / a vencer.
+        "bg-muted text-muted-foreground",
       )}
-      title={`${up ? "Aumento" : "Queda"} de ${Math.abs(rounded)}% em relação a ${vs}`}
+      title={`${up ? "Aumento" : "Queda"} de ${Math.abs(rounded)}% em relação a ${vs} (${good ? "melhorou" : "piorou"})`}
     >
       <Arrow className="size-3" aria-hidden />
       {Math.abs(rounded)}% vs {vs}

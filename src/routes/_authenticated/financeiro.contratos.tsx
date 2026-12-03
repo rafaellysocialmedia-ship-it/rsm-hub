@@ -2,7 +2,7 @@ import { TableRowsSkeleton } from "@/components/skeletons";
 import { useCallback, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { FileText, Pencil, Play, Plus, Receipt, RefreshCw, Pause } from "lucide-react";
+import { Pencil, Play, Plus, Receipt, RefreshCw, Pause } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -136,11 +136,8 @@ function ContractsPage() {
 
   return (
     <div className="flex flex-col gap-6 p-6">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-            <FileText className="h-3.5 w-3.5" /> Financeiro
-          </div>
           <h1 className="text-2xl font-semibold tracking-tight">Contratos</h1>
           <p className="text-sm text-muted-foreground">
             Vinculados aos clientes da Central de Gestão de Clientes.
@@ -157,7 +154,7 @@ function ContractsPage() {
                 setOpen(true);
               }}
             >
-              <Plus className="mr-2 h-4 w-4" /> Novo contrato
+              <Plus className="mr-2 h-4 w-4" /> Criar contrato
             </Button>
           )}
         </div>

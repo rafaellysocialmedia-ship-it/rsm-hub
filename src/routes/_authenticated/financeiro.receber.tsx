@@ -4,16 +4,7 @@ import { usePermissions } from "@/hooks/use-permissions";
 import { FinanceWallet } from "@/components/finance/finance-wallet";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  CircleDollarSign,
-  Pencil,
-  Plus,
-  Search,
-  Ban,
-  CheckCircle2,
-  Handshake,
-  Undo2,
-} from "lucide-react";
+import { Pencil, Plus, Search, Ban, CheckCircle2, Handshake, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -222,12 +213,9 @@ function ReceivablesPage() {
 
   return (
     <div className="flex flex-col gap-6 p-6">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-            <CircleDollarSign className="h-3.5 w-3.5" /> Financeiro
-          </div>
-          <h1 className="text-2xl font-semibold tracking-tight">Receber</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Contas a receber</h1>
           <p className="text-sm text-muted-foreground">
             Mensalidades de {monthLabel} · {filtered.length} cobranças · {money(total)}
           </p>

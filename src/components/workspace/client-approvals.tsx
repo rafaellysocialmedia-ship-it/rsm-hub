@@ -118,9 +118,13 @@ export function ClientPortal({
     <section className="space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-semibold">
-            {staff && !clientId ? "Aprovações" : filter === "pending" ? "Conteúdos para revisar" : "Seus conteúdos"}
-          </h2>
+          {clientId ? (
+            <h2 className="text-xl font-semibold">{filter === "pending" ? "Conteúdos para revisar" : "Seus conteúdos"}</h2>
+          ) : (
+            <h1 className="text-2xl font-semibold tracking-tight">
+              {staff ? "Aprovações" : filter === "pending" ? "Conteúdos para revisar" : "Seus conteúdos"}
+            </h1>
+          )}
           <p className="mt-1 text-sm text-muted-foreground">
             Abra a prévia para conferir a arte, a legenda e conversar com a equipe.
           </p>
