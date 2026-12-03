@@ -60,9 +60,17 @@ export const Route = createFileRoute("/api/instagram/sync")({
           try {
             let token = await decryptToken(w.token_enc);
             if (w.needs_refresh) {
-              const r = await refreshToken(token, budget);
-              token = r.access_token;
-              payload.token = { enc: await encryptToken(r.access_token), expires_in: r.expires_in };
+              // Renovação recusada (ex.: token com menos de 24 h) não derruba a conexão enquanto o token atual vale:
+              // segue com ele e tenta de novo na próxima rodada.
+              try {
+                const r = await refreshToken(token, budget);
+                token = r.access_token;
+                payload.token = { enc: await encryptToken(r.access_token), expires_in: r.expires_in };
+              } catch (e) {
+                if (new Date(w.token_expires_at).getTime() <= Date.now()) throw e;
+                console.warn("[instagram-sync] renovação adiada", e instanceof IgError ? `${e.code} ${e.message}` : e);
+                payload.refresh_error = e instanceof Error ? e.message.slice(0, 200) : "falha";
+              }
             }
             payload.profile = await getProfile(token, budget);
 
