@@ -27,6 +27,7 @@ import { PostBadges, useChangeReasons } from "@/components/posts/post-badges";
 import { sanitizeHtml } from "@/lib/sanitize";
 import { cn } from "@/lib/utils";
 import { PostCreativeGallery } from "@/components/posts/post-creative-viewer";
+import { PostInstagramMetrics } from "@/components/instagram/post-instagram-metrics";
 
 type Extra = { subheadline?: string | null; slides?: unknown; script?: string | null; internal_notes?: string | null };
 type CommentRow = PostComment & { parent_id?: string | null; is_internal?: boolean };
@@ -299,6 +300,8 @@ export function PostDetailSheet({
                 <Block label="Criativo">
                   <PostCreativeGallery postId={post.id} previewOnly />
                 </Block>
+
+                {post.status === "published" && <PostInstagramMetrics postId={post.id} />}
 
                 <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-muted/20 p-3 sm:grid-cols-3">
                   <Info label="Objetivo" value={post.objective} />
