@@ -3,7 +3,7 @@
  * sem cortar seções no meio quando dá. Roda só no navegador.
  */
 export async function downloadReportPdf(root: HTMLElement, fileName: string) {
-  const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import("html2canvas"), import("jspdf")]);
+  const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import("html2canvas-pro"), import("jspdf")]);
   const width = 760;
   const canvas = await html2canvas(root, {
     scale: 2,

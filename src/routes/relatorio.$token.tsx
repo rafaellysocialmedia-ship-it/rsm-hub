@@ -54,6 +54,9 @@ function PublicReportPage() {
     setBusy(true);
     try {
       await downloadReportPdf(el, reportPdfName(q.data.report.data.client.name, q.data.report.month));
+    } catch (e) {
+      console.error("[relatorio-pdf]", e);
+      window.alert("Não foi possível gerar o PDF neste navegador. Tente de novo ou use Imprimir › Salvar como PDF.");
     } finally {
       setBusy(false);
     }
@@ -105,7 +108,7 @@ function PublicReportPage() {
             type="button"
             onClick={() => void download()}
             disabled={busy}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-white disabled:opacity-60"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-4 text-sm font-semibold text-white disabled:opacity-60"
             style={{ background: "#9100E6" }}
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Download className="h-4 w-4" aria-hidden />}

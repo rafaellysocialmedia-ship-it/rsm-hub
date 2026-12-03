@@ -259,7 +259,7 @@ export function ReportView({ data, comment, nextStep, hidden, thumbs = {}, agenc
         )}
 
         <footer className="pt-2 text-center text-xs text-[#7A7090]">
-          {agency?.name ?? "RSM Marketing"} · relatório de {month}
+          RSM Marketing · relatório de {month}
           {data.instagram.last_sync_at && hasInstagram
             ? ` · dados do Instagram de ${new Date(data.generated_at).toLocaleDateString("pt-BR")}`
             : ""}
@@ -316,8 +316,8 @@ function Stat({
         {fmtInt(value)}
       </p>
       {note && <p className="text-[11px] text-[#7A7090]">{note}</p>}
-      <p className="mt-1 flex items-center gap-1 text-xs text-[#7A7090]">
-        <Icon className="h-3.5 w-3.5" aria-hidden />
+      <p className="mt-1 flex items-start gap-1 text-xs text-[#7A7090]">
+        <Icon className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
         {pct == null ? `sem comparação com ${prevMonth}` : `${pct > 0 ? "+" : ""}${pct}% vs ${prevMonth}`}
       </p>
     </div>
