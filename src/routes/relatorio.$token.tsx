@@ -1,0 +1,118 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Download, Loader2, ShieldAlert } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { ReportView } from "@/components/reports/report-view";
+import { downloadReportPdf, reportPdfName } from "@/components/reports/report-pdf";
+import { reportMonthLabel, type ReportData } from "@/lib/client-report";
+
+/** Relatório mensal do cliente (Lote 12). Público: o token basta; vale 90 dias. */
+export const Route = createFileRoute("/relatorio/$token")({
+  validateSearch: (s: Record<string, unknown>): { pdf?: boolean } => ({ pdf: s.pdf === true || s.pdf === "1" || s.pdf === 1 }),
+  head: () => ({
+    meta: [
+      { title: "Relatório mensal · RSM" },
+      { name: "robots", content: "noindex, nofollow" },
+      { name: "referrer", content: "no-referrer" },
+    ],
+  }),
+  component: PublicReportPage,
+});
+
+type PublicReport = {
+  state: "ok" | "invalid" | "expired";
+  expires_at?: string;
+  report?: { id: string; month: string; data: ReportData; comment: string; next_step: string; hidden: string[] };
+  agency?: { name: string; logo_url: string | null };
+  thumbs?: Record<string, string>;
+};
+
+function PublicReportPage() {
+  const { token } = Route.useParams();
+  const { pdf } = Route.useSearch();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [busy, setBusy] = useState(false);
+  const q = useQuery({
+    queryKey: ["public-report", token],
+    retry: 1,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("public_client_report", { _token: token });
+      if (error) throw error;
+      return data as unknown as PublicReport;
+    },
+  });
+
+  // Conta a abertura (a equipe logada não conta).
+  useEffect(() => {
+    if (q.data?.state === "ok") void supabase.rpc("public_client_report_opened", { _token: token }).then(() => undefined);
+  }, [q.data?.state, token]);
+
+  const download = async () => {
+    const el = rootRef.current?.querySelector<HTMLElement>("[data-report-root]");
+    if (!el || !q.data?.report) return;
+    setBusy(true);
+    try {
+      await downloadReportPdf(el, reportPdfName(q.data.report.data.client.name, q.data.report.month));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // ?pdf=1 (vindo do histórico): baixa assim que a página termina de montar.
+  useEffect(() => {
+    if (pdf && q.data?.state === "ok") {
+      const t = setTimeout(() => void download(), 1200);
+      return () => clearTimeout(t);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pdf, q.data?.state]);
+
+  if (q.isLoading) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-[#F7F3FB] text-[#42145D]">
+        <Loader2 className="h-6 w-6 animate-spin" aria-label="Carregando relatório" />
+      </div>
+    );
+  }
+  if (q.error || !q.data || q.data.state !== "ok" || !q.data.report) {
+    const expired = q.data?.state === "expired";
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-[#F7F3FB] p-6 text-center" style={{ fontFamily: "Poppins, sans-serif" }}>
+        <div className="max-w-sm space-y-3">
+          <ShieldAlert className="mx-auto h-10 w-10 text-[#9100E6]" aria-hidden />
+          <h1 className="text-xl font-semibold text-[#42145D]">{expired ? "Este link expirou" : "Link inválido"}</h1>
+          <p className="text-sm text-[#5E5470]">
+            {expired ? "Os links de relatório valem 90 dias. Peça um novo para a sua social media." : "Confira se o link foi copiado inteiro ou peça um novo para a sua social media."}
+          </p>
+        </div>
+      </div>
+    );
+  }
+  const r = q.data.report;
+  return (
+    <div className="min-h-dvh bg-[#F7F3FB]" ref={rootRef}>
+      <div className="sm:py-6">
+        <ReportView data={r.data} comment={r.comment} nextStep={r.next_step} hidden={r.hidden ?? []} thumbs={q.data.thumbs} agency={q.data.agency} />
+      </div>
+      <div className="sticky bottom-0 border-t border-[#E7DDF1] bg-white/95 p-3 backdrop-blur" style={{ fontFamily: "Poppins, sans-serif" }}>
+        <div className="mx-auto flex max-w-[760px] items-center justify-between gap-3">
+          <p className="text-xs text-[#7A7090]">
+            Relatório de {reportMonthLabel(r.month)}
+            {q.data.expires_at ? ` · link válido até ${new Date(q.data.expires_at).toLocaleDateString("pt-BR")}` : ""}
+          </p>
+          <button
+            type="button"
+            onClick={() => void download()}
+            disabled={busy}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-white disabled:opacity-60"
+            style={{ background: "#9100E6" }}
+          >
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Download className="h-4 w-4" aria-hidden />}
+            Baixar PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

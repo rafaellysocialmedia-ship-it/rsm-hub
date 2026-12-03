@@ -23,6 +23,7 @@ export type Database = {
       client_approvers: {Row:{id:string;client_id:string;name:string;whatsapp:string|null;created_at:string;created_by:string|null};Insert:{client_id:string;name:string;whatsapp?:string|null};Update:{name?:string;whatsapp?:string|null};Relationships:[]};
       instagram_connections: {Row:{id:string;client_id:string;ig_user_id:string;username:string|null;name:string|null;account_type:string|null;profile_picture_url:string|null;followers_count:number|null;media_count:number|null;status:"active"|"expired"|"error"|"disconnected";last_error:string|null;token_expires_at:string|null;token_refreshed_at:string|null;connected_by:string|null;connected_at:string;last_sync_at:string|null;backfill_done:boolean;alerted_at:string|null};Insert:never;Update:never;Relationships:[]};
       instagram_media: {Row:{id:string;connection_id:string;client_id:string;post_id:string|null;link_status:"linked"|"suggested"|"external";link_source:string|null;suggested_post_id:string|null;media_type:string|null;media_product_type:string|null;caption:string|null;permalink:string|null;thumbnail_url:string|null;posted_at:string|null;metrics:Json;metrics_updated_at:string|null;next_sync_at:string|null;created_at:string};Insert:never;Update:never;Relationships:[]};
+      client_reports: {Row:{id:string;client_id:string;report_month:string;status:"draft"|"reviewed"|"sent";data:Json;comment:string;next_step:string;hidden_sections:string[];generated_at:string;generated_by:string|null;reviewed_at:string|null;reviewed_by:string|null;sent_at:string|null;sent_by:string|null;sent_channels:string[];first_opened_at:string|null;last_opened_at:string|null;open_count:number;updated_at:string};Insert:never;Update:never;Relationships:[]};
       instagram_account_daily: {Row:{connection_id:string;client_id:string;day:string;followers:number|null;reach:number|null;views:number|null;profile_views:number|null;updated_at:string};Insert:never;Update:never;Relationships:[]};
       meeting_recaps: { Row: MeetingRecap; Insert: Pick<MeetingRecap,"meeting_id"|"summary"> & Partial<MeetingRecap>; Update: Partial<MeetingRecap>; Relationships: [] };
       client_request_messages: { Row: RequestMessage; Insert: Pick<RequestMessage,"request_id"|"body"> & Partial<RequestMessage>; Update: Partial<RequestMessage>; Relationships: [] };
@@ -761,6 +762,7 @@ export type Database = {
           require_login_to_approve: boolean
           reminder_email_enabled: boolean
           approval_message: string | null
+          report_message: string | null
 
           can_approve: boolean
           can_comment: boolean
@@ -781,6 +783,7 @@ export type Database = {
           require_login_to_approve?: boolean
           reminder_email_enabled?: boolean
           approval_message?: string | null
+          report_message?: string | null
 
           can_approve?: boolean
           can_comment?: boolean
@@ -801,6 +804,7 @@ export type Database = {
           require_login_to_approve?: boolean
           reminder_email_enabled?: boolean
           approval_message?: string | null
+          report_message?: string | null
 
           can_approve?: boolean
           can_comment?: boolean
@@ -3558,6 +3562,15 @@ export type Database = {
       ig_sync_work: {Args:{_key:string;_connection_id?:string};Returns:Json};
       ig_sync_save: {Args:{_key:string;_payload:Json};Returns:Json};
       ig_continue: {Args:{_key:string;_connection_id:string;_origin?:string};Returns:undefined};
+      generate_client_report: {Args:{_client_id:string;_month:string};Returns:string};
+      generate_monthly_reports: {Args:{_month:string;_include_internal?:boolean};Returns:number};
+      save_client_report: {Args:{_id:string;_comment:string;_next_step:string;_hidden:string[]};Returns:undefined};
+      mark_client_report_reviewed: {Args:{_id:string};Returns:undefined};
+      client_report_link: {Args:{_id:string};Returns:Json};
+      client_report_links: {Args:{_client_id:string};Returns:{report_id:string;token:string;expires_at:string}[]};
+      log_client_report_sent: {Args:{_id:string;_channel:string};Returns:undefined};
+      public_client_report: {Args:{_token:string};Returns:Json};
+      public_client_report_opened: {Args:{_token:string};Returns:undefined};
       ig_confirm_link: {Args:{_media_id:string;_post_id:string|null};Returns:undefined};
       set_post_instagram_link: {Args:{_post_id:string;_permalink:string};Returns:undefined};
       public_link_meta: {Args:{_token:string;_name?:string};Returns:Json};

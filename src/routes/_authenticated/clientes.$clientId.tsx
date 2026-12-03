@@ -13,7 +13,7 @@ import { ExitDetails } from "@/components/clients/exit-details";
 import { ClientRequests } from "@/components/workspace/client-requests";
 import { ClientOnboarding } from "@/components/workspace/client-onboarding";
 import { FeedPreview } from "@/components/workspace/feed-preview";
-import { MonthlyReports } from "@/components/workspace/monthly-reports";
+import { ClientReportHistory } from "@/components/reports/client-report-history";
 import { RetentionWorkspace } from "@/components/retention/retention-workspace";
 import { AccountActivity } from "@/components/workspace/account-activity";
 import { ContractsCard } from "@/components/clients/contracts-card";
@@ -392,11 +392,7 @@ function ClientMasterPage() {
         </TabsContent>
         <TabsContent value="reports" className="mt-5 space-y-5">
           <ClientResultsSummary clientId={client.id} onConnect={() => openSettings("integrations")} />
-          <MonthlyReports
-            clientId={client.id}
-            clientName={client.name}
-            canEdit={canEdit && !client.churned}
-          />
+          <ClientReportHistory clientId={client.id} />
           <h3 className="text-base font-medium">Arquivos de relatórios</h3>
           <AccountFiles clientId={client.id} reportsOnly />
         </TabsContent>

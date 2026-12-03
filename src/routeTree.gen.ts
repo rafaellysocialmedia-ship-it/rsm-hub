@@ -14,6 +14,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ReviewTokenRouteImport } from './routes/review.$token'
+import { Route as RelatorioTokenRouteImport } from './routes/relatorio.$token'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as AuthenticatedSplatRouteImport } from './routes/_authenticated/$'
 import { Route as AuthenticatedTrafegoIndexRouteImport } from './routes/_authenticated/trafego.index'
@@ -23,6 +24,7 @@ import { Route as AuthenticatedPortalIndexRouteImport } from './routes/_authenti
 import { Route as AuthenticatedInicioIndexRouteImport } from './routes/_authenticated/inicio.index'
 import { Route as AuthenticatedFinanceiroIndexRouteImport } from './routes/_authenticated/financeiro.index'
 import { Route as AuthenticatedClientesIndexRouteImport } from './routes/_authenticated/clientes.index'
+import { Route as ApiReportsSendEmailRouteImport } from './routes/api/reports/send-email'
 import { Route as ApiInstagramSyncRouteImport } from './routes/api/instagram/sync'
 import { Route as ApiInstagramStatusRouteImport } from './routes/api/instagram/status'
 import { Route as ApiInstagramConnectUrlRouteImport } from './routes/api/instagram/connect-url'
@@ -59,6 +61,7 @@ import { Route as AuthenticatedConteudoIaIndexRouteImport } from './routes/_auth
 import { Route as AuthenticatedConfiguracoesCursosIndexRouteImport } from './routes/_authenticated/configuracoes.cursos.index'
 import { Route as ApiIntegrationsInstagramCallbackRouteImport } from './routes/api/integrations/instagram/callback'
 import { Route as AuthenticatedTrafegoCampanhasCampaignIdRouteImport } from './routes/_authenticated/trafego.campanhas.$campaignId'
+import { Route as AuthenticatedRelatoriosMensalReportIdRouteImport } from './routes/_authenticated/relatorios.mensal_.$reportId'
 import { Route as AuthenticatedConteudoIaFerramentasRouteImport } from './routes/_authenticated/conteudo.ia.ferramentas'
 import { Route as AuthenticatedConteudoIaThreadIdRouteImport } from './routes/_authenticated/conteudo.ia.$threadId'
 import { Route as AuthenticatedConfiguracoesCursosGerenciarRouteImport } from './routes/_authenticated/configuracoes.cursos.gerenciar'
@@ -88,6 +91,11 @@ const IndexRoute = IndexRouteImport.update({
 const ReviewTokenRoute = ReviewTokenRouteImport.update({
   id: '/review/$token',
   path: '/review/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RelatorioTokenRoute = RelatorioTokenRouteImport.update({
+  id: '/relatorio/$token',
+  path: '/relatorio/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiChatRoute = ApiChatRouteImport.update({
@@ -142,6 +150,11 @@ const AuthenticatedClientesIndexRoute =
     path: '/clientes/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiReportsSendEmailRoute = ApiReportsSendEmailRouteImport.update({
+  id: '/api/reports/send-email',
+  path: '/api/reports/send-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiInstagramSyncRoute = ApiInstagramSyncRouteImport.update({
   id: '/api/instagram/sync',
   path: '/api/instagram/sync',
@@ -351,6 +364,12 @@ const AuthenticatedTrafegoCampanhasCampaignIdRoute =
     path: '/trafego/campanhas/$campaignId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedRelatoriosMensalReportIdRoute =
+  AuthenticatedRelatoriosMensalReportIdRouteImport.update({
+    id: '/relatorios/mensal_/$reportId',
+    path: '/relatorios/mensal/$reportId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedConteudoIaFerramentasRoute =
   AuthenticatedConteudoIaFerramentasRouteImport.update({
     id: '/ferramentas',
@@ -394,6 +413,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/$': typeof AuthenticatedSplatRoute
   '/api/chat': typeof ApiChatRoute
+  '/relatorio/$token': typeof RelatorioTokenRoute
   '/review/$token': typeof ReviewTokenRoute
   '/clientes/$clientId': typeof AuthenticatedClientesClientIdRoute
   '/clientes/comercial': typeof AuthenticatedClientesComercialRoute
@@ -426,6 +446,7 @@ export interface FileRoutesByFullPath {
   '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
   '/api/instagram/status': typeof ApiInstagramStatusRoute
   '/api/instagram/sync': typeof ApiInstagramSyncRoute
+  '/api/reports/send-email': typeof ApiReportsSendEmailRoute
   '/clientes/': typeof AuthenticatedClientesIndexRoute
   '/financeiro/': typeof AuthenticatedFinanceiroIndexRoute
   '/inicio/': typeof AuthenticatedInicioIndexRoute
@@ -439,6 +460,7 @@ export interface FileRoutesByFullPath {
   '/configuracoes/cursos/gerenciar': typeof AuthenticatedConfiguracoesCursosGerenciarRoute
   '/conteudo/ia/$threadId': typeof AuthenticatedConteudoIaThreadIdRoute
   '/conteudo/ia/ferramentas': typeof AuthenticatedConteudoIaFerramentasRoute
+  '/relatorios/mensal/$reportId': typeof AuthenticatedRelatoriosMensalReportIdRoute
   '/trafego/campanhas/$campaignId': typeof AuthenticatedTrafegoCampanhasCampaignIdRoute
   '/api/integrations/instagram/callback': typeof ApiIntegrationsInstagramCallbackRoute
   '/configuracoes/cursos/': typeof AuthenticatedConfiguracoesCursosIndexRoute
@@ -451,6 +473,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/$': typeof AuthenticatedSplatRoute
   '/api/chat': typeof ApiChatRoute
+  '/relatorio/$token': typeof RelatorioTokenRoute
   '/review/$token': typeof ReviewTokenRoute
   '/clientes/$clientId': typeof AuthenticatedClientesClientIdRoute
   '/clientes/comercial': typeof AuthenticatedClientesComercialRoute
@@ -482,6 +505,7 @@ export interface FileRoutesByTo {
   '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
   '/api/instagram/status': typeof ApiInstagramStatusRoute
   '/api/instagram/sync': typeof ApiInstagramSyncRoute
+  '/api/reports/send-email': typeof ApiReportsSendEmailRoute
   '/clientes': typeof AuthenticatedClientesIndexRoute
   '/financeiro': typeof AuthenticatedFinanceiroIndexRoute
   '/inicio': typeof AuthenticatedInicioIndexRoute
@@ -495,6 +519,7 @@ export interface FileRoutesByTo {
   '/configuracoes/cursos/gerenciar': typeof AuthenticatedConfiguracoesCursosGerenciarRoute
   '/conteudo/ia/$threadId': typeof AuthenticatedConteudoIaThreadIdRoute
   '/conteudo/ia/ferramentas': typeof AuthenticatedConteudoIaFerramentasRoute
+  '/relatorios/mensal/$reportId': typeof AuthenticatedRelatoriosMensalReportIdRoute
   '/trafego/campanhas/$campaignId': typeof AuthenticatedTrafegoCampanhasCampaignIdRoute
   '/api/integrations/instagram/callback': typeof ApiIntegrationsInstagramCallbackRoute
   '/configuracoes/cursos': typeof AuthenticatedConfiguracoesCursosIndexRoute
@@ -509,6 +534,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/$': typeof AuthenticatedSplatRoute
   '/api/chat': typeof ApiChatRoute
+  '/relatorio/$token': typeof RelatorioTokenRoute
   '/review/$token': typeof ReviewTokenRoute
   '/_authenticated/clientes/$clientId': typeof AuthenticatedClientesClientIdRoute
   '/_authenticated/clientes/comercial': typeof AuthenticatedClientesComercialRoute
@@ -541,6 +567,7 @@ export interface FileRoutesById {
   '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
   '/api/instagram/status': typeof ApiInstagramStatusRoute
   '/api/instagram/sync': typeof ApiInstagramSyncRoute
+  '/api/reports/send-email': typeof ApiReportsSendEmailRoute
   '/_authenticated/clientes/': typeof AuthenticatedClientesIndexRoute
   '/_authenticated/financeiro/': typeof AuthenticatedFinanceiroIndexRoute
   '/_authenticated/inicio/': typeof AuthenticatedInicioIndexRoute
@@ -554,6 +581,7 @@ export interface FileRoutesById {
   '/_authenticated/configuracoes/cursos/gerenciar': typeof AuthenticatedConfiguracoesCursosGerenciarRoute
   '/_authenticated/conteudo/ia/$threadId': typeof AuthenticatedConteudoIaThreadIdRoute
   '/_authenticated/conteudo/ia/ferramentas': typeof AuthenticatedConteudoIaFerramentasRoute
+  '/_authenticated/relatorios/mensal_/$reportId': typeof AuthenticatedRelatoriosMensalReportIdRoute
   '/_authenticated/trafego/campanhas/$campaignId': typeof AuthenticatedTrafegoCampanhasCampaignIdRoute
   '/api/integrations/instagram/callback': typeof ApiIntegrationsInstagramCallbackRoute
   '/_authenticated/configuracoes/cursos/': typeof AuthenticatedConfiguracoesCursosIndexRoute
@@ -568,6 +596,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/$'
     | '/api/chat'
+    | '/relatorio/$token'
     | '/review/$token'
     | '/clientes/$clientId'
     | '/clientes/comercial'
@@ -600,6 +629,7 @@ export interface FileRouteTypes {
     | '/api/instagram/connect-url'
     | '/api/instagram/status'
     | '/api/instagram/sync'
+    | '/api/reports/send-email'
     | '/clientes/'
     | '/financeiro/'
     | '/inicio/'
@@ -613,6 +643,7 @@ export interface FileRouteTypes {
     | '/configuracoes/cursos/gerenciar'
     | '/conteudo/ia/$threadId'
     | '/conteudo/ia/ferramentas'
+    | '/relatorios/mensal/$reportId'
     | '/trafego/campanhas/$campaignId'
     | '/api/integrations/instagram/callback'
     | '/configuracoes/cursos/'
@@ -625,6 +656,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/$'
     | '/api/chat'
+    | '/relatorio/$token'
     | '/review/$token'
     | '/clientes/$clientId'
     | '/clientes/comercial'
@@ -656,6 +688,7 @@ export interface FileRouteTypes {
     | '/api/instagram/connect-url'
     | '/api/instagram/status'
     | '/api/instagram/sync'
+    | '/api/reports/send-email'
     | '/clientes'
     | '/financeiro'
     | '/inicio'
@@ -669,6 +702,7 @@ export interface FileRouteTypes {
     | '/configuracoes/cursos/gerenciar'
     | '/conteudo/ia/$threadId'
     | '/conteudo/ia/ferramentas'
+    | '/relatorios/mensal/$reportId'
     | '/trafego/campanhas/$campaignId'
     | '/api/integrations/instagram/callback'
     | '/configuracoes/cursos'
@@ -682,6 +716,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/$'
     | '/api/chat'
+    | '/relatorio/$token'
     | '/review/$token'
     | '/_authenticated/clientes/$clientId'
     | '/_authenticated/clientes/comercial'
@@ -714,6 +749,7 @@ export interface FileRouteTypes {
     | '/api/instagram/connect-url'
     | '/api/instagram/status'
     | '/api/instagram/sync'
+    | '/api/reports/send-email'
     | '/_authenticated/clientes/'
     | '/_authenticated/financeiro/'
     | '/_authenticated/inicio/'
@@ -727,6 +763,7 @@ export interface FileRouteTypes {
     | '/_authenticated/configuracoes/cursos/gerenciar'
     | '/_authenticated/conteudo/ia/$threadId'
     | '/_authenticated/conteudo/ia/ferramentas'
+    | '/_authenticated/relatorios/mensal_/$reportId'
     | '/_authenticated/trafego/campanhas/$campaignId'
     | '/api/integrations/instagram/callback'
     | '/_authenticated/configuracoes/cursos/'
@@ -740,12 +777,14 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiChatRoute: typeof ApiChatRoute
+  RelatorioTokenRoute: typeof RelatorioTokenRoute
   ReviewTokenRoute: typeof ReviewTokenRoute
   ApiApprovalRemindersRoute: typeof ApiApprovalRemindersRoute
   ApiApprovalSendEmailRoute: typeof ApiApprovalSendEmailRoute
   ApiInstagramConnectUrlRoute: typeof ApiInstagramConnectUrlRoute
   ApiInstagramStatusRoute: typeof ApiInstagramStatusRoute
   ApiInstagramSyncRoute: typeof ApiInstagramSyncRoute
+  ApiReportsSendEmailRoute: typeof ApiReportsSendEmailRoute
   ApiIntegrationsInstagramCallbackRoute: typeof ApiIntegrationsInstagramCallbackRoute
 }
 
@@ -784,6 +823,13 @@ declare module '@tanstack/react-router' {
       path: '/review/$token'
       fullPath: '/review/$token'
       preLoaderRoute: typeof ReviewTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/relatorio/$token': {
+      id: '/relatorio/$token'
+      path: '/relatorio/$token'
+      fullPath: '/relatorio/$token'
+      preLoaderRoute: typeof RelatorioTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/chat': {
@@ -848,6 +894,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/clientes/'
       preLoaderRoute: typeof AuthenticatedClientesIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/reports/send-email': {
+      id: '/api/reports/send-email'
+      path: '/api/reports/send-email'
+      fullPath: '/api/reports/send-email'
+      preLoaderRoute: typeof ApiReportsSendEmailRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/instagram/sync': {
       id: '/api/instagram/sync'
@@ -1101,6 +1154,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTrafegoCampanhasCampaignIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/relatorios/mensal_/$reportId': {
+      id: '/_authenticated/relatorios/mensal_/$reportId'
+      path: '/relatorios/mensal/$reportId'
+      fullPath: '/relatorios/mensal/$reportId'
+      preLoaderRoute: typeof AuthenticatedRelatoriosMensalReportIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/conteudo/ia/ferramentas': {
       id: '/_authenticated/conteudo/ia/ferramentas'
       path: '/ferramentas'
@@ -1204,6 +1264,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedClientesBriefingModeloRoute: typeof AuthenticatedClientesBriefingModeloRoute
   AuthenticatedConfiguracoesCursosCourseIdRoute: typeof AuthenticatedConfiguracoesCursosCourseIdRoute
   AuthenticatedConfiguracoesCursosGerenciarRoute: typeof AuthenticatedConfiguracoesCursosGerenciarRoute
+  AuthenticatedRelatoriosMensalReportIdRoute: typeof AuthenticatedRelatoriosMensalReportIdRoute
   AuthenticatedTrafegoCampanhasCampaignIdRoute: typeof AuthenticatedTrafegoCampanhasCampaignIdRoute
   AuthenticatedConfiguracoesCursosIndexRoute: typeof AuthenticatedConfiguracoesCursosIndexRoute
   AuthenticatedTrafegoCampanhasIndexRoute: typeof AuthenticatedTrafegoCampanhasIndexRoute
@@ -1260,6 +1321,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedConfiguracoesCursosCourseIdRoute,
   AuthenticatedConfiguracoesCursosGerenciarRoute:
     AuthenticatedConfiguracoesCursosGerenciarRoute,
+  AuthenticatedRelatoriosMensalReportIdRoute:
+    AuthenticatedRelatoriosMensalReportIdRoute,
   AuthenticatedTrafegoCampanhasCampaignIdRoute:
     AuthenticatedTrafegoCampanhasCampaignIdRoute,
   AuthenticatedConfiguracoesCursosIndexRoute:
@@ -1277,12 +1340,14 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiChatRoute: ApiChatRoute,
+  RelatorioTokenRoute: RelatorioTokenRoute,
   ReviewTokenRoute: ReviewTokenRoute,
   ApiApprovalRemindersRoute: ApiApprovalRemindersRoute,
   ApiApprovalSendEmailRoute: ApiApprovalSendEmailRoute,
   ApiInstagramConnectUrlRoute: ApiInstagramConnectUrlRoute,
   ApiInstagramStatusRoute: ApiInstagramStatusRoute,
   ApiInstagramSyncRoute: ApiInstagramSyncRoute,
+  ApiReportsSendEmailRoute: ApiReportsSendEmailRoute,
   ApiIntegrationsInstagramCallbackRoute: ApiIntegrationsInstagramCallbackRoute,
 }
 export const routeTree = rootRouteImport

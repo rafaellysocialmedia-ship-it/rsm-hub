@@ -384,7 +384,8 @@ export function isSafeFavorite(href: string) {
     !href.startsWith("//") &&
     !href.includes("\\") &&
     !/[\r\n]/.test(href) &&
-    !href.startsWith("/review/")
+    !href.startsWith("/review/") &&
+    !href.startsWith("/relatorio/")
   );
 }
 export type Favorite = { href: string; label: string; module: string; clientId?: string };
