@@ -19,6 +19,16 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 CREATE UNIQUE INDEX IF NOT EXISTS post_metrics_instagram_one ON public.post_metrics(post_id) WHERE source = 'instagram';
 
 -- 2. Conexões (uma por cliente) e tokens.
+-- Já existia uma public.instagram_connections antiga (vazia, outro formato, fora das migrações):
+-- ela é renomeada para instagram_connections_antiga, sem apagar nada.
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='instagram_connections' AND column_name='encrypted_access_token') THEN
+    IF (SELECT count(*) FROM public.instagram_connections) > 0 THEN
+      RAISE EXCEPTION 'A tabela antiga instagram_connections tem dados; revise antes de aplicar.';
+    END IF;
+    ALTER TABLE public.instagram_connections RENAME TO instagram_connections_antiga;
+  END IF;
+END $$;
 CREATE TABLE IF NOT EXISTS public.instagram_connections (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   client_id uuid NOT NULL UNIQUE REFERENCES public.clients(id) ON DELETE CASCADE,
