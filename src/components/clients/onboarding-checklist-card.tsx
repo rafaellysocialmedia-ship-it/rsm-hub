@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Circle, PartyPopper, Send } from "lucide-react";
+import { CheckCircle2, PartyPopper, Send } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -80,7 +80,7 @@ export function OnboardingChecklistCard({
               <li key={item.key} className={cn("flex items-start gap-2 rounded-lg border p-2.5 text-sm", ok && "bg-muted/40")}>
                 {auto && !manualOnly ? (
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-label="Conferido automaticamente" />
-                ) : manualOnly || !auto ? (
+                ) : (
                   <Checkbox
                     className="mt-0.5"
                     checked={ok}
@@ -88,8 +88,6 @@ export function OnboardingChecklistCard({
                     onCheckedChange={(v) => toggle(item.key, !!v)}
                     aria-label={item.label}
                   />
-                ) : (
-                  <Circle className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                 )}
                 <span>
                   <span className={cn("font-medium", ok && "text-muted-foreground line-through")}>{item.label}</span>
