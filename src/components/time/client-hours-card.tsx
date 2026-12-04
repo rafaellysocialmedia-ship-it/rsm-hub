@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useClientHours } from "@/hooks/use-time";
 import { useProfitReport } from "@/hooks/use-profit";
-import { activityLabel, fmtHours, todayFortaleza } from "@/lib/time-tracking";
+import { activityLabel, fmtHours, fmtMinutes, todayFortaleza } from "@/lib/time-tracking";
 import { brl, pct } from "@/lib/profit";
 import { HoursBar } from "@/components/time/hours-bar";
 import { Button } from "@/components/ui/button";
@@ -51,7 +51,7 @@ export function ClientHoursCard({
         <div className="space-y-2">
           <HoursBar used={h?.used_hours ?? 0} planned={h?.planned_hours ?? null} />
           {top.length > 0 ? (
-            <p className="text-xs text-muted-foreground">{top.map(([a, v]) => `${activityLabel(a)} ${fmtHours(v)}`).join(" · ")}</p>
+            <p className="text-xs text-muted-foreground">{top.map(([a, v]) => `${activityLabel(a)} ${fmtMinutes(v * 60)}`).join(" · ")}</p>
           ) : (
             <p className="text-xs text-muted-foreground">Nenhuma hora lançada neste mês.</p>
           )}

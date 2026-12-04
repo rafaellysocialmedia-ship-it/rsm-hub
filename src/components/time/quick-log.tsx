@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Clock, Pause, Plus } from "lucide-react";
 import { toast } from "sonner";
 
@@ -34,12 +34,15 @@ export function TimeEntryDialog({
   onOpenChange,
   entry,
   userId,
+  defaultClientId,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   entry?: TimeEntry | null;
   /** Administrador lançando para outra pessoa. */
   userId?: string | null;
+  /** Cliente já escolhido (ex.: aberto na ficha do cliente). */
+  defaultClientId?: string | null;
 }) {
   const { data: clients = [] } = useTimeClients();
   const save = useSaveEntry();
@@ -52,13 +55,13 @@ export function TimeEntryDialog({
 
   useEffect(() => {
     if (!open) return;
-    setClientId(entry?.client_id ?? "");
+    setClientId(entry?.client_id ?? defaultClientId ?? "");
     setActivity((entry?.activity as Activity) ?? "design");
     setMinutes(entry?.minutes ?? 30);
     setCustom(entry && !DURATION_SHORTCUTS.some((d) => d.minutes === entry.minutes) ? String(entry.minutes) : "");
     setDate(entry?.entry_date ?? todayFortaleza());
     setNote(entry?.note ?? "");
-  }, [open, entry]);
+  }, [open, entry, defaultClientId]);
 
   const internal = activity === "internal";
   const total = custom ? Number(custom) : minutes;
@@ -174,6 +177,8 @@ export function TopbarTimeActions() {
   const stop = useStopTimer();
   const { data: clients = [] } = useTimeClients();
   const [open, setOpen] = useState(false);
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const routeClient = /^\/clientes\/([0-9a-f-]{36})/.exec(path)?.[1] ?? null;
   const t = running.data;
   const elapsed = useElapsed(t?.started_at);
   if (!staff) return null;
@@ -207,7 +212,7 @@ export function TopbarTimeActions() {
           <Clock className="h-3.5 w-3.5" /> Minhas horas
         </Link>
       </Button>
-      <TimeEntryDialog open={open} onOpenChange={setOpen} />
+      <TimeEntryDialog open={open} onOpenChange={setOpen} defaultClientId={routeClient} />
     </>
   );
 }
