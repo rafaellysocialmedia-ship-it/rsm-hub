@@ -227,7 +227,8 @@ function ClientMasterPage() {
   const openSettings = (section: string) => setTab(section === "info" ? "settings" : section);
   const openBillingSettings = () => setTab(isAdmin ? "services" : "settings");
   useAccountSync(canEdit ? clientId : undefined);
-  const headerAlerts = useClientAlerts(clientId).byClient.get(clientId)?.alerts ?? [];
+  const clientAlerts = useClientAlerts(clientId);
+  const headerAlerts = clientAlerts.byClient.get(clientId)?.alerts ?? [];
   const exits = useClientExits(canEdit);
   const margins = useClientMargins();
 
@@ -271,7 +272,10 @@ function ClientMasterPage() {
       }
     ).journey_stage ?? "closing";
   const openExit = openExitOf(exits.data, client.id);
-  const situation = clientSituation(client, headerAlerts, openExit);
+  const situation =
+    clientAlerts.ready && !exits.isLoading
+      ? clientSituation(client, headerAlerts, openExit)
+      : null;
   const lastExit = (exits.data ?? []).find((e) => e.client_id === client.id);
   const contactInfo = {
     id: client.id,

@@ -88,6 +88,8 @@ export function useClientAlerts(clientId?: string) {
   return {
     byClient,
     isLoading: retention.isLoading,
+    /** Todas as fontes carregadas (retenção, saldo de posts e pedidos do financeiro). */
+    ready: !retention.isLoading && !quota.isLoading && !requests.isLoading,
     error: retention.error ?? quota.error,
   };
 }

@@ -38,7 +38,7 @@ export function Client360Header({
   onTab,
 }: {
   client: HeaderClient;
-  situation: { situation: Situation; reason: string };
+  situation: { situation: Situation; reason: string } | null;
   actions: ReactNode;
   onTab: (tab: string) => void;
 }) {
@@ -110,7 +110,11 @@ export function Client360Header({
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="truncate text-xl font-semibold tracking-tight sm:text-2xl">{client.name}</h1>
-              <SituationBadge situation={situation.situation} reason={situation.reason} />
+              {situation ? (
+                <SituationBadge situation={situation.situation} reason={situation.reason} />
+              ) : (
+                <span className="h-5 w-24 animate-pulse rounded-full bg-muted" aria-label="Carregando situação" />
+              )}
               {client.is_internal && (
                 <span className="rounded-full border border-violet-300 bg-violet-50 px-2 py-0.5 text-xs font-medium text-violet-800 dark:bg-violet-950/40 dark:text-violet-200">
                   Cliente interno

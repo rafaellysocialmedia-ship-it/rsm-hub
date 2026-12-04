@@ -150,6 +150,7 @@ function ManagementClientsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enriched, search, lifecycle, situationFilter, planFilter, ownerFilter, sort]);
 
+  const ready = alerts.ready && !exits.isLoading && !isLoading;
   const anyFilter = situationFilter !== "all" || planFilter !== "all" || ownerFilter !== "all" || lifecycle !== "current" || !!search;
   const deliveries = (r: (typeof rows)[number]) => {
     const d = r.facts?.delivered ?? 0;
@@ -194,7 +195,7 @@ function ManagementClientsPage() {
               }`}
             >
               <span className="truncate text-xs font-medium">{SITUATION_META[s].label}</span>
-              <span className="text-xl font-semibold tabular-nums">{isLoading ? "…" : (counts[s] ?? 0)}</span>
+              <span className="text-xl font-semibold tabular-nums">{!ready ? "…" : (counts[s] ?? 0)}</span>
             </button>
           );
         })}
@@ -324,7 +325,7 @@ function ManagementClientsPage() {
         </div>
       </div>
 
-      {isLoading ? (
+      {!ready ? (
         <ListSkeleton />
       ) : rows.length === 0 ? (
         <Card className="border-dashed p-10 text-center text-sm text-muted-foreground">
