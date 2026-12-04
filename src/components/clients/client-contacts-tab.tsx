@@ -180,11 +180,11 @@ export function ClientContactsTab({
   );
 }
 
-export function ContactFields({ draft, onChange }: { draft: Draft; onChange: (d: Draft) => void }) {
+export function ContactFields({ draft, onChange, hideRole }: { draft: Draft; onChange: (d: Draft) => void; hideRole?: boolean }) {
   const set = (k: keyof Draft, v: string) => onChange({ ...draft, [k]: v });
   return (
     <div className="grid gap-3">
-      <div className="grid gap-1.5">
+      <div className={hideRole ? "hidden" : "grid gap-1.5"}>
         <Label>Papel</Label>
         <Select value={draft.role} onValueChange={(v) => set("role", v)}>
           <SelectTrigger aria-label="Papel">

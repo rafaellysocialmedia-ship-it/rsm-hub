@@ -80,8 +80,13 @@ export function clientSituation(
     };
   }
   const urgent = alerts.filter((a) => a.level === "urgent");
+  // Cliente novo fica "Em onboarding" até fechar o checklist; alertas urgentes entram no motivo.
+  if (client.onboarding_open)
+    return {
+      situation: "onboarding",
+      reason: ["Checklist de onboarding em andamento", ...urgent.map((a) => a.label)].join(" · "),
+    };
   if (urgent.length) return { situation: "needs_action", reason: urgent.map((a) => a.label).join(" · ") };
-  if (client.onboarding_open) return { situation: "onboarding", reason: "Checklist de onboarding em andamento" };
   const warn = alerts.filter((a) => a.level === "warning");
   if (warn.length) return { situation: "attention", reason: warn.map((a) => a.label).join(" · ") };
   return { situation: "ok", reason: "Nada pendente" };

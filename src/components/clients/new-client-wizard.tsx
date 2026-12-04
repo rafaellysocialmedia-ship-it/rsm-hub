@@ -368,21 +368,21 @@ export function NewClientWizard({ open, onOpenChange }: { open: boolean; onOpenC
           <div className="grid gap-4">
             <section className="grid gap-2">
               <h4 className="text-sm font-semibold">Quem decide</h4>
-              <ContactFields draft={decision} onChange={(d) => setDecision({ ...d, role: "decision" })} />
+              <ContactFields hideRole draft={decision} onChange={(d) => setDecision({ ...d, role: "decision" })} />
             </section>
             <section className="grid gap-2">
               <label className="flex items-center gap-2 text-sm">
                 <Checkbox checked={approverSame} onCheckedChange={(v) => setApproverSame(!!v)} />
                 Quem aprova os conteúdos é a mesma pessoa
               </label>
-              {!approverSame && <ContactFields draft={approver} onChange={(d) => setApprover({ ...d, role: "approver" })} />}
+              {!approverSame && <ContactFields hideRole draft={approver} onChange={(d) => setApprover({ ...d, role: "approver" })} />}
             </section>
             <section className="grid gap-2">
               <label className="flex items-center gap-2 text-sm">
                 <Checkbox checked={financeSame} onCheckedChange={(v) => setFinanceSame(!!v)} />
                 Quem cuida do financeiro é a mesma pessoa
               </label>
-              {!financeSame && <ContactFields draft={fin} onChange={(d) => setFin({ ...d, role: "finance" })} />}
+              {!financeSame && <ContactFields hideRole draft={fin} onChange={(d) => setFin({ ...d, role: "finance" })} />}
             </section>
           </div>
         )}
