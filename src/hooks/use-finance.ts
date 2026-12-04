@@ -90,7 +90,7 @@ export function useFinanceClients() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("clients")
-        .select("id, name, status, plan")
+        .select("id, name, status, plan, phone, responsible, email")
         .eq("is_internal", false)
         .order("name");
       if (error) throw error;
@@ -112,6 +112,48 @@ export function useClientServices(clientId?: string | null) {
         .order("created_at");
       if (error) throw error;
       return (data ?? []) as ClientService[];
+    },
+  });
+}
+
+/** Configuração da cobrança (chave Pix e textos dos lembretes). */
+export function useBillingSettings() {
+  return useQuery({
+    queryKey: ["billing-settings"],
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("billing_settings").select("*").eq("id", 1).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+/** Planos (Basic, Exclusive, Premium...). */
+export function useFinancePlans() {
+  return useQuery({
+    queryKey: ["finance-plans"],
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("finance_plans").select("*").order("sort_order");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
+/** Lembretes enviados (e-mail automático, WhatsApp e alertas), por cobrança. */
+export function useChargeReminders() {
+  return useQuery({
+    queryKey: ["finance-charge-reminders"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("finance_charge_reminders")
+        .select("*")
+        .order("sent_at", { ascending: false })
+        .limit(2000);
+      if (error) throw error;
+      return data ?? [];
     },
   });
 }

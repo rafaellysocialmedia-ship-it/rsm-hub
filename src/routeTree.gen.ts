@@ -15,6 +15,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ReviewTokenRouteImport } from './routes/review.$token'
 import { Route as RelatorioTokenRouteImport } from './routes/relatorio.$token'
+import { Route as PagarTokenRouteImport } from './routes/pagar.$token'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as AuthenticatedSplatRouteImport } from './routes/_authenticated/$'
 import { Route as AuthenticatedTrafegoIndexRouteImport } from './routes/_authenticated/trafego.index'
@@ -28,6 +29,7 @@ import { Route as ApiReportsSendEmailRouteImport } from './routes/api/reports/se
 import { Route as ApiInstagramSyncRouteImport } from './routes/api/instagram/sync'
 import { Route as ApiInstagramStatusRouteImport } from './routes/api/instagram/status'
 import { Route as ApiInstagramConnectUrlRouteImport } from './routes/api/instagram/connect-url'
+import { Route as ApiBillingRemindersRouteImport } from './routes/api/billing/reminders'
 import { Route as ApiApprovalSendEmailRouteImport } from './routes/api/approval/send-email'
 import { Route as ApiApprovalRemindersRouteImport } from './routes/api/approval/reminders'
 import { Route as AuthenticatedTrafegoMetricasRouteImport } from './routes/_authenticated/trafego.metricas'
@@ -96,6 +98,11 @@ const ReviewTokenRoute = ReviewTokenRouteImport.update({
 const RelatorioTokenRoute = RelatorioTokenRouteImport.update({
   id: '/relatorio/$token',
   path: '/relatorio/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PagarTokenRoute = PagarTokenRouteImport.update({
+  id: '/pagar/$token',
+  path: '/pagar/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiChatRoute = ApiChatRouteImport.update({
@@ -168,6 +175,11 @@ const ApiInstagramStatusRoute = ApiInstagramStatusRouteImport.update({
 const ApiInstagramConnectUrlRoute = ApiInstagramConnectUrlRouteImport.update({
   id: '/api/instagram/connect-url',
   path: '/api/instagram/connect-url',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBillingRemindersRoute = ApiBillingRemindersRouteImport.update({
+  id: '/api/billing/reminders',
+  path: '/api/billing/reminders',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiApprovalSendEmailRoute = ApiApprovalSendEmailRouteImport.update({
@@ -413,6 +425,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/$': typeof AuthenticatedSplatRoute
   '/api/chat': typeof ApiChatRoute
+  '/pagar/$token': typeof PagarTokenRoute
   '/relatorio/$token': typeof RelatorioTokenRoute
   '/review/$token': typeof ReviewTokenRoute
   '/clientes/$clientId': typeof AuthenticatedClientesClientIdRoute
@@ -443,6 +456,7 @@ export interface FileRoutesByFullPath {
   '/trafego/metricas': typeof AuthenticatedTrafegoMetricasRoute
   '/api/approval/reminders': typeof ApiApprovalRemindersRoute
   '/api/approval/send-email': typeof ApiApprovalSendEmailRoute
+  '/api/billing/reminders': typeof ApiBillingRemindersRoute
   '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
   '/api/instagram/status': typeof ApiInstagramStatusRoute
   '/api/instagram/sync': typeof ApiInstagramSyncRoute
@@ -473,6 +487,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/$': typeof AuthenticatedSplatRoute
   '/api/chat': typeof ApiChatRoute
+  '/pagar/$token': typeof PagarTokenRoute
   '/relatorio/$token': typeof RelatorioTokenRoute
   '/review/$token': typeof ReviewTokenRoute
   '/clientes/$clientId': typeof AuthenticatedClientesClientIdRoute
@@ -502,6 +517,7 @@ export interface FileRoutesByTo {
   '/trafego/metricas': typeof AuthenticatedTrafegoMetricasRoute
   '/api/approval/reminders': typeof ApiApprovalRemindersRoute
   '/api/approval/send-email': typeof ApiApprovalSendEmailRoute
+  '/api/billing/reminders': typeof ApiBillingRemindersRoute
   '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
   '/api/instagram/status': typeof ApiInstagramStatusRoute
   '/api/instagram/sync': typeof ApiInstagramSyncRoute
@@ -534,6 +550,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/$': typeof AuthenticatedSplatRoute
   '/api/chat': typeof ApiChatRoute
+  '/pagar/$token': typeof PagarTokenRoute
   '/relatorio/$token': typeof RelatorioTokenRoute
   '/review/$token': typeof ReviewTokenRoute
   '/_authenticated/clientes/$clientId': typeof AuthenticatedClientesClientIdRoute
@@ -564,6 +581,7 @@ export interface FileRoutesById {
   '/_authenticated/trafego/metricas': typeof AuthenticatedTrafegoMetricasRoute
   '/api/approval/reminders': typeof ApiApprovalRemindersRoute
   '/api/approval/send-email': typeof ApiApprovalSendEmailRoute
+  '/api/billing/reminders': typeof ApiBillingRemindersRoute
   '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
   '/api/instagram/status': typeof ApiInstagramStatusRoute
   '/api/instagram/sync': typeof ApiInstagramSyncRoute
@@ -596,6 +614,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/$'
     | '/api/chat'
+    | '/pagar/$token'
     | '/relatorio/$token'
     | '/review/$token'
     | '/clientes/$clientId'
@@ -626,6 +645,7 @@ export interface FileRouteTypes {
     | '/trafego/metricas'
     | '/api/approval/reminders'
     | '/api/approval/send-email'
+    | '/api/billing/reminders'
     | '/api/instagram/connect-url'
     | '/api/instagram/status'
     | '/api/instagram/sync'
@@ -656,6 +676,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/$'
     | '/api/chat'
+    | '/pagar/$token'
     | '/relatorio/$token'
     | '/review/$token'
     | '/clientes/$clientId'
@@ -685,6 +706,7 @@ export interface FileRouteTypes {
     | '/trafego/metricas'
     | '/api/approval/reminders'
     | '/api/approval/send-email'
+    | '/api/billing/reminders'
     | '/api/instagram/connect-url'
     | '/api/instagram/status'
     | '/api/instagram/sync'
@@ -716,6 +738,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/$'
     | '/api/chat'
+    | '/pagar/$token'
     | '/relatorio/$token'
     | '/review/$token'
     | '/_authenticated/clientes/$clientId'
@@ -746,6 +769,7 @@ export interface FileRouteTypes {
     | '/_authenticated/trafego/metricas'
     | '/api/approval/reminders'
     | '/api/approval/send-email'
+    | '/api/billing/reminders'
     | '/api/instagram/connect-url'
     | '/api/instagram/status'
     | '/api/instagram/sync'
@@ -777,10 +801,12 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiChatRoute: typeof ApiChatRoute
+  PagarTokenRoute: typeof PagarTokenRoute
   RelatorioTokenRoute: typeof RelatorioTokenRoute
   ReviewTokenRoute: typeof ReviewTokenRoute
   ApiApprovalRemindersRoute: typeof ApiApprovalRemindersRoute
   ApiApprovalSendEmailRoute: typeof ApiApprovalSendEmailRoute
+  ApiBillingRemindersRoute: typeof ApiBillingRemindersRoute
   ApiInstagramConnectUrlRoute: typeof ApiInstagramConnectUrlRoute
   ApiInstagramStatusRoute: typeof ApiInstagramStatusRoute
   ApiInstagramSyncRoute: typeof ApiInstagramSyncRoute
@@ -830,6 +856,13 @@ declare module '@tanstack/react-router' {
       path: '/relatorio/$token'
       fullPath: '/relatorio/$token'
       preLoaderRoute: typeof RelatorioTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pagar/$token': {
+      id: '/pagar/$token'
+      path: '/pagar/$token'
+      fullPath: '/pagar/$token'
+      preLoaderRoute: typeof PagarTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/chat': {
@@ -921,6 +954,13 @@ declare module '@tanstack/react-router' {
       path: '/api/instagram/connect-url'
       fullPath: '/api/instagram/connect-url'
       preLoaderRoute: typeof ApiInstagramConnectUrlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/billing/reminders': {
+      id: '/api/billing/reminders'
+      path: '/api/billing/reminders'
+      fullPath: '/api/billing/reminders'
+      preLoaderRoute: typeof ApiBillingRemindersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/approval/send-email': {
@@ -1340,10 +1380,12 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiChatRoute: ApiChatRoute,
+  PagarTokenRoute: PagarTokenRoute,
   RelatorioTokenRoute: RelatorioTokenRoute,
   ReviewTokenRoute: ReviewTokenRoute,
   ApiApprovalRemindersRoute: ApiApprovalRemindersRoute,
   ApiApprovalSendEmailRoute: ApiApprovalSendEmailRoute,
+  ApiBillingRemindersRoute: ApiBillingRemindersRoute,
   ApiInstagramConnectUrlRoute: ApiInstagramConnectUrlRoute,
   ApiInstagramStatusRoute: ApiInstagramStatusRoute,
   ApiInstagramSyncRoute: ApiInstagramSyncRoute,

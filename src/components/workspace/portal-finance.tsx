@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ExternalLink, Handshake, LogOut } from "lucide-react";
+import { ExternalLink, FileCheck2, Handshake, LogOut, QrCode } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -122,7 +123,7 @@ export function PortalFinanceNotice({
         title={`${summary.overdue.length === 1 ? "Você tem 1 mensalidade vencida" : `Você tem ${summary.overdue.length} mensalidades vencidas`} · ${money(summary.overdueTotal)}`}
         actions={
           <Button size="sm" variant="outline" className="h-8 bg-background text-xs" onClick={onOpen}>
-            Ver financeiro
+            Ver pagamentos
           </Button>
         }
       >
@@ -143,7 +144,7 @@ export function PortalFinanceNotice({
         }
         actions={
           <Button size="sm" variant="outline" className="h-8 bg-background text-xs" onClick={onOpen}>
-            Ver financeiro
+            Ver pagamentos
           </Button>
         }
       />
@@ -151,8 +152,22 @@ export function PortalFinanceNotice({
   return null;
 }
 
+/** Link de pagamento (Pix) de cada mensalidade do próprio cliente. */
+function useMyChargeLinks() {
+  return useQuery({
+    queryKey: ["my-charge-links"],
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("my_charge_links");
+      if (error) throw error;
+      return new Map((data ?? []).map((l) => [l.charge_id, l]));
+    },
+  });
+}
+
 export function PortalFinance({ account }: { account: PortalAccount }) {
   const charges = account.charges as (PortalCharge & ChargeLike)[];
+  const links = useMyChargeLinks();
   const summary = useMemo(() => financeSummary(charges), [charges]);
   const requests = useMyFinanceRequests(account.id);
   const [asking, setAsking] = useState(false);
@@ -182,7 +197,18 @@ export function PortalFinance({ account }: { account: PortalAccount }) {
       <div className="flex flex-wrap items-center gap-3">
         <span className="font-semibold tabular-nums">{money(c.amount)}</span>
         <ChargeStatusBadge charge={c} />
-        {actions && safeExternalUrl(c.payment_url) && (
+        {actions && links.data?.get(c.id)?.billing_stage === "to_check" ? (
+          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+            <FileCheck2 className="size-3.5" aria-hidden /> Comprovante em análise
+          </span>
+        ) : actions && links.data?.get(c.id)?.pay_token ? (
+          <Button asChild size="sm" className="h-8 gap-1.5 text-xs">
+            <Link to="/pagar/$token" params={{ token: links.data.get(c.id)!.pay_token! }}>
+              <QrCode className="size-3.5" aria-hidden /> Pagar com Pix
+            </Link>
+          </Button>
+        ) : null}
+        {actions && !links.data?.get(c.id)?.pay_token && safeExternalUrl(c.payment_url) && (
           <Button asChild size="sm" className="h-8 gap-1.5 text-xs">
             <a href={safeExternalUrl(c.payment_url)!} target="_blank" rel="noopener noreferrer">
               Pagar <ExternalLink className="size-3.5" aria-hidden />

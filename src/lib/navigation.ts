@@ -233,7 +233,7 @@ export const portalNavigation = [
   ["Solicitações", "support"],
   ["Resultados", "reports"],
   ["Documentos", "files"],
-  ["Financeiro", "finance"],
+  ["Pagamentos", "finance"],
 ] as const;
 
 const pathOf = (href: string) => href.split("?")[0];
@@ -385,7 +385,8 @@ export function isSafeFavorite(href: string) {
     !href.includes("\\") &&
     !/[\r\n]/.test(href) &&
     !href.startsWith("/review/") &&
-    !href.startsWith("/relatorio/")
+    !href.startsWith("/relatorio/") &&
+    !href.startsWith("/pagar/")
   );
 }
 export type Favorite = { href: string; label: string; module: string; clientId?: string };

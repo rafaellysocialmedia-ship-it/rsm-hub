@@ -82,7 +82,7 @@ export function ClientWorkspace() {
               <GroupedNavigation
                 hidePrimary
                 groups={portalGroups.filter(
-                  (g) => g.title !== "Financeiro" || query.data?.can_view_finance,
+                  (g) => g.title !== "Pagamentos" || query.data?.can_view_finance,
                 )}
                 tab={tab}
                 onTab={setTab}

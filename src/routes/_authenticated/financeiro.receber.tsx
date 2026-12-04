@@ -4,11 +4,12 @@ import { usePermissions } from "@/hooks/use-permissions";
 import { FinanceWallet } from "@/components/finance/finance-wallet";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus, Search, Ban, CheckCircle2, Handshake, Undo2 } from "lucide-react";
+import { Pencil, Plus, Search, Ban, CheckCircle2, FileSearch, Handshake, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import {
+  useChargeReminders,
   useCharges,
   useFinanceAccess,
   useFinanceClients,
@@ -28,6 +29,13 @@ import { PaymentDialog } from "@/components/finance/payment-dialog";
 import { RenegotiateDialog, UndoPaymentDialog } from "@/components/finance/charge-actions";
 import { ChargeStatusBadge, chargeRowClass } from "@/components/finance/finance-status";
 import { FinanceAlertsPanel } from "@/components/finance/finance-alerts-panel";
+import {
+  ChargeLinkActions,
+  ReleaseChargeButton,
+  ReminderHistory,
+  ReviewPaymentDialog,
+  StageBadge,
+} from "@/components/finance/billing-actions";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -56,8 +64,9 @@ export const Route = createFileRoute("/_authenticated/financeiro/receber")({
       { name: "description", content: "Mensalidades e cobranças do mês atual." },
     ],
   }),
-  validateSearch: (s: Record<string, unknown>): { visao?: "por-cliente" } => ({
+  validateSearch: (s: Record<string, unknown>): { visao?: "por-cliente"; status?: string } => ({
     visao: s.visao === "por-cliente" ? "por-cliente" : undefined,
+    status: typeof s.status === "string" && /^[a-z_]{2,20}$/.test(s.status) ? s.status : undefined,
   }),
   component: ReceberPage,
 });
@@ -65,7 +74,7 @@ export const Route = createFileRoute("/_authenticated/financeiro/receber")({
 /** Aba Receber: cobranças do mês ou, em "Por cliente", o total já pago por cliente
  *  (antiga Carteira financeira) — mesmos dados, sem duplicar telas. */
 function ReceberPage() {
-  const { visao } = Route.useSearch();
+  const { visao, status } = Route.useSearch();
   const navigate = Route.useNavigate();
   const { can } = usePermissions();
   // Cada visão mantém a permissão que a tela tinha antes.
@@ -104,7 +113,7 @@ function ReceberPage() {
           <FinanceWallet />
         </div>
       ) : (
-        <ReceivablesPage />
+        <ReceivablesPage initialStatus={status} />
       )}
     </div>
   );
@@ -119,18 +128,32 @@ function currentMonthRange() {
   return { from: iso(first), toExclusive: iso(next) };
 }
 
-function ReceivablesPage() {
+/** Filtros extras do Lote 13, além do status salvo. */
+const STAGE_FILTERS: Record<string, string> = {
+  to_check: "Conferir",
+  review: "Aguardando revisão",
+};
+
+function ReceivablesPage({ initialStatus }: { initialStatus?: string }) {
   const qc = useQueryClient();
   const access = useFinanceAccess();
   const { data: charges = [], isLoading } = useCharges();
   const { data: clients = [] } = useFinanceClients();
   const { data: methods = [] } = usePaymentMethods();
+  const { data: reminders = [] } = useChargeReminders();
   const month = currentMonthRange();
+  // Cobranças geradas 10 dias antes do vencimento: mostra também as que vencem logo no mês seguinte.
+  const horizon = useMemo(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 15);
+    return d.toLocaleDateString("en-CA");
+  }, []);
 
   const [search, setSearch] = useState("");
   const [clientFilter, setClientFilter] = useState("all");
   const [serviceFilter, setServiceFilter] = useState("all");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState(initialStatus ?? "all");
+  const [checking, setChecking] = useState<FinanceCharge | null>(null);
   const [methodFilter, setMethodFilter] = useState("all");
 
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -143,6 +166,7 @@ function ReceivablesPage() {
     (id: string) => clients.find((client) => client.id === id)?.name ?? "—",
     [clients],
   );
+  const clientOf = (id: string) => clients.find((client) => client.id === id) ?? null;
   const methodName = (id: string | null) =>
     id ? (methods.find((m) => m.id === id)?.label ?? "—") : "—";
 
@@ -153,11 +177,15 @@ function ReceivablesPage() {
         // Mês atual + tudo que continua em atraso de meses anteriores: uma
         // cobrança vencida só sai da lista quando é paga, renegociada ou cancelada.
         const carriedOver = c.due_date < month.from && status === "overdue";
-        if (!carriedOver && (c.due_date < month.from || c.due_date >= month.toExclusive))
+        const pendingStage = c.billing_stage !== "released" && status !== "paid" && status !== "cancelled";
+        const upcoming = c.due_date >= month.toExclusive && c.due_date <= horizon;
+        if (!carriedOver && !pendingStage && !upcoming && (c.due_date < month.from || c.due_date >= month.toExclusive))
           return false;
         if (clientFilter !== "all" && c.client_id !== clientFilter) return false;
         if (serviceFilter !== "all" && c.service_key !== serviceFilter) return false;
-        if (statusFilter !== "all" && status !== statusFilter) return false;
+        if (statusFilter in STAGE_FILTERS) {
+          if (c.billing_stage !== statusFilter || status === "paid" || status === "cancelled") return false;
+        } else if (statusFilter !== "all" && status !== statusFilter) return false;
         if (methodFilter !== "all" && c.payment_method_id !== methodFilter) return false;
         if (search) {
           const q = search.toLowerCase();
@@ -179,6 +207,7 @@ function ReceivablesPage() {
       clientName,
       month.from,
       month.toExclusive,
+      horizon,
     ],
   );
 
@@ -299,6 +328,11 @@ function ReceivablesPage() {
                   {CHARGE_STATUS_META[s].label}
                 </SelectItem>
               ))}
+              {Object.entries(STAGE_FILTERS).map(([value, label]) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
           <Select value={methodFilter} onValueChange={setMethodFilter}>
@@ -368,11 +402,28 @@ function ReceivablesPage() {
                       <TableCell>{dateBR(c.due_date)}</TableCell>
                       <TableCell>{methodName(c.payment_method_id)}</TableCell>
                       <TableCell>
-                        <ChargeStatusBadge charge={c} />
+                        <div className="flex flex-col items-start gap-1">
+                          <ChargeStatusBadge charge={c} />
+                          <StageBadge charge={c} />
+                          <ReminderHistory reminders={reminders.filter((r) => r.charge_id === c.id)} />
+                        </div>
                       </TableCell>
                       <TableCell>{dateBR(c.paid_date)}</TableCell>
                       <TableCell className="text-right">
-                        <div className="flex justify-end gap-1">
+                        <div className="flex flex-wrap items-center justify-end gap-1">
+                          {access.canEdit && <ReleaseChargeButton charge={c} />}
+                          {access.canEdit && c.billing_stage === "to_check" && c.status !== "paid" && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-8 gap-1 text-xs"
+                              title="Conferir comprovante e dar baixa"
+                              onClick={() => setChecking(c)}
+                            >
+                              <FileSearch className="h-3.5 w-3.5" /> Conferir
+                            </Button>
+                          )}
+                          <ChargeLinkActions charge={c} client={clientOf(c.client_id)} />
                           {access.canEdit && c.status !== "paid" && c.status !== "cancelled" && (
                             <Button
                               size="sm"
@@ -443,6 +494,7 @@ function ReceivablesPage() {
       <PaymentDialog open={!!paying} onOpenChange={(o) => !o && setPaying(null)} charge={paying} />
       <UndoPaymentDialog charge={undoing} onClose={() => setUndoing(null)} />
       <RenegotiateDialog charge={renegotiating} onClose={() => setRenegotiating(null)} />
+      <ReviewPaymentDialog charge={checking} onClose={() => setChecking(null)} />
     </div>
   );
 }

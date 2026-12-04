@@ -47,7 +47,7 @@ export const STATE_META: Record<
     row: "",
   },
   open: {
-    label: "Em aberto",
+    label: "A vencer",
     icon: Clock3,
     badge: "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300",
     row: "",

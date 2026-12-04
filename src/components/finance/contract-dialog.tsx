@@ -4,7 +4,7 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { useClientServices, useFinanceClients } from "@/hooks/use-finance";
+import { useClientServices, useFinanceClients, useFinancePlans, usePaymentMethods } from "@/hooks/use-finance";
 import { SERVICE_CATALOG } from "@/lib/client-master";
 import {
   CONTRACT_STATUS_META,
@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import {
   Dialog,
   DialogContent,
@@ -60,6 +61,13 @@ export function ContractDialog({
   const [status, setStatus] = useState<ContractStatus>("active");
   const [notes, setNotes] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [planKey, setPlanKey] = useState("none");
+  const [duration, setDuration] = useState("3");
+  const [autoRenew, setAutoRenew] = useState(false);
+  const [methodId, setMethodId] = useState("none");
+  const [reminders, setReminders] = useState(true);
+  const { data: plans = [] } = useFinancePlans();
+  const { data: methods = [] } = usePaymentMethods(true);
 
   const { data: services = [] } = useClientServices(clientId || null);
 
@@ -77,6 +85,11 @@ export function ContractDialog({
       setDueDay(String(contract.due_day ?? 10));
       setStatus(contract.status);
       setNotes(contract.notes ?? "");
+      setPlanKey(contract.plan_key ?? "none");
+      setDuration(String(contract.duration_months ?? 3));
+      setAutoRenew(!!contract.auto_renew);
+      setMethodId(contract.payment_method_id ?? "none");
+      setReminders(contract.reminders_enabled ?? true);
     } else {
       setClientId(fixedClientId ?? "");
       setNumber("");
@@ -88,8 +101,33 @@ export function ContractDialog({
       setDueDay("10");
       setStatus("active");
       setNotes("");
+      setPlanKey("none");
+      setDuration("3");
+      setAutoRenew(false);
+      setMethodId("none");
+      setReminders(true);
     }
   }, [open, contract, fixedClientId]);
+
+  /** Término = início + duração − 1 dia (ex.: 10/12 + 3 meses → 09/03). */
+  const endFrom = (start: string, months: string) => {
+    const m = Number(months);
+    if (!start || !m) return "";
+    const d = new Date(start + "T12:00:00");
+    d.setMonth(d.getMonth() + m);
+    d.setDate(d.getDate() - 1);
+    return d.toLocaleDateString("en-CA");
+  };
+  const choosePlan = (key: string) => {
+    setPlanKey(key);
+    const plan = plans.find((p) => p.key === key);
+    if (!plan) return;
+    setAmount(String(plan.amount));
+    setDuration(String(plan.months));
+    setPeriodicity("monthly");
+    setEndDate(endFrom(startDate, String(plan.months)));
+  };
+  const selectedPlan = plans.find((p) => p.key === planKey);
 
   const save = useMutation({
     mutationFn: async () => {
@@ -126,6 +164,11 @@ export function ContractDialog({
         notes: notes.trim() || null,
         storage_path: storagePath,
         file_name: fileName,
+        plan_key: planKey === "none" ? null : planKey,
+        duration_months: Number(duration) || 3,
+        auto_renew: autoRenew,
+        payment_method_id: methodId === "none" ? null : methodId,
+        reminders_enabled: reminders,
       };
 
       if (contract) {
@@ -157,7 +200,34 @@ export function ContractDialog({
           <DialogTitle>{contract ? "Editar contrato" : "Novo contrato"}</DialogTitle>
         </DialogHeader>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid max-h-[70vh] gap-4 overflow-y-auto pr-1 sm:grid-cols-2">
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label>Plano</Label>
+            <Select value={planKey} onValueChange={choosePlan}>
+              <SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">Sem plano (valor livre)</SelectItem>
+                {plans.filter((p) => p.active || p.key === planKey).map((p) => (
+                  <SelectItem key={p.key} value={p.key}>
+                    {p.name} · {Number(p.amount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {selectedPlan && (
+              <p className="text-[11px] text-muted-foreground">
+                {[
+                  selectedPlan.posts != null && `${selectedPlan.posts} publicações`,
+                  selectedPlan.videos != null && `${selectedPlan.videos} vídeos`,
+                  selectedPlan.networks.length > 0 && selectedPlan.networks.join(" e "),
+                  selectedPlan.includes,
+                ]
+                  .filter(Boolean)
+                  .join(" · ") || "Defina o que o plano inclui em Configurações › Financeiro."}{" "}
+                O valor pode ser ajustado para este cliente.
+              </p>
+            )}
+          </div>
           <div className="space-y-1.5">
             <Label>Cliente</Label>
             <Select value={clientId} onValueChange={setClientId} disabled={!!fixedClientId}>
@@ -214,11 +284,54 @@ export function ContractDialog({
 
           <div className="space-y-1.5">
             <Label>Início</Label>
-            <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+            <Input
+              type="date"
+              value={startDate}
+              onChange={(e) => {
+                setStartDate(e.target.value);
+                setEndDate(endFrom(e.target.value, duration));
+              }}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Duração (meses)</Label>
+            <Input
+              type="number"
+              min={1}
+              max={60}
+              value={duration}
+              onChange={(e) => {
+                setDuration(e.target.value);
+                setEndDate(endFrom(startDate, e.target.value));
+              }}
+            />
           </div>
           <div className="space-y-1.5">
             <Label>Término</Label>
             <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>Forma de pagamento preferida</Label>
+            <Select value={methodId} onValueChange={setMethodId}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">Não definida</SelectItem>
+                {methods.map((m) => (
+                  <SelectItem key={m.id} value={m.id}>{m.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex flex-col justify-end gap-3 pb-1">
+            <label className="flex items-center justify-between gap-3 text-sm">
+              Renovar automaticamente
+              <Switch checked={autoRenew} onCheckedChange={setAutoRenew} />
+            </label>
+            <label className="flex items-center justify-between gap-3 text-sm">
+              Lembretes de pagamento
+              <Switch checked={reminders} onCheckedChange={setReminders} />
+            </label>
           </div>
 
           <div className="space-y-1.5">

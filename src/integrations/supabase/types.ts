@@ -1569,8 +1569,135 @@ export type Database = {
           },
         ]
       }
+      billing_settings: {
+        Row: {
+          id: number
+          pix_key: string
+          pix_key_type: string
+          merchant_name: string
+          merchant_city: string
+          lead_days: number
+          reminders_enabled: boolean
+          reminder_before: string
+          reminder_due: string
+          reminder_after: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          id?: number
+          pix_key?: string
+          pix_key_type?: string
+          merchant_name?: string
+          merchant_city?: string
+          lead_days?: number
+          reminders_enabled?: boolean
+          reminder_before: string
+          reminder_due: string
+          reminder_after: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          id?: number
+          pix_key?: string
+          pix_key_type?: string
+          merchant_name?: string
+          merchant_city?: string
+          lead_days?: number
+          reminders_enabled?: boolean
+          reminder_before?: string
+          reminder_due?: string
+          reminder_after?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      finance_charge_reminders: {
+        Row: {
+          id: string
+          charge_id: string
+          kind: string
+          channel: string
+          recipient: string | null
+          sent_at: string
+          sent_by: string | null
+        }
+        Insert: {
+          id?: string
+          charge_id: string
+          kind: string
+          channel: string
+          recipient?: string | null
+          sent_at?: string
+          sent_by?: string | null
+        }
+        Update: {
+          id?: string
+          charge_id?: string
+          kind?: string
+          channel?: string
+          recipient?: string | null
+          sent_at?: string
+          sent_by?: string | null
+        }
+        Relationships: []
+      }
+      finance_plans: {
+        Row: {
+          key: string
+          name: string
+          amount: number
+          months: number
+          posts: number | null
+          videos: number | null
+          networks: string[]
+          includes: string
+          active: boolean
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          key: string
+          name: string
+          amount: number
+          months?: number
+          posts?: number | null
+          videos?: number | null
+          networks?: string[]
+          includes?: string
+          active?: boolean
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          key?: string
+          name?: string
+          amount?: number
+          months?: number
+          posts?: number | null
+          videos?: number | null
+          networks?: string[]
+          includes?: string
+          active?: boolean
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       finance_charges: {
         Row: {
+          billing_stage: string
+          pay_token: string
+          pix_txid: string | null
+          reported_at: string | null
+          reported_amount: number | null
+          receipt_path: string | null
+          report_note: string | null
+          gateway: string
+          gateway_id: string | null
+          gateway_url: string | null
           competence: string | null
           payment_url: string | null
 
@@ -1593,6 +1720,16 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          billing_stage?: string
+          pay_token?: string
+          pix_txid?: string | null
+          reported_at?: string | null
+          reported_amount?: number | null
+          receipt_path?: string | null
+          report_note?: string | null
+          gateway?: string
+          gateway_id?: string | null
+          gateway_url?: string | null
           competence?: string | null
           payment_url?: string | null
 
@@ -1615,6 +1752,16 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          billing_stage?: string
+          pay_token?: string
+          pix_txid?: string | null
+          reported_at?: string | null
+          reported_amount?: number | null
+          receipt_path?: string | null
+          report_note?: string | null
+          gateway?: string
+          gateway_id?: string | null
+          gateway_url?: string | null
           competence?: string | null
           payment_url?: string | null
 
@@ -1662,6 +1809,12 @@ export type Database = {
       }
       finance_contracts: {
         Row: {
+          plan_key: string | null
+          duration_months: number
+          auto_renew: boolean
+          payment_method_id: string | null
+          reminders_enabled: boolean
+          renewal_alerted_for: string | null
           amount: number
           auto_billing: boolean
           billing_paused_at: string | null
@@ -1684,6 +1837,12 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          plan_key?: string | null
+          duration_months?: number
+          auto_renew?: boolean
+          payment_method_id?: string | null
+          reminders_enabled?: boolean
+          renewal_alerted_for?: string | null
           amount?: number
           auto_billing?: boolean
           billing_paused_at?: string | null
@@ -1706,6 +1865,12 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          plan_key?: string | null
+          duration_months?: number
+          auto_renew?: boolean
+          payment_method_id?: string | null
+          reminders_enabled?: boolean
+          renewal_alerted_for?: string | null
           amount?: number
           auto_billing?: boolean
           billing_paused_at?: string | null
@@ -3569,6 +3734,13 @@ export type Database = {
       client_report_link: {Args:{_id:string};Returns:Json};
       client_report_links: {Args:{_client_id:string};Returns:{report_id:string;token:string;expires_at:string}[]};
       log_client_report_sent: {Args:{_id:string;_channel:string};Returns:undefined};
+      due_billing_reminders: {Args:{_key:string;_today?:string};Returns:Json};
+      log_billing_reminder: {Args:{_key:string;_charge_id:string;_kind:string;_recipient:string};Returns:undefined};
+      public_charge: {Args:{_token:string};Returns:Json};
+      public_report_payment: {Args:{_token:string;_path:string;_amount:number;_note?:string};Returns:Json};
+      receipt_upload_allowed: {Args:{_path:string};Returns:boolean};
+      confirm_charge_payment: {Args:{_charge_id:string;_amount:number;_paid_date:string;_payment_method_id?:string;_accept_difference?:boolean};Returns:string};
+      my_charge_links: {Args:never;Returns:{charge_id:string;pay_token:string|null;billing_stage:string;reported_at:string|null}[]};
       public_client_report: {Args:{_token:string};Returns:Json};
       public_client_report_opened: {Args:{_token:string};Returns:undefined};
       ig_confirm_link: {Args:{_media_id:string;_post_id:string|null};Returns:undefined};

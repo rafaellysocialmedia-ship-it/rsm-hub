@@ -82,7 +82,7 @@ export const portalGroups: Group[] = [
       ["contract", "Contrato"],
     ],
   },
-  { title: "Financeiro", items: [["finance", "Cobranças"]] },
+  { title: "Pagamentos", items: [["finance", "Pagamentos"]] },
 ];
 export function GroupedNavigation({
   groups,

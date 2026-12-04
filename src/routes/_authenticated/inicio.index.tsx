@@ -1,4 +1,5 @@
 import { ReportsReadyBanner } from "@/components/reports/reports-ready-banner";
+import { BillingHomeCard } from "@/components/finance/billing-home-card";
 import {OperationalDashboard} from "@/components/workspace/operational-dashboard";
 import { AttentionToday } from "@/components/workspace/attention-today";
 import { RetentionDashboardCard } from "@/components/retention/retention-workspace";
@@ -266,6 +267,7 @@ function StaffDashboard({ qc, name }: { qc: ReturnType<typeof useQueryClient>; n
   return (
     <div className="mx-auto w-full max-w-7xl px-6 py-10 space-y-8">
       <ReportsReadyBanner />
+      <BillingHomeCard />
       <AttentionToday />
       <RetentionDashboardCard />
       {/* Header */}
