@@ -196,8 +196,10 @@ BEGIN
       WHERE cs.situation = 'active' AND cs.auto_billing AND coalesce(cs.amount, 0) > 0
         AND cl.status = 'active' AND NOT cl.churned AND NOT coalesce(cl.is_internal, false)
         AND (cs.start_date IS NULL OR cs.start_date <= today + lead)
+        -- Contrato com cobrança automática cobre o serviço (ou o cliente todo, se não tiver serviço vinculado).
         AND NOT EXISTS (SELECT 1 FROM public.finance_contracts ct WHERE ct.client_id = cs.client_id
-                          AND ct.service_key = cs.service_key AND ct.status = 'active' AND ct.auto_billing)
+                          AND (ct.service_key = cs.service_key OR ct.service_key IS NULL)
+                          AND ct.status = 'active' AND ct.auto_billing)
     LOOP
       day_of_month := least(greatest(coalesce(s.billing_day, 5), 1), 28);
       due := make_date(extract(year FROM month_start)::int, extract(month FROM month_start)::int, day_of_month);
