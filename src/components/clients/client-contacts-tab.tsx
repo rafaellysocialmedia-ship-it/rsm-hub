@@ -222,4 +222,3 @@ export function ContactFields({ draft, onChange }: { draft: Draft; onChange: (d:
 }
 
 export type { Draft as ContactDraft };
-export { blank as blankContact };
