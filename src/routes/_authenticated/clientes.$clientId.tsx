@@ -407,6 +407,9 @@ function ClientMasterPage() {
                 type="button"
                 role="tab"
                 aria-selected={active}
+                ref={(el) => {
+                  if (active && el) el.scrollIntoView({ block: "nearest", inline: "nearest" });
+                }}
                 onClick={() => setTab(g.items[0][0])}
                 className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   active

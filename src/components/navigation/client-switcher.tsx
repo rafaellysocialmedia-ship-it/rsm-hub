@@ -14,7 +14,16 @@ import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigationPreferences } from "@/hooks/use-navigation";
-import { profileGroups } from "@/components/workspace/grouped-navigation";
+/** Rótulo da seção aberta na ficha (Lote 15). */
+const FICHA_SECTION_LABEL: Record<string, string> = {
+  overview: "Visão geral", demands: "Tarefas", support: "Solicitações", meetings: "Reuniões",
+  retention: "Saúde da conta", history: "Histórico", contents: "Conteúdo", calendar: "Calendário",
+  approvals: "Aprovações", feed: "Prévia do feed", onboarding: "Onboarding do portal", reports: "Resultados",
+  strategy: "Estratégia", accesses: "Acessos", accounts: "Contas e redes", integrations: "Instagram",
+  assets: "Ativos digitais", finance: "Financeiro", contract: "Contrato", services: "Serviços",
+  hours: "Horas e margem", contacts: "Contatos", files: "Arquivos", settings: "Cadastro",
+  team: "Equipe", portal: "Painel do cliente", chat: "Chat interno",
+};
 export function ClientSwitcher({ id, name, tab }: { id: string; name: string; tab: string }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
@@ -97,7 +106,7 @@ export function ClientSwitcher({ id, name, tab }: { id: string; name: string; ta
         />
       </Button>
       <span className="text-xs text-muted-foreground">
-        {profileGroups.find((g) => g.items.some((i) => i[0] === tab))?.title ?? "Resumo"}
+        {FICHA_SECTION_LABEL[tab] ?? "Resumo"}
       </span>
       {q.error && (
         <p role="alert" className="text-sm">
