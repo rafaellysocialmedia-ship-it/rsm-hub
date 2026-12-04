@@ -398,7 +398,7 @@ function ClientMasterPage() {
         aria-label="Abas da ficha"
         className="sticky top-12 z-20 -mx-4 mt-3 border-b bg-background/95 px-4 backdrop-blur sm:-mx-6 sm:px-6"
       >
-        <div className="flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist">
+        <div className="relative flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist">
           {tabs.map((g) => {
             const active = g.key === group.key;
             return (
@@ -408,7 +408,11 @@ function ClientMasterPage() {
                 role="tab"
                 aria-selected={active}
                 ref={(el) => {
-                  if (active && el) el.scrollIntoView({ block: "nearest", inline: "nearest" });
+                  // Só rola a barra de abas na horizontal (nunca a página).
+                  const bar = el?.parentElement;
+                  if (!active || !el || !bar) return;
+                  if (el.offsetLeft < bar.scrollLeft || el.offsetLeft + el.offsetWidth > bar.scrollLeft + bar.clientWidth)
+                    bar.scrollLeft = el.offsetLeft - 16;
                 }}
                 onClick={() => setTab(g.items[0][0])}
                 className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
