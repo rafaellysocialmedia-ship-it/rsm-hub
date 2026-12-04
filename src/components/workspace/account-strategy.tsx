@@ -30,10 +30,13 @@ export function AccountStrategy({ clientId, canEdit }: { clientId: string; canEd
   }, [query.data, dirty]);
   const save = useMutation({
     mutationFn: async () => {
+      // Junta com o que está salvo (a identidade visual é salva em outro card).
+      const current = await supabase.from("client_strategies").select("fields").eq("client_id", clientId).maybeSingle();
+      const merged = { ...((current.data?.fields ?? {}) as Record<string, string>), ...fields };
       const { error } = await supabase
         .from("client_strategies")
         .upsert(
-          { client_id: clientId, fields, updated_at: new Date().toISOString() },
+          { client_id: clientId, fields: merged, updated_at: new Date().toISOString() },
           { onConflict: "client_id" },
         );
       if (error) throw error;

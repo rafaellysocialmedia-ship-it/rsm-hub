@@ -1069,6 +1069,10 @@ export type Database = {
       }
       clients: {
         Row: {
+          next_step: string | null
+          next_step_updated_at: string | null
+          instagram_handle: string | null
+          onboarding_open: boolean
           planned_hours_month: number | null
           format_quotas: Json
           churned: boolean
@@ -1113,6 +1117,10 @@ export type Database = {
           zip_code: string | null
         }
         Insert: {
+          next_step?: string | null
+          next_step_updated_at?: string | null
+          instagram_handle?: string | null
+          onboarding_open?: boolean
           planned_hours_month?: number | null
           format_quotas?: Json
           churned?: boolean
@@ -1157,6 +1165,10 @@ export type Database = {
           zip_code?: string | null
         }
         Update: {
+          next_step?: string | null
+          next_step_updated_at?: string | null
+          instagram_handle?: string | null
+          onboarding_open?: boolean
           planned_hours_month?: number | null
           format_quotas?: Json
           churned?: boolean
@@ -1937,6 +1949,138 @@ export type Database = {
         Update: {
           id?: number
           margin_alert_pct?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      client_contacts: {
+        Row: {
+          id: string
+          client_id: string
+          role: string
+          name: string
+          whatsapp: string | null
+          email: string | null
+          notes: string
+          created_at: string
+          created_by: string | null
+        }
+        Insert: {
+          id?: string
+          client_id: string
+          role: string
+          name: string
+          whatsapp?: string | null
+          email?: string | null
+          notes?: string
+          created_at?: string
+          created_by?: string | null
+        }
+        Update: {
+          id?: string
+          client_id?: string
+          role?: string
+          name?: string
+          whatsapp?: string | null
+          email?: string | null
+          notes?: string
+          created_at?: string
+          created_by?: string | null
+        }
+        Relationships: []
+      }
+      client_onboarding_checklist: {
+        Row: {
+          client_id: string
+          items: Json
+          welcome_sent_at: string | null
+          completed_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          client_id: string
+          items?: Json
+          welcome_sent_at?: string | null
+          completed_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          client_id?: string
+          items?: Json
+          welcome_sent_at?: string | null
+          completed_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      client_exits: {
+        Row: {
+          id: string
+          client_id: string
+          requested_on: string
+          end_date: string
+          reason: string
+          reason_text: string
+          try_revert: boolean
+          status: string
+          checklist: Json
+          farewell_sent_at: string | null
+          closed_at: string | null
+          created_at: string
+          created_by: string | null
+        }
+        Insert: {
+          id?: string
+          client_id: string
+          requested_on: string
+          end_date: string
+          reason: string
+          reason_text?: string
+          try_revert?: boolean
+          status?: string
+          checklist?: Json
+          farewell_sent_at?: string | null
+          closed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+        }
+        Update: {
+          id?: string
+          client_id?: string
+          requested_on?: string
+          end_date?: string
+          reason?: string
+          reason_text?: string
+          try_revert?: boolean
+          status?: string
+          checklist?: Json
+          farewell_sent_at?: string | null
+          closed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+        }
+        Relationships: []
+      }
+      client_lifecycle_settings: {
+        Row: {
+          id: number
+          welcome_message: string
+          farewell_message: string
+          notice_days: number
+          updated_at: string
+        }
+        Insert: {
+          id?: number
+          welcome_message: string
+          farewell_message: string
+          notice_days?: number
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          welcome_message?: string
+          farewell_message?: string
+          notice_days?: number
           updated_at?: string
         }
         Relationships: []
@@ -4001,6 +4145,8 @@ export type Database = {
       client_hours_summary: {Args:{_client_id:string;_month?:string};Returns:Json};
       profit_report: {Args:{_month:string;_months?:number};Returns:Json};
       public_client_report: {Args:{_token:string};Returns:Json};
+      close_client_exit_now: {Args:{_exit_id:string};Returns:undefined};
+      retention_exit_report: {Args:Record<PropertyKey,never>;Returns:Json};
       public_client_report_opened: {Args:{_token:string};Returns:undefined};
       ig_confirm_link: {Args:{_media_id:string;_post_id:string|null};Returns:undefined};
       set_post_instagram_link: {Args:{_post_id:string;_permalink:string};Returns:undefined};

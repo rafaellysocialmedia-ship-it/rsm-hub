@@ -29,6 +29,7 @@ import { Route as ApiReportsSendEmailRouteImport } from './routes/api/reports/se
 import { Route as ApiInstagramSyncRouteImport } from './routes/api/instagram/sync'
 import { Route as ApiInstagramStatusRouteImport } from './routes/api/instagram/status'
 import { Route as ApiInstagramConnectUrlRouteImport } from './routes/api/instagram/connect-url'
+import { Route as ApiClientsSendMessageRouteImport } from './routes/api/clients/send-message'
 import { Route as ApiBillingRemindersRouteImport } from './routes/api/billing/reminders'
 import { Route as ApiApprovalSendEmailRouteImport } from './routes/api/approval/send-email'
 import { Route as ApiApprovalRemindersRouteImport } from './routes/api/approval/reminders'
@@ -177,6 +178,11 @@ const ApiInstagramStatusRoute = ApiInstagramStatusRouteImport.update({
 const ApiInstagramConnectUrlRoute = ApiInstagramConnectUrlRouteImport.update({
   id: '/api/instagram/connect-url',
   path: '/api/instagram/connect-url',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiClientsSendMessageRoute = ApiClientsSendMessageRouteImport.update({
+  id: '/api/clients/send-message',
+  path: '/api/clients/send-message',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiBillingRemindersRoute = ApiBillingRemindersRouteImport.update({
@@ -473,6 +479,7 @@ export interface FileRoutesByFullPath {
   '/api/approval/reminders': typeof ApiApprovalRemindersRoute
   '/api/approval/send-email': typeof ApiApprovalSendEmailRoute
   '/api/billing/reminders': typeof ApiBillingRemindersRoute
+  '/api/clients/send-message': typeof ApiClientsSendMessageRoute
   '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
   '/api/instagram/status': typeof ApiInstagramStatusRoute
   '/api/instagram/sync': typeof ApiInstagramSyncRoute
@@ -536,6 +543,7 @@ export interface FileRoutesByTo {
   '/api/approval/reminders': typeof ApiApprovalRemindersRoute
   '/api/approval/send-email': typeof ApiApprovalSendEmailRoute
   '/api/billing/reminders': typeof ApiBillingRemindersRoute
+  '/api/clients/send-message': typeof ApiClientsSendMessageRoute
   '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
   '/api/instagram/status': typeof ApiInstagramStatusRoute
   '/api/instagram/sync': typeof ApiInstagramSyncRoute
@@ -602,6 +610,7 @@ export interface FileRoutesById {
   '/api/approval/reminders': typeof ApiApprovalRemindersRoute
   '/api/approval/send-email': typeof ApiApprovalSendEmailRoute
   '/api/billing/reminders': typeof ApiBillingRemindersRoute
+  '/api/clients/send-message': typeof ApiClientsSendMessageRoute
   '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
   '/api/instagram/status': typeof ApiInstagramStatusRoute
   '/api/instagram/sync': typeof ApiInstagramSyncRoute
@@ -668,6 +677,7 @@ export interface FileRouteTypes {
     | '/api/approval/reminders'
     | '/api/approval/send-email'
     | '/api/billing/reminders'
+    | '/api/clients/send-message'
     | '/api/instagram/connect-url'
     | '/api/instagram/status'
     | '/api/instagram/sync'
@@ -731,6 +741,7 @@ export interface FileRouteTypes {
     | '/api/approval/reminders'
     | '/api/approval/send-email'
     | '/api/billing/reminders'
+    | '/api/clients/send-message'
     | '/api/instagram/connect-url'
     | '/api/instagram/status'
     | '/api/instagram/sync'
@@ -796,6 +807,7 @@ export interface FileRouteTypes {
     | '/api/approval/reminders'
     | '/api/approval/send-email'
     | '/api/billing/reminders'
+    | '/api/clients/send-message'
     | '/api/instagram/connect-url'
     | '/api/instagram/status'
     | '/api/instagram/sync'
@@ -833,6 +845,7 @@ export interface RootRouteChildren {
   ApiApprovalRemindersRoute: typeof ApiApprovalRemindersRoute
   ApiApprovalSendEmailRoute: typeof ApiApprovalSendEmailRoute
   ApiBillingRemindersRoute: typeof ApiBillingRemindersRoute
+  ApiClientsSendMessageRoute: typeof ApiClientsSendMessageRoute
   ApiInstagramConnectUrlRoute: typeof ApiInstagramConnectUrlRoute
   ApiInstagramStatusRoute: typeof ApiInstagramStatusRoute
   ApiInstagramSyncRoute: typeof ApiInstagramSyncRoute
@@ -980,6 +993,13 @@ declare module '@tanstack/react-router' {
       path: '/api/instagram/connect-url'
       fullPath: '/api/instagram/connect-url'
       preLoaderRoute: typeof ApiInstagramConnectUrlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/clients/send-message': {
+      id: '/api/clients/send-message'
+      path: '/api/clients/send-message'
+      fullPath: '/api/clients/send-message'
+      preLoaderRoute: typeof ApiClientsSendMessageRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/billing/reminders': {
@@ -1430,6 +1450,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiApprovalRemindersRoute: ApiApprovalRemindersRoute,
   ApiApprovalSendEmailRoute: ApiApprovalSendEmailRoute,
   ApiBillingRemindersRoute: ApiBillingRemindersRoute,
+  ApiClientsSendMessageRoute: ApiClientsSendMessageRoute,
   ApiInstagramConnectUrlRoute: ApiInstagramConnectUrlRoute,
   ApiInstagramStatusRoute: ApiInstagramStatusRoute,
   ApiInstagramSyncRoute: ApiInstagramSyncRoute,

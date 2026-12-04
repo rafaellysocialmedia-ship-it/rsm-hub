@@ -2,7 +2,6 @@ import { PageSkeleton } from "@/components/skeletons";
 import { ClientSwitcher } from "@/components/navigation/client-switcher";
 import { Deliveries } from "@/components/workspace/deliveries";
 import { toast } from "sonner";
-import { GroupedNavigation, profileGroups } from "@/components/workspace/grouped-navigation";
 import { InstagramConnectionCard } from "@/components/instagram/instagram-connection";
 import { ClientResultsSummary } from "@/components/instagram/client-results-summary";
 import { ClientCalendarPage } from "@/components/workspace/client-calendar";
@@ -38,6 +37,7 @@ import {
   Send,
   Copy,
   Eye,
+  DoorOpen,
 } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -69,10 +69,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { ClientLogo } from "@/components/clients/client-logo";
-import { StatusBadge } from "@/components/clients/status-badge";
 import { JourneyCard } from "@/components/clients/journey-card";
-import { OverviewTab } from "@/components/management/overview-tab";
 import { InfoTab } from "@/components/management/info-tab";
 import { ServicesTab } from "@/components/management/services-tab";
 import { TeamTab } from "@/components/management/team-tab";
@@ -85,6 +82,15 @@ import { InternalChatTab } from "@/components/management/internal-chat-tab";
 import { VaultPanel } from "@/components/vault/vault-panel";
 import { ClientBriefingsTab } from "@/components/management/client-briefings-tab";
 import { ClientFinanceTab } from "@/components/finance/client-finance-tab";
+import { Client360Header } from "@/components/clients/client-360-header";
+import { OnboardingChecklistCard } from "@/components/clients/onboarding-checklist-card";
+import { EndContractDialog, ExitCard } from "@/components/clients/client-exit";
+import { BrandIdentityCard } from "@/components/clients/brand-identity-card";
+import { ClientContactsTab } from "@/components/clients/client-contacts-tab";
+import { openExitOf, useClientExits } from "@/hooks/use-client-lifecycle";
+import { useClientMargins } from "@/hooks/use-client-facts";
+import { clientSituation, dateBR, EXIT_REASONS } from "@/lib/client-lifecycle";
+import { pct } from "@/lib/profit";
 
 export const Route = createFileRoute("/_authenticated/clientes/$clientId")({
   // Só ids de cliente (UUID) abrem a ficha; qualquer outro trecho (ex.: um endereço
@@ -126,6 +132,72 @@ function ClientMasterRoute() {
   const { clientId } = Route.useParams();
   return <ClientMasterPage key={clientId} />;
 }
+/**
+ * Ficha 360°: 8 abas (+ Cadastro). Cada aba agrupa as seções antigas, então os links
+ * antigos (?tab=calendar, ?tab=finance…) continuam abrindo o lugar certo.
+ */
+const FICHA_TABS: { key: string; label: string; adminOnly?: boolean; items: [string, string][] }[] = [
+  {
+    key: "overview",
+    label: "Visão geral",
+    items: [
+      ["overview", "Resumo"],
+      ["demands", "Tarefas"],
+      ["support", "Solicitações"],
+      ["meetings", "Reuniões"],
+      ["retention", "Saúde da conta"],
+      ["history", "Histórico"],
+    ],
+  },
+  {
+    key: "content",
+    label: "Conteúdo",
+    items: [
+      ["contents", "Produção"],
+      ["calendar", "Calendário"],
+      ["approvals", "Aprovações"],
+      ["feed", "Prévia do feed"],
+      ["onboarding", "Onboarding do portal"],
+    ],
+  },
+  { key: "results", label: "Resultados", items: [["reports", "Relatórios e métricas"]] },
+  { key: "strategy", label: "Estratégia", items: [["strategy", "Estratégia e identidade visual"]] },
+  {
+    key: "access",
+    label: "Acessos",
+    items: [
+      ["accesses", "Cofre de senhas"],
+      ["accounts", "Contas e redes"],
+      ["integrations", "Instagram e integrações"],
+      ["assets", "Ativos digitais"],
+    ],
+  },
+  {
+    key: "finance",
+    label: "Financeiro",
+    adminOnly: true,
+    items: [
+      ["finance", "Cobranças"],
+      ["contract", "Contrato"],
+      ["services", "Serviços e vencimentos"],
+      ["hours", "Horas e margem"],
+    ],
+  },
+  { key: "contacts", label: "Contatos", items: [["contacts", "Contatos"]] },
+  { key: "files", label: "Arquivos", items: [["files", "Arquivos"]] },
+  {
+    key: "register",
+    label: "Cadastro",
+    items: [
+      ["settings", "Dados do cadastro"],
+      ["team", "Equipe"],
+      ["portal", "Painel do cliente"],
+      ["chat", "Chat interno"],
+    ],
+  },
+];
+const LEGACY_SECTIONS = ["accounts", "assets", "integrations", "services", "team", "portal", "chat"];
+
 function ClientMasterPage() {
   const { clientId } = Route.useParams();
   const { hasRole } = useAuth();
@@ -135,22 +207,29 @@ function ClientMasterPage() {
   const viewAs = useStartViewAs();
   const { tab: requestedTab, secao, ig: igResult, motivo: igReason } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const tab = requestedTab || "overview";
+  // Compatibilidade com links antigos: ?tab=settings&secao=integrations, ?tab=documents…
+  const tab =
+    requestedTab === "settings" && secao && LEGACY_SECTIONS.includes(secao)
+      ? secao
+      : requestedTab === "documents"
+        ? "files"
+        : requestedTab || "overview";
   const setTab = (value: string) => {
     void navigate({ search: { tab: value }, replace: true });
   };
+  const tabs = FICHA_TABS.filter((g) => !g.adminOnly || isAdmin);
+  const group = tabs.find((g) => g.items.some(([v]) => v === tab)) ?? tabs[0];
   const [editOpen, setEditOpen] = useState(false);
   const [postOpen, setPostOpen] = useState(false);
   const [meetingOpen, setMeetingOpen] = useState(false);
   const [taskOpen, setTaskOpen] = useState(false);
-  const [settingsTab, setSettingsTab] = useState(secao || "info");
-  const openSettings = (section: string) => {
-    setSettingsTab(section);
-    setTab("settings");
-  };
-  const openBillingSettings = () => openSettings("services");
+  const [endOpen, setEndOpen] = useState(false);
+  const openSettings = (section: string) => setTab(section === "info" ? "settings" : section);
+  const openBillingSettings = () => setTab(isAdmin ? "services" : "settings");
   useAccountSync(canEdit ? clientId : undefined);
   const headerAlerts = useClientAlerts(clientId).byClient.get(clientId)?.alerts ?? [];
+  const exits = useClientExits(canEdit);
+  const margins = useClientMargins();
 
   const { data: client, isLoading } = useQuery({
     queryKey: ["clients", clientId],
@@ -191,10 +270,115 @@ function ClientMasterPage() {
         journey_stage?: "closing" | "kickoff" | "onboarding" | "ongoing" | "renewal" | "offboarded";
       }
     ).journey_stage ?? "closing";
+  const openExit = openExitOf(exits.data, client.id);
+  const situation = clientSituation(client, headerAlerts, openExit);
+  const lastExit = (exits.data ?? []).find((e) => e.client_id === client.id);
+  const contactInfo = {
+    id: client.id,
+    name: client.name,
+    responsible: client.responsible,
+    email: client.email,
+    whatsapp: client.whatsapp,
+    phone: client.phone,
+  };
+  const margin = margins.map.get(client.id);
+
+  const actions = (
+    <>
+      {!client.churned && (
+        <>
+          {tab !== "contents" && (
+            <Button size="sm" onClick={() => setPostOpen(true)}>
+              <Plus className="mr-2 h-4 w-4" />
+              Adicionar conteúdo
+            </Button>
+          )}
+          <Button size="sm" variant="outline" onClick={() => setTaskOpen(true)}>
+            Nova demanda
+          </Button>
+        </>
+      )}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button size="sm" variant="outline" aria-label="Abrir outras ações do cliente">
+            <MoreHorizontal className="mr-2 h-4 w-4" />
+            Mais ações
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-60">
+          {!client.churned && (
+            <>
+              {isAdmin && financeAccess.canEdit && (
+                <DropdownMenuItem onSelect={() => setTab("finance")}>
+                  <CreditCard className="mr-2 h-4 w-4" />
+                  Registrar pagamento
+                </DropdownMenuItem>
+              )}
+              {isAdmin && (
+                <DropdownMenuItem onSelect={openBillingSettings}>
+                  <CalendarClock className="mr-2 h-4 w-4" />
+                  Serviços e vencimentos
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem onSelect={() => setTab("files")}>
+                <FilePlus2 className="mr-2 h-4 w-4" />
+                Adicionar arquivo
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setTab("contents")}>
+                <Send className="mr-2 h-4 w-4" />
+                Enviar para aprovação
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setMeetingOpen(true)}>
+                <Video className="mr-2 h-4 w-4" />
+                Agendar reunião
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+            </>
+          )}
+          {isAdmin && (
+            <DropdownMenuItem
+              disabled={!client.user_id || !!viewAs.pending}
+              onSelect={() => void viewAs.run({ clientId: client.id, key: client.id })}
+            >
+              <Eye className="mr-2 h-4 w-4" />
+              {client.user_id ? "Ver como o cliente" : "Ver como o cliente (sem login vinculado)"}
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuItem
+            onSelect={() => {
+              void navigator.clipboard.writeText(`${window.location.origin}/portal`).then(
+                () =>
+                  toast.success(
+                    "Link do portal copiado. O cliente deve entrar com seu próprio acesso.",
+                  ),
+                () => toast.error("Não foi possível copiar o link."),
+              );
+            }}
+          >
+            <Copy className="mr-2 h-4 w-4" />
+            Copiar acesso ao portal
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setEditOpen(true)}>
+            <Pencil className="mr-2 h-4 w-4" />
+            Editar cliente
+          </DropdownMenuItem>
+          {!client.churned && !openExit && !client.is_internal && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setEndOpen(true)}>
+                <DoorOpen className="mr-2 h-4 w-4" />
+                Encerrar contrato
+              </DropdownMenuItem>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </>
+  );
 
   return (
     <div className="mx-auto w-full max-w-[1600px] px-4 py-5 sm:px-6 sm:py-6">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="mb-2 flex flex-wrap items-center gap-2">
         <Link
           to="/clientes"
           className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
@@ -202,152 +386,75 @@ function ClientMasterPage() {
           <ArrowLeft className="h-4 w-4" />
           Clientes
         </Link>
-
         <ClientSwitcher id={client.id} name={client.name} tab={tab} />
       </div>
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <ClientLogo path={client.logo_url} name={client.name} className="h-10 w-10" />
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight">{client.name}</h1>
-              <StatusBadge status={client.status} />
-              {client.is_internal && (
-                <span className="rounded-full border border-violet-300 bg-violet-50 px-2 py-0.5 text-xs font-medium text-violet-800 dark:bg-violet-950/40 dark:text-violet-200">
-                  Cliente interno
-                </span>
-              )}
-            </div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {client.is_internal ? "Fora do faturamento e do saldo de posts" : client.plan || "Plano a definir"} · {client.segment || "Sem segmento"}
-            </p>
-            {tab !== "overview" && !client.churned && headerAlerts.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setTab("overview")}
-                title="Ver todos os alertas na visão geral"
-                className="mt-1.5 block rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                <ClientAlertChips alerts={headerAlerts} max={3} />
-              </button>
-            )}
-          </div>
-        </div>
+      <Client360Header client={client} situation={situation} actions={actions} onTab={setTab} />
 
-        <div className="flex flex-wrap items-center gap-2">
-          {!client.churned && (
-            <>
-              {tab !== "contents" && (
-                <Button size="sm" onClick={() => setPostOpen(true)}>
-                  <Plus className="mr-2 h-4 w-4" />
-                  Adicionar conteúdo
-                </Button>
-              )}
-              <Button size="sm" variant="outline" onClick={() => setTaskOpen(true)}>
-                Nova demanda
-              </Button>
-              <Button size="sm" variant="outline" className="gap-1.5" onClick={openBillingSettings}>
-                <CalendarClock className="size-4" aria-hidden="true" />
-                Serviços e vencimentos
-              </Button>
-            </>
-          )}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button size="sm" variant="outline" aria-label="Abrir outras ações do cliente">
-                <MoreHorizontal className="mr-2 h-4 w-4" />
-                Mais ações
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-56">
-              {!client.churned && (
-                <>
-                  {financeAccess.canEdit && (
-                    <DropdownMenuItem onSelect={() => setTab("finance")}>
-                      <CreditCard className="mr-2 h-4 w-4" />
-                      Registrar pagamento
-                    </DropdownMenuItem>
-                  )}
-                  <DropdownMenuItem onSelect={() => setTab("documents")}>
-                    <FilePlus2 className="mr-2 h-4 w-4" />
-                    Adicionar arquivo
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => setTab("contents")}>
-                    <Send className="mr-2 h-4 w-4" />
-                    Enviar para aprovação
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => setMeetingOpen(true)}>
-                    <Video className="mr-2 h-4 w-4" />
-                    Agendar reunião
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                </>
-              )}
-              {isAdmin && (
-                <DropdownMenuItem
-                  disabled={!client.user_id || !!viewAs.pending}
-                  onSelect={() => void viewAs.run({ clientId: client.id, key: client.id })}
-                >
-                  <Eye className="mr-2 h-4 w-4" />
-                  {client.user_id ? "Ver como o cliente" : "Ver como o cliente (sem login vinculado)"}
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem
-                onSelect={() => {
-                  void navigator.clipboard.writeText(`${window.location.origin}/portal`).then(
-                    () =>
-                      toast.success(
-                        "Link do portal copiado. O cliente deve entrar com seu próprio acesso.",
-                      ),
-                    () => toast.error("Não foi possível copiar o link."),
-                  );
-                }}
+      <nav
+        aria-label="Abas da ficha"
+        className="sticky top-12 z-20 -mx-4 mt-3 border-b bg-background/95 px-4 backdrop-blur sm:-mx-6 sm:px-6"
+      >
+        <div className="flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist">
+          {tabs.map((g) => {
+            const active = g.key === group.key;
+            return (
+              <button
+                key={g.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setTab(g.items[0][0])}
+                className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  active
+                    ? "border-primary text-primary"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
+                }`}
               >
-                <Copy className="mr-2 h-4 w-4" />
-                Copiar acesso ao portal
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setEditOpen(true)}>
-                <Pencil className="mr-2 h-4 w-4" />
-                Editar cliente
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                {g.label}
+              </button>
+            );
+          })}
         </div>
-      </div>
-      <Tabs value={tab} onValueChange={setTab} className="mt-3">
-        <GroupedNavigation
-          groups={profileGroups
-            .map((group) => ({
-              ...group,
-              items: group.items.filter(
-                ([value]) => financeAccess.canView || !["finance", "contract"].includes(value),
-              ),
-            }))
-            .filter((group) => group.items.length > 0)}
-          tab={tab}
-          onTab={setTab}
-        />
-        <TabsContent value="overview" className="mt-4 space-y-4">
-          <AccountHeaderFacts client={client} onConfigureBilling={openBillingSettings} />
+      </nav>
+      {group.items.length > 1 && (
+        <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]" aria-label={`Seções de ${group.label}`}>
+          {group.items.map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-current={tab === value ? "page" : undefined}
+              onClick={() => setTab(value)}
+              className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                tab === value
+                  ? "border-primary/40 bg-primary/10 text-primary"
+                  : "bg-card text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <Tabs value={tab} onValueChange={setTab} className="mt-4">
+        <TabsContent value="overview" className="mt-0 space-y-4">
+          {openExit && <ExitCard exit={openExit} client={contactInfo} />}
+          {client.onboarding_open && !client.churned && <OnboardingChecklistCard client={contactInfo} />}
+          {!client.churned && tab === "overview" && headerAlerts.length > 0 && (
+            <ClientAlertChips alerts={headerAlerts} max={6} />
+          )}
           <ClientSetupChecklist
             client={client}
             compact
             onEdit={() => setEditOpen(true)}
             onSection={openSettings}
-            onOpen={() => openSettings("info")}
+            onOpen={() => setTab("settings")}
           />
           <AccountOverview
             client={client}
             onTab={setTab}
             onConfigureBilling={openBillingSettings}
           />
-          {canEdit && (
-            <ClientHoursCard
-              clientId={client.id}
-              internal={!!client.is_internal}
-              plannedOverride={client.planned_hours_month ?? null}
-            />
-          )}
           <OverviewSection
             title="Entregas por formato"
             hint="Distribuição do plano por formato e o que já foi produzido no mês"
@@ -360,134 +467,139 @@ function ClientMasterPage() {
           >
             <JourneyCard clientId={client.id} currentStage={journeyStage} />
           </OverviewSection>
-          <OverviewSection title="Cadastro e responsáveis" hint="Dados do cadastro e time interno">
-            <OverviewTab client={client} hideNextMeeting />
+          <OverviewSection title="Mais detalhes da conta" hint="Responsável, contato, cliente desde, término do contrato">
+            <AccountHeaderFacts client={client} onConfigureBilling={openBillingSettings} />
           </OverviewSection>
+          {client.churned && (
+            <OverviewSection
+              title="Encerramento"
+              hint={`${client.churn_date ? `Encerrado em ${dateBR(client.churn_date)}` : "Encerrado"}${client.churn_reason ? ` · ${client.churn_reason}` : ""}`}
+            >
+              <div className="space-y-4">
+                {lastExit && lastExit.status === "closed" && (
+                  <p className="text-sm text-muted-foreground">
+                    Pedido em {dateBR(lastExit.requested_on)} · data final {dateBR(lastExit.end_date)} · motivo{" "}
+                    {EXIT_REASONS[lastExit.reason]}
+                    {lastExit.reason_text ? ` (${lastExit.reason_text})` : ""}
+                  </p>
+                )}
+                <ChurnCard clientId={client.id} />
+                <ExitDetails clientId={client.id} />
+              </div>
+            </OverviewSection>
+          )}
         </TabsContent>
-        <TabsContent value="support" className="mt-5">
+        <TabsContent value="support" className="mt-0">
           <ClientRequests clientId={client.id} canEdit={canEdit} />
         </TabsContent>
-        <TabsContent value="retention" className="mt-5">
+        <TabsContent value="retention" className="mt-0">
           <RetentionWorkspace clientId={client.id} />
         </TabsContent>
-        <TabsContent value="strategy" className="mt-5 space-y-4">
+        <TabsContent value="strategy" className="mt-0 space-y-4">
+          <BrandIdentityCard clientId={client.id} clientName={client.name} logoPath={client.logo_url} canEdit={canEdit} />
           <AccountStrategy clientId={client.id} canEdit={canEdit} />
           <ClientBriefingsTab clientId={client.id} />
         </TabsContent>
-        <TabsContent value="contents" className="mt-5">
+        <TabsContent value="contents" className="mt-0">
           <AccountContents client={client} canEdit={!client.churned} />
         </TabsContent>
-        <TabsContent value="calendar" className="mt-5">
+        <TabsContent value="calendar" className="mt-0">
           <ClientCalendarPage clientId={client.id} />
         </TabsContent>
-        <TabsContent value="feed" className="mt-5">
+        <TabsContent value="feed" className="mt-0">
           <FeedPreview clientId={client.id} name={client.name} logo={client.logo_url} />
         </TabsContent>
-        <TabsContent value="onboarding" className="mt-5">
+        <TabsContent value="onboarding" className="mt-0">
           <ClientOnboarding clientId={client.id} canEdit={canEdit && !client.churned} />
         </TabsContent>
-        <TabsContent value="approvals" className="mt-5">
+        <TabsContent value="approvals" className="mt-0">
           <ClientPortal clientId={client.id} />
         </TabsContent>
-        <TabsContent value="demands" className="mt-5">
+        <TabsContent value="demands" className="mt-0">
           <AccountDemands client={client} />
         </TabsContent>
-        <TabsContent value="finance" className="mt-5">
-          <ClientFinanceTab clientId={client.id} onTab={setTab} />
-        </TabsContent>
-        <TabsContent value="contract" className="mt-5">
-          <ContractsCard clientId={client.id} />
-        </TabsContent>
-        <TabsContent value="reports" className="mt-5 space-y-5">
-          <ClientResultsSummary clientId={client.id} onConnect={() => openSettings("integrations")} />
+        {isAdmin && (
+          <>
+            <TabsContent value="finance" className="mt-0">
+              <ClientFinanceTab clientId={client.id} onTab={setTab} />
+            </TabsContent>
+            <TabsContent value="contract" className="mt-0">
+              <ContractsCard clientId={client.id} />
+            </TabsContent>
+            <TabsContent value="services" className="mt-0">
+              <ServicesTab clientId={client.id} canEdit={canEdit} />
+            </TabsContent>
+            <TabsContent value="hours" className="mt-0 space-y-4">
+              <Card>
+                <CardContent className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm">
+                  <span className="text-muted-foreground">Margem do mês (horas, custos diretos e rateio dos fixos)</span>
+                  <span className={`text-lg font-semibold ${margin != null && margin < 0 ? "text-red-600" : ""}`}>
+                    {margins.isLoading ? "…" : pct(margin)}
+                  </span>
+                </CardContent>
+              </Card>
+              <ClientHoursCard
+                clientId={client.id}
+                internal={!!client.is_internal}
+                plannedOverride={client.planned_hours_month ?? null}
+              />
+            </TabsContent>
+          </>
+        )}
+        <TabsContent value="reports" className="mt-0 space-y-5">
+          <ClientResultsSummary clientId={client.id} onConnect={() => setTab("integrations")} />
           <ClientReportHistory clientId={client.id} />
           <h3 className="text-base font-medium">Arquivos de relatórios</h3>
           <AccountFiles clientId={client.id} reportsOnly />
         </TabsContent>
-        <TabsContent value="meetings" className="mt-5">
+        <TabsContent value="meetings" className="mt-0">
           <AccountMeetings
             clientId={client.id}
             clientName={client.name}
             canEdit={!client.churned}
           />
         </TabsContent>
-        <TabsContent value="documents" className="mt-5 space-y-4">
+        <TabsContent value="files" className="mt-0 space-y-4">
           <AccountFiles clientId={client.id} />
           <DocumentsTab clientId={client.id} />
         </TabsContent>
-        <TabsContent value="accesses" className="mt-5">
+        <TabsContent value="accesses" className="mt-0">
           <VaultPanel scope={{ clientId: client.id }} />
         </TabsContent>
-        <TabsContent value="history" className="mt-5 space-y-5">
+        <TabsContent value="accounts" className="mt-0">
+          <AccountsTab clientId={client.id} canEdit={canEdit} />
+        </TabsContent>
+        <TabsContent value="assets" className="mt-0">
+          <DigitalAssetsTab clientId={client.id} canEdit={canEdit} />
+        </TabsContent>
+        <TabsContent value="integrations" className="mt-0 space-y-4">
+          <InstagramConnectionCard clientId={client.id} clientName={client.name} igResult={igResult} igReason={igReason} />
+          <IntegrationsTab clientId={client.id} />
+        </TabsContent>
+        <TabsContent value="contacts" className="mt-0">
+          <ClientContactsTab clientId={client.id} canEdit={canEdit} fallback={contactInfo} />
+        </TabsContent>
+        <TabsContent value="history" className="mt-0 space-y-5">
           <AccountActivity clientId={client.id} />
           <TimelineTab clientId={client.id} />
         </TabsContent>
-        <TabsContent value="settings" className="mt-4">
-          <Tabs value={settingsTab} onValueChange={setSettingsTab}>
-            <ClientSetupChecklist
-              client={client}
-              onEdit={() => setEditOpen(true)}
-              onSection={setSettingsTab}
-            />
-            <nav
-              aria-label="Seções do cadastro"
-              className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4"
-            >
-              {SETTINGS_SECTIONS.map((section) => {
-                const selected = settingsTab === section.value;
-                return (
-                  <button
-                    key={section.value}
-                    type="button"
-                    aria-current={selected ? "page" : undefined}
-                    onClick={() => setSettingsTab(section.value)}
-                    className={`rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                      selected
-                        ? "border-primary/40 bg-primary/10"
-                        : "bg-card hover:border-primary/25 hover:bg-muted/40"
-                    }`}
-                  >
-                    <span className={`block text-sm font-semibold ${selected ? "text-primary" : ""}`}>
-                      {section.label}
-                    </span>
-                    <span className="mt-0.5 block text-xs text-muted-foreground">
-                      {section.description}
-                    </span>
-                  </button>
-                );
-              })}
-            </nav>
-            <TabsContent value="info">
-              <ChurnCard clientId={client.id} />
-              <ExitDetails clientId={client.id} />
-              <InfoTab client={client} canEdit={canEdit} />
-            </TabsContent>
-            <TabsContent value="services">
-              <ServicesTab clientId={client.id} canEdit={canEdit} />
-            </TabsContent>
-            <TabsContent value="team">
-              <TeamTab clientId={client.id} canEdit={canEdit} />
-            </TabsContent>
-            <TabsContent value="accounts">
-              <AccountsTab clientId={client.id} canEdit={canEdit} />
-            </TabsContent>
-            <TabsContent value="assets">
-              <DigitalAssetsTab clientId={client.id} canEdit={canEdit} />
-            </TabsContent>
-            <TabsContent value="integrations" className="space-y-4">
-              <InstagramConnectionCard clientId={client.id} clientName={client.name} igResult={igResult} igReason={igReason} />
-              <IntegrationsTab clientId={client.id} />
-            </TabsContent>
-            <TabsContent value="portal">
-              <PortalSettingsCard clientId={client.id} />
-            </TabsContent>
-            <TabsContent value="chat">
-              <InternalChatTab clientId={client.id} />
-            </TabsContent>
-          </Tabs>
+        <TabsContent value="settings" className="mt-0 space-y-4">
+          <ClientSetupChecklist client={client} onEdit={() => setEditOpen(true)} onSection={openSettings} />
+          {client.churned && <ChurnCard clientId={client.id} />}
+          <InfoTab client={client} canEdit={canEdit} />
+        </TabsContent>
+        <TabsContent value="team" className="mt-0">
+          <TeamTab clientId={client.id} canEdit={canEdit} />
+        </TabsContent>
+        <TabsContent value="portal" className="mt-0">
+          <PortalSettingsCard clientId={client.id} />
+        </TabsContent>
+        <TabsContent value="chat" className="mt-0">
+          <InternalChatTab clientId={client.id} />
         </TabsContent>
       </Tabs>
       <ClientFormDialog client={client} open={editOpen} onOpenChange={setEditOpen} />
+      <EndContractDialog open={endOpen} onOpenChange={setEndOpen} clientId={client.id} clientName={client.name} />
       <PostEditorSheet
         clients={[client]}
         post={null}
@@ -512,18 +624,6 @@ function ClientMasterPage() {
     </div>
   );
 }
-
-/** Seções da aba Cadastro, com uma linha dizendo o que se preenche em cada uma. */
-const SETTINGS_SECTIONS = [
-  { value: "info", label: "Informações", description: "Dados da empresa, contato, endereço e churn" },
-  { value: "services", label: "Serviços e vencimentos", description: "O que foi contratado, valores e dia de cobrança" },
-  { value: "team", label: "Equipe", description: "Quem da RSM trabalha nesta conta" },
-  { value: "accounts", label: "Acessos", description: "Redes sociais e contas do cliente (sem senhas)" },
-  { value: "assets", label: "Ativos digitais", description: "Landing pages, domínios, hospedagem e pixels" },
-  { value: "integrations", label: "Redes", description: "Conectar o Instagram e importar métricas" },
-  { value: "portal", label: "Painel do cliente", description: "O que o cliente vê no portal" },
-  { value: "chat", label: "Chat interno", description: "Conversa da equipe sobre a conta" },
-] as const;
 
 const JOURNEY_LABELS = {
   closing: "Fechamento",
