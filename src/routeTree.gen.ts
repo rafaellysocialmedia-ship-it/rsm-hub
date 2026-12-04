@@ -35,10 +35,12 @@ import { Route as ApiApprovalRemindersRouteImport } from './routes/api/approval/
 import { Route as AuthenticatedTrafegoMetricasRouteImport } from './routes/_authenticated/trafego.metricas'
 import { Route as AuthenticatedTrafegoLandingPagesRouteImport } from './routes/_authenticated/trafego.landing-pages'
 import { Route as AuthenticatedTrafegoCrmRouteImport } from './routes/_authenticated/trafego.crm'
+import { Route as AuthenticatedTarefasHorasRouteImport } from './routes/_authenticated/tarefas.horas'
 import { Route as AuthenticatedRelatoriosMensalRouteImport } from './routes/_authenticated/relatorios.mensal'
 import { Route as AuthenticatedPortalCalendarRouteImport } from './routes/_authenticated/portal.calendar'
 import { Route as AuthenticatedInicioReunioesRouteImport } from './routes/_authenticated/inicio.reunioes'
 import { Route as AuthenticatedFinanceiroReceberRouteImport } from './routes/_authenticated/financeiro.receber'
+import { Route as AuthenticatedFinanceiroLucroRouteImport } from './routes/_authenticated/financeiro.lucro'
 import { Route as AuthenticatedFinanceiroContratosRouteImport } from './routes/_authenticated/financeiro.contratos'
 import { Route as AuthenticatedConteudoQuadroRouteImport } from './routes/_authenticated/conteudo.quadro'
 import { Route as AuthenticatedConteudoIaRouteImport } from './routes/_authenticated/conteudo.ia'
@@ -209,6 +211,12 @@ const AuthenticatedTrafegoCrmRoute = AuthenticatedTrafegoCrmRouteImport.update({
   path: '/trafego/crm',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedTarefasHorasRoute =
+  AuthenticatedTarefasHorasRouteImport.update({
+    id: '/tarefas/horas',
+    path: '/tarefas/horas',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedRelatoriosMensalRoute =
   AuthenticatedRelatoriosMensalRouteImport.update({
     id: '/relatorios/mensal',
@@ -231,6 +239,12 @@ const AuthenticatedFinanceiroReceberRoute =
   AuthenticatedFinanceiroReceberRouteImport.update({
     id: '/financeiro/receber',
     path: '/financeiro/receber',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedFinanceiroLucroRoute =
+  AuthenticatedFinanceiroLucroRouteImport.update({
+    id: '/financeiro/lucro',
+    path: '/financeiro/lucro',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedFinanceiroContratosRoute =
@@ -447,10 +461,12 @@ export interface FileRoutesByFullPath {
   '/conteudo/ia': typeof AuthenticatedConteudoIaRouteWithChildren
   '/conteudo/quadro': typeof AuthenticatedConteudoQuadroRoute
   '/financeiro/contratos': typeof AuthenticatedFinanceiroContratosRoute
+  '/financeiro/lucro': typeof AuthenticatedFinanceiroLucroRoute
   '/financeiro/receber': typeof AuthenticatedFinanceiroReceberRoute
   '/inicio/reunioes': typeof AuthenticatedInicioReunioesRoute
   '/portal/calendar': typeof AuthenticatedPortalCalendarRoute
   '/relatorios/mensal': typeof AuthenticatedRelatoriosMensalRoute
+  '/tarefas/horas': typeof AuthenticatedTarefasHorasRoute
   '/trafego/crm': typeof AuthenticatedTrafegoCrmRoute
   '/trafego/landing-pages': typeof AuthenticatedTrafegoLandingPagesRoute
   '/trafego/metricas': typeof AuthenticatedTrafegoMetricasRoute
@@ -508,10 +524,12 @@ export interface FileRoutesByTo {
   '/conteudo/controle-de-posts': typeof AuthenticatedConteudoControleDePostsRoute
   '/conteudo/quadro': typeof AuthenticatedConteudoQuadroRoute
   '/financeiro/contratos': typeof AuthenticatedFinanceiroContratosRoute
+  '/financeiro/lucro': typeof AuthenticatedFinanceiroLucroRoute
   '/financeiro/receber': typeof AuthenticatedFinanceiroReceberRoute
   '/inicio/reunioes': typeof AuthenticatedInicioReunioesRoute
   '/portal/calendar': typeof AuthenticatedPortalCalendarRoute
   '/relatorios/mensal': typeof AuthenticatedRelatoriosMensalRoute
+  '/tarefas/horas': typeof AuthenticatedTarefasHorasRoute
   '/trafego/crm': typeof AuthenticatedTrafegoCrmRoute
   '/trafego/landing-pages': typeof AuthenticatedTrafegoLandingPagesRoute
   '/trafego/metricas': typeof AuthenticatedTrafegoMetricasRoute
@@ -572,10 +590,12 @@ export interface FileRoutesById {
   '/_authenticated/conteudo/ia': typeof AuthenticatedConteudoIaRouteWithChildren
   '/_authenticated/conteudo/quadro': typeof AuthenticatedConteudoQuadroRoute
   '/_authenticated/financeiro/contratos': typeof AuthenticatedFinanceiroContratosRoute
+  '/_authenticated/financeiro/lucro': typeof AuthenticatedFinanceiroLucroRoute
   '/_authenticated/financeiro/receber': typeof AuthenticatedFinanceiroReceberRoute
   '/_authenticated/inicio/reunioes': typeof AuthenticatedInicioReunioesRoute
   '/_authenticated/portal/calendar': typeof AuthenticatedPortalCalendarRoute
   '/_authenticated/relatorios/mensal': typeof AuthenticatedRelatoriosMensalRoute
+  '/_authenticated/tarefas/horas': typeof AuthenticatedTarefasHorasRoute
   '/_authenticated/trafego/crm': typeof AuthenticatedTrafegoCrmRoute
   '/_authenticated/trafego/landing-pages': typeof AuthenticatedTrafegoLandingPagesRoute
   '/_authenticated/trafego/metricas': typeof AuthenticatedTrafegoMetricasRoute
@@ -636,10 +656,12 @@ export interface FileRouteTypes {
     | '/conteudo/ia'
     | '/conteudo/quadro'
     | '/financeiro/contratos'
+    | '/financeiro/lucro'
     | '/financeiro/receber'
     | '/inicio/reunioes'
     | '/portal/calendar'
     | '/relatorios/mensal'
+    | '/tarefas/horas'
     | '/trafego/crm'
     | '/trafego/landing-pages'
     | '/trafego/metricas'
@@ -697,10 +719,12 @@ export interface FileRouteTypes {
     | '/conteudo/controle-de-posts'
     | '/conteudo/quadro'
     | '/financeiro/contratos'
+    | '/financeiro/lucro'
     | '/financeiro/receber'
     | '/inicio/reunioes'
     | '/portal/calendar'
     | '/relatorios/mensal'
+    | '/tarefas/horas'
     | '/trafego/crm'
     | '/trafego/landing-pages'
     | '/trafego/metricas'
@@ -760,10 +784,12 @@ export interface FileRouteTypes {
     | '/_authenticated/conteudo/ia'
     | '/_authenticated/conteudo/quadro'
     | '/_authenticated/financeiro/contratos'
+    | '/_authenticated/financeiro/lucro'
     | '/_authenticated/financeiro/receber'
     | '/_authenticated/inicio/reunioes'
     | '/_authenticated/portal/calendar'
     | '/_authenticated/relatorios/mensal'
+    | '/_authenticated/tarefas/horas'
     | '/_authenticated/trafego/crm'
     | '/_authenticated/trafego/landing-pages'
     | '/_authenticated/trafego/metricas'
@@ -998,6 +1024,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTrafegoCrmRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/tarefas/horas': {
+      id: '/_authenticated/tarefas/horas'
+      path: '/tarefas/horas'
+      fullPath: '/tarefas/horas'
+      preLoaderRoute: typeof AuthenticatedTarefasHorasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/relatorios/mensal': {
       id: '/_authenticated/relatorios/mensal'
       path: '/relatorios/mensal'
@@ -1024,6 +1057,13 @@ declare module '@tanstack/react-router' {
       path: '/financeiro/receber'
       fullPath: '/financeiro/receber'
       preLoaderRoute: typeof AuthenticatedFinanceiroReceberRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/financeiro/lucro': {
+      id: '/_authenticated/financeiro/lucro'
+      path: '/financeiro/lucro'
+      fullPath: '/financeiro/lucro'
+      preLoaderRoute: typeof AuthenticatedFinanceiroLucroRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/financeiro/contratos': {
@@ -1286,10 +1326,12 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedConteudoIaRoute: typeof AuthenticatedConteudoIaRouteWithChildren
   AuthenticatedConteudoQuadroRoute: typeof AuthenticatedConteudoQuadroRoute
   AuthenticatedFinanceiroContratosRoute: typeof AuthenticatedFinanceiroContratosRoute
+  AuthenticatedFinanceiroLucroRoute: typeof AuthenticatedFinanceiroLucroRoute
   AuthenticatedFinanceiroReceberRoute: typeof AuthenticatedFinanceiroReceberRoute
   AuthenticatedInicioReunioesRoute: typeof AuthenticatedInicioReunioesRoute
   AuthenticatedPortalCalendarRoute: typeof AuthenticatedPortalCalendarRoute
   AuthenticatedRelatoriosMensalRoute: typeof AuthenticatedRelatoriosMensalRoute
+  AuthenticatedTarefasHorasRoute: typeof AuthenticatedTarefasHorasRoute
   AuthenticatedTrafegoCrmRoute: typeof AuthenticatedTrafegoCrmRoute
   AuthenticatedTrafegoLandingPagesRoute: typeof AuthenticatedTrafegoLandingPagesRoute
   AuthenticatedTrafegoMetricasRoute: typeof AuthenticatedTrafegoMetricasRoute
@@ -1339,10 +1381,12 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedConteudoIaRoute: AuthenticatedConteudoIaRouteWithChildren,
   AuthenticatedConteudoQuadroRoute: AuthenticatedConteudoQuadroRoute,
   AuthenticatedFinanceiroContratosRoute: AuthenticatedFinanceiroContratosRoute,
+  AuthenticatedFinanceiroLucroRoute: AuthenticatedFinanceiroLucroRoute,
   AuthenticatedFinanceiroReceberRoute: AuthenticatedFinanceiroReceberRoute,
   AuthenticatedInicioReunioesRoute: AuthenticatedInicioReunioesRoute,
   AuthenticatedPortalCalendarRoute: AuthenticatedPortalCalendarRoute,
   AuthenticatedRelatoriosMensalRoute: AuthenticatedRelatoriosMensalRoute,
+  AuthenticatedTarefasHorasRoute: AuthenticatedTarefasHorasRoute,
   AuthenticatedTrafegoCrmRoute: AuthenticatedTrafegoCrmRoute,
   AuthenticatedTrafegoLandingPagesRoute: AuthenticatedTrafegoLandingPagesRoute,
   AuthenticatedTrafegoMetricasRoute: AuthenticatedTrafegoMetricasRoute,

@@ -13,6 +13,7 @@ import { ExitDetails } from "@/components/clients/exit-details";
 import { ClientRequests } from "@/components/workspace/client-requests";
 import { ClientOnboarding } from "@/components/workspace/client-onboarding";
 import { FeedPreview } from "@/components/workspace/feed-preview";
+import { ClientHoursCard } from "@/components/time/client-hours-card";
 import { ClientReportHistory } from "@/components/reports/client-report-history";
 import { RetentionWorkspace } from "@/components/retention/retention-workspace";
 import { AccountActivity } from "@/components/workspace/account-activity";
@@ -340,6 +341,13 @@ function ClientMasterPage() {
             onTab={setTab}
             onConfigureBilling={openBillingSettings}
           />
+          {canEdit && (
+            <ClientHoursCard
+              clientId={client.id}
+              internal={!!client.is_internal}
+              plannedOverride={client.planned_hours_month ?? null}
+            />
+          )}
           <OverviewSection
             title="Entregas por formato"
             hint="Distribuição do plano por formato e o que já foi produzido no mês"

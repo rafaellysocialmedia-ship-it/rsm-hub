@@ -1,3 +1,5 @@
+import { TimerControl } from "@/components/time/timer-control";
+import { activityForPost } from "@/lib/time-tracking";
 import { MediaSkeleton } from "@/components/skeletons";
 import { reconcileCalendarDraft } from "@/lib/calendar-draft";
 import {
@@ -784,6 +786,14 @@ export function PostEditorSheet({
                 </label>
               )}
             </div>
+            {isEdit && post && !readOnly && (isAdmin || hasRole("team")) && (
+              <TimerControl
+                clientId={post.client_id ?? null}
+                postId={post.id}
+                label={form.title ?? post.title ?? "Post"}
+                suggested={activityForPost(form.status, form.format)}
+              />
+            )}
             {form.status === "changes_requested" && (
               <div role="note" className="rounded-md border border-red-500/40 bg-red-500/5 p-3 text-sm">
                 <p className="font-medium text-red-800">Ajuste solicitado pelo cliente</p>

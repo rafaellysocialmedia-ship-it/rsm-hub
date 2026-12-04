@@ -1,3 +1,4 @@
+import { TopbarTimeActions } from "@/components/time/quick-log";
 import { areaForPath, portalNavigation } from "@/lib/navigation";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { Eye, LogOut, Settings, User as UserIcon } from "lucide-react";
@@ -113,6 +114,7 @@ export function Topbar() {
       <SidebarTrigger aria-label="Abrir menu de navegação" className="h-9 w-9 md:hidden" />
       <span className="truncate text-sm font-medium">{label ?? "RSM Marketing"}</span>
       <div className="ml-auto flex items-center gap-2">
+        <TopbarTimeActions />
         <NotificationsMenu />
       </div>
     </header>

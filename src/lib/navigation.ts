@@ -113,6 +113,7 @@ export const navigation: NavItem[] = [
   },
   // Tarefas
   { label: "Tarefas", href: "/tarefas", module: "workspace.tasks", area: "tarefas" },
+  { label: "Minhas horas", href: "/tarefas/horas", module: "workspace.tasks", area: "tarefas" },
   // Tráfego
   { label: "Visão geral", href: "/trafego", module: "traffic.dashboard", area: "trafego" },
   {
@@ -144,6 +145,13 @@ export const navigation: NavItem[] = [
     href: "/financeiro/contratos",
     module: "finance.contracts",
     area: "financeiro",
+  },
+  {
+    label: "Lucro por cliente",
+    href: "/financeiro/lucro",
+    module: "finance.dashboard",
+    area: "financeiro",
+    admin: true,
   },
   // Relatórios
   { label: "Resultados", href: "/relatorios", module: "social.analytics", area: "relatorios" },

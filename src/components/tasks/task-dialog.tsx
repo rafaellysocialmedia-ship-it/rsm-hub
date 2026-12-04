@@ -1,3 +1,5 @@
+import { TimerControl } from "@/components/time/timer-control";
+import { activityForTask } from "@/lib/time-tracking";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Calendar as CalendarIcon, Paperclip, Plus, Repeat, Trash2, Upload, X } from "lucide-react";
@@ -206,6 +208,14 @@ export function TaskDialog({
         </SheetHeader>
 
         <div className="mt-6 space-y-5">
+          {isEdit && task && (
+            <TimerControl
+              clientId={task.client_id}
+              taskId={task.id}
+              label={task.title}
+              suggested={activityForTask(task.title)}
+            />
+          )}
           <div className="space-y-1.5">
             <Label>Título</Label>
             <Input

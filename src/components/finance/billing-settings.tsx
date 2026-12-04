@@ -182,6 +182,7 @@ type PlanRow = {
   includes: string;
   active: boolean;
   sort_order: number;
+  hours_per_month: number | null;
 };
 
 /** Planos com valor (para contrato de 3 meses) e o que cada um inclui. */
@@ -216,6 +217,7 @@ function PlanEditor({ plan, canEdit }: { plan: PlanRow; canEdit: boolean }) {
     networks: plan.networks.join(", "),
     includes: plan.includes,
     active: plan.active,
+    hours: plan.hours_per_month?.toString().replace(".", ",") ?? "",
   });
   const num = (v: string) => (v.trim() === "" ? null : Math.max(0, Math.round(Number(v))));
   const save = useMutation({
@@ -235,6 +237,7 @@ function PlanEditor({ plan, canEdit }: { plan: PlanRow; canEdit: boolean }) {
             .filter(Boolean),
           includes: form.includes.trim(),
           active: form.active,
+          hours_per_month: form.hours.trim() === "" ? null : Math.max(0, Number(form.hours.replace(",", "."))),
           updated_at: new Date().toISOString(),
         })
         .eq("key", plan.key);
@@ -272,6 +275,10 @@ function PlanEditor({ plan, canEdit }: { plan: PlanRow; canEdit: boolean }) {
           <Label className="text-xs">Vídeos/mês</Label>
           <Input type="number" min={0} value={form.videos} onChange={set("videos")} />
         </div>
+      </div>
+      <div className="space-y-1">
+        <Label className="text-xs">Horas previstas por mês</Label>
+        <Input inputMode="decimal" placeholder="ex.: 20" value={form.hours} onChange={set("hours")} />
       </div>
       <div className="space-y-1">
         <Label className="text-xs">Redes</Label>

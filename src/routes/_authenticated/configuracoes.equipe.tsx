@@ -15,6 +15,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { TeamCostsCard } from "@/components/time/team-costs";
 import { inviteMember, changeMemberRole, removeMember } from "@/lib/team.functions";
 
 export const Route = createFileRoute("/_authenticated/configuracoes/equipe")({
@@ -212,6 +213,17 @@ function TeamPage() {
           )}
         </CardContent>
       </Card>
+
+      {isAdmin && (
+        <TeamCostsCard
+          ownerId={user?.id}
+          members={members.map((m) => ({
+            id: m.id,
+            name: m.profile?.name || m.profile?.email || "Sem nome",
+            isAdmin: m.roles.includes("administrator"),
+          }))}
+        />
+      )}
 
       <Card className="border-dashed">
         <CardContent className="flex items-start gap-3 p-4 text-sm text-muted-foreground">

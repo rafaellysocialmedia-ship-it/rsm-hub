@@ -1069,6 +1069,7 @@ export type Database = {
       }
       clients: {
         Row: {
+          planned_hours_month: number | null
           format_quotas: Json
           churned: boolean
           is_internal: boolean
@@ -1112,6 +1113,7 @@ export type Database = {
           zip_code: string | null
         }
         Insert: {
+          planned_hours_month?: number | null
           format_quotas?: Json
           churned?: boolean
           is_internal?: boolean
@@ -1155,6 +1157,7 @@ export type Database = {
           zip_code?: string | null
         }
         Update: {
+          planned_hours_month?: number | null
           format_quotas?: Json
           churned?: boolean
           is_internal?: boolean
@@ -1646,6 +1649,7 @@ export type Database = {
       }
       finance_plans: {
         Row: {
+          hours_per_month: number | null
           key: string
           name: string
           amount: number
@@ -1659,6 +1663,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          hours_per_month?: number | null
           key: string
           name: string
           amount: number
@@ -1672,6 +1677,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          hours_per_month?: number | null
           key?: string
           name?: string
           amount?: number
@@ -1682,6 +1688,255 @@ export type Database = {
           includes?: string
           active?: boolean
           sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      team_costs: {
+        Row: {
+          id: string
+          user_id: string | null
+          name: string
+          kind: string
+          cost_mode: string
+          hourly_rate: number | null
+          monthly_amount: number | null
+          monthly_hours: number | null
+          delivery_rate: number | null
+          active: boolean
+          notes: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id?: string | null
+          name: string
+          kind?: string
+          cost_mode?: string
+          hourly_rate?: number | null
+          monthly_amount?: number | null
+          monthly_hours?: number | null
+          delivery_rate?: number | null
+          active?: boolean
+          notes?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string | null
+          name?: string
+          kind?: string
+          cost_mode?: string
+          hourly_rate?: number | null
+          monthly_amount?: number | null
+          monthly_hours?: number | null
+          delivery_rate?: number | null
+          active?: boolean
+          notes?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      time_entries: {
+        Row: {
+          id: string
+          user_id: string
+          client_id: string | null
+          activity: string
+          entry_date: string
+          minutes: number
+          task_id: string | null
+          post_id: string | null
+          source: string
+          note: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id?: string
+          client_id?: string | null
+          activity: string
+          entry_date?: string
+          minutes: number
+          task_id?: string | null
+          post_id?: string | null
+          source?: string
+          note?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          client_id?: string | null
+          activity?: string
+          entry_date?: string
+          minutes?: number
+          task_id?: string | null
+          post_id?: string | null
+          source?: string
+          note?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      time_timers: {
+        Row: {
+          user_id: string
+          started_at: string
+          client_id: string | null
+          activity: string
+          task_id: string | null
+          post_id: string | null
+          label: string
+        }
+        Insert: {
+          user_id?: string
+          started_at?: string
+          client_id?: string | null
+          activity: string
+          task_id?: string | null
+          post_id?: string | null
+          label?: string
+        }
+        Update: {
+          user_id?: string
+          started_at?: string
+          client_id?: string | null
+          activity?: string
+          task_id?: string | null
+          post_id?: string | null
+          label?: string
+        }
+        Relationships: []
+      }
+      time_prefs: {
+        Row: {
+          user_id: string
+          reminder_enabled: boolean
+          updated_at: string
+        }
+        Insert: {
+          user_id?: string
+          reminder_enabled?: boolean
+          updated_at?: string
+        }
+        Update: {
+          user_id?: string
+          reminder_enabled?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      client_hour_alerts: {
+        Row: {
+          client_id: string
+          month: string
+          level: number
+          used_hours: number
+          planned_hours: number
+          created_at: string
+        }
+        Insert: {
+          client_id: string
+          month: string
+          level: number
+          used_hours: number
+          planned_hours: number
+          created_at?: string
+        }
+        Update: {
+          client_id?: string
+          month?: string
+          level?: number
+          used_hours?: number
+          planned_hours?: number
+          created_at?: string
+        }
+        Relationships: []
+      }
+      client_costs: {
+        Row: {
+          id: string
+          client_id: string
+          month: string
+          category: string
+          description: string
+          freelancer_id: string | null
+          quantity: number | null
+          amount: number
+          created_at: string
+          created_by: string | null
+        }
+        Insert: {
+          id?: string
+          client_id: string
+          month: string
+          category?: string
+          description: string
+          freelancer_id?: string | null
+          quantity?: number | null
+          amount: number
+          created_at?: string
+          created_by?: string | null
+        }
+        Update: {
+          id?: string
+          client_id?: string
+          month?: string
+          category?: string
+          description?: string
+          freelancer_id?: string | null
+          quantity?: number | null
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+        }
+        Relationships: []
+      }
+      agency_fixed_costs: {
+        Row: {
+          id: string
+          description: string
+          amount: number
+          start_month: string
+          end_month: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          description: string
+          amount: number
+          start_month: string
+          end_month?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          description?: string
+          amount?: number
+          start_month?: string
+          end_month?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
+      profit_settings: {
+        Row: {
+          id: number
+          margin_alert_pct: number
+          updated_at: string
+        }
+        Insert: {
+          id?: number
+          margin_alert_pct?: number
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          margin_alert_pct?: number
           updated_at?: string
         }
         Relationships: []
@@ -3741,6 +3996,10 @@ export type Database = {
       receipt_upload_allowed: {Args:{_path:string};Returns:boolean};
       confirm_charge_payment: {Args:{_charge_id:string;_amount:number;_paid_date:string;_payment_method_id?:string;_accept_difference?:boolean};Returns:string};
       my_charge_links: {Args:never;Returns:{charge_id:string;pay_token:string|null;billing_stage:string;reported_at:string|null}[]};
+      start_time_timer: {Args:{_client_id:string;_activity:string;_task_id?:string;_post_id?:string;_label?:string};Returns:Json};
+      stop_time_timer: {Args:never;Returns:Json};
+      client_hours_summary: {Args:{_client_id:string;_month?:string};Returns:Json};
+      profit_report: {Args:{_month:string;_months?:number};Returns:Json};
       public_client_report: {Args:{_token:string};Returns:Json};
       public_client_report_opened: {Args:{_token:string};Returns:undefined};
       ig_confirm_link: {Args:{_media_id:string;_post_id:string|null};Returns:undefined};
