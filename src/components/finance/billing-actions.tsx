@@ -219,7 +219,7 @@ export function ReviewPaymentDialog({ charge, onClose }: { charge: FinanceCharge
   useEffect(() => {
     if (!charge) return;
     setAmount(String(charge.reported_amount ?? charge.amount).replace(".", ","));
-    setPaidDate((charge.reported_at ?? new Date().toISOString()).slice(0, 10));
+    setPaidDate(new Date(charge.reported_at ?? Date.now()).toLocaleDateString("en-CA", { timeZone: "America/Fortaleza" }));
     setMethodId(
       charge.payment_method_id ?? methods.find((m) => m.key === "pix")?.id ?? methods.find((m) => m.is_default)?.id ?? "none",
     );
@@ -271,7 +271,7 @@ export function ReviewPaymentDialog({ charge, onClose }: { charge: FinanceCharge
         <DialogHeader>
           <DialogTitle>Conferir pagamento</DialogTitle>
           <DialogDescription>
-            {charge ? `${charge.description} · mensalidade ${brl(charge.amount)} · venc. ${dateBR(charge.due_date)}` : ""}
+            {charge ? `${charge.description} · valor ${brl(charge.amount)} · venc. ${dateBR(charge.due_date)}` : ""}
           </DialogDescription>
         </DialogHeader>
         {charge && (

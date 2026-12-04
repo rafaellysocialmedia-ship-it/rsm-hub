@@ -1,4 +1,6 @@
 import { ApprovalFollowUps } from "@/components/approval/approval-follow-ups";
+import { BillingHomeCard } from "@/components/finance/billing-home-card";
+import { ReportsReadyBanner } from "@/components/reports/reports-ready-banner";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -234,12 +236,14 @@ export function OperationalDashboard({ name }: { name: string }) {
           <Link to="/clientes">Gerenciar clientes e histórico</Link>
         </Button>
       </header>
+      <ReportsReadyBanner />
+      <BillingHomeCard />
       <ApprovalFollowUps />
       <QueryState loading={q.isLoading} error={q.error}>
         {(() => {
           // Cards que pedem ação: só aparecem em destaque quando há algo a fazer.
           const ACTIONS = [
-            { title: "Cobranças vencidas", tone: "critical", cta: "Cobrar", to: "/financeiro/receber" },
+            // Cobranças vencidas: cartão próprio (BillingHomeCard), com total, conferir e renegociar.
             { title: "Tarefas vencidas", tone: "critical", cta: "Ver tarefas", to: "/tarefas", search: { de: "equipe", overdue: "1" } },
             { title: "Aprovações atrasadas", tone: "warning", cta: "Ver aprovações", to: "/conteudo/aprovacoes" },
             { title: "Falta agendar", tone: "warning", cta: "Ver no quadro", to: "/conteudo/quadro" },
@@ -250,9 +254,7 @@ export function OperationalDashboard({ name }: { name: string }) {
           const upcoming = groups["Publicações próximas"] ?? [];
           const zeroNames = [
             ...ACTIONS.filter((a) => a.title in groups && !(groups[a.title]?.length ?? 0)).map((a) =>
-              a.title === "Cobranças vencidas"
-                ? "cobranças"
-                : a.title === "Tarefas vencidas"
+              a.title === "Tarefas vencidas"
                   ? "tarefas"
                   : a.title === "Aprovações atrasadas"
                     ? "aprovações"
