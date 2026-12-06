@@ -2,15 +2,41 @@
 import { greetingName } from "@/lib/approval-message";
 import type { ClientAlert } from "@/lib/client-alerts";
 
-export type Situation = "needs_action" | "attention" | "ok" | "onboarding" | "leaving" | "closed";
+export type Situation = "onboarding" | "active" | "frozen" | "leaving" | "closed";
+export type AlertLevel = "urgent" | "warning";
 
+/** Lote 15c: as situações passam a ser só estas 5. "Precisa de ação" e "Atenção" viram um sinal à parte. */
 export const SITUATION_META: Record<Situation, { label: string; tone: string; order: number }> = {
-  needs_action: { label: "Precisa de ação", tone: "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300", order: 0 },
+  onboarding: { label: "Em onboarding", tone: "border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300", order: 2 },
+  active: { label: "Ativo", tone: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300", order: 3 },
+  frozen: { label: "Congelado", tone: "border-sky-500/40 bg-sky-500/10 text-sky-800 dark:text-sky-300", order: 1 },
   leaving: { label: "Em saída", tone: "border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300", order: 1 },
-  attention: { label: "Atenção", tone: "border-amber-500/30 bg-amber-500/5 text-amber-700 dark:text-amber-300", order: 2 },
-  onboarding: { label: "Em onboarding", tone: "border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300", order: 3 },
-  ok: { label: "Em dia", tone: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300", order: 4 },
   closed: { label: "Encerrado", tone: "border-border bg-muted text-muted-foreground", order: 5 },
+};
+
+export const ALERT_META: Record<AlertLevel, { label: string; tone: string }> = {
+  urgent: { label: "Precisa de ação", tone: "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300" },
+  warning: { label: "Atenção", tone: "border-amber-500/30 bg-amber-500/5 text-amber-700 dark:text-amber-300" },
+};
+
+export type ClientFreeze = {
+  id: string;
+  client_id: string;
+  reason: string;
+  reason_text: string;
+  review_date: string;
+  deliveries: "pause" | "continue";
+  status: "open" | "reactivated" | "renegotiated" | "closed";
+  started_on: string;
+  ended_on: string | null;
+  outcome_note: string;
+};
+
+export const FREEZE_REASONS: Record<string, string> = {
+  price_negotiation: "Negociação de valor",
+  late_payment: "Pagamento em atraso",
+  client_pause: "Pausa pedida pelo cliente",
+  other: "Outro",
 };
 
 export type ClientExit = {
@@ -65,31 +91,58 @@ export function daysUntil(iso: string) {
 
 export const dateBR = (iso: string | null | undefined) => (iso ? iso.slice(0, 10).split("-").reverse().join("/") : "");
 
-/** Situação do cliente e o motivo (aparece ao passar o mouse). */
+export type ClientSituationInfo = {
+  situation: Situation;
+  reason: string;
+  /** Sinal à parte das situações: alertas urgentes ("Precisa de ação") ou de atenção. */
+  alert: AlertLevel | null;
+  alertReason: string;
+  /** Ordem padrão da lista: quem precisa de ação primeiro. */
+  rank: number;
+};
+
+/** Situação do cliente (5 possíveis) e o motivo (aparece ao passar o mouse). */
 export function clientSituation(
   client: { churned?: boolean | null; status?: string | null; onboarding_open?: boolean | null },
   alerts: ClientAlert[],
   exit?: ClientExit | null,
-): { situation: Situation; reason: string } {
-  if (client.churned || client.status === "inactive") return { situation: "closed", reason: "Contrato encerrado" };
+  freeze?: ClientFreeze | null,
+): ClientSituationInfo {
+  const urgent = alerts.filter((a) => a.level === "urgent");
+  const warn = alerts.filter((a) => a.level === "warning");
+  const alert: AlertLevel | null = urgent.length ? "urgent" : warn.length ? "warning" : null;
+  const alertReason = (urgent.length ? urgent : warn).map((a) => a.label).join(" · ");
+  const base = { alert, alertReason };
+  if (client.churned || client.status === "inactive")
+    return { situation: "closed", reason: "Contrato encerrado", alert: null, alertReason: "", rank: 9 };
   if (exit && exit.status === "in_progress") {
     const d = daysUntil(exit.end_date);
     return {
+      ...base,
       situation: "leaving",
       reason: d >= 0 ? `Sai em ${d} dia${d === 1 ? "" : "s"} (${dateBR(exit.end_date)}) · ${EXIT_REASONS[exit.reason] ?? ""}` : "Data final passou: encerra hoje à noite",
+      rank: alert === "urgent" ? 0 : 2,
     };
   }
-  const urgent = alerts.filter((a) => a.level === "urgent");
-  // Cliente novo fica "Em onboarding" até fechar o checklist; alertas urgentes entram no motivo.
-  if (client.onboarding_open)
+  if (freeze && freeze.status === "open") {
+    const d = daysUntil(freeze.review_date);
+    const when = d < 0 ? `revisão atrasada (${dateBR(freeze.review_date)})` : d === 0 ? "revisão hoje" : `revisão em ${dateBR(freeze.review_date)}`;
     return {
-      situation: "onboarding",
-      reason: ["Checklist de onboarding em andamento", ...urgent.map((a) => a.label)].join(" · "),
+      ...base,
+      situation: "frozen",
+      reason: `${FREEZE_REASONS[freeze.reason] ?? "Congelado"}${freeze.reason_text ? ` (${freeze.reason_text})` : ""} · ${when} · entregas ${freeze.deliveries === "pause" ? "pausadas" : "continuando"}`,
+      rank: d <= 0 ? 0 : 1,
     };
-  if (urgent.length) return { situation: "needs_action", reason: urgent.map((a) => a.label).join(" · ") };
-  const warn = alerts.filter((a) => a.level === "warning");
-  if (warn.length) return { situation: "attention", reason: warn.map((a) => a.label).join(" · ") };
-  return { situation: "ok", reason: "Nada pendente" };
+  }
+  // Cliente novo fica "Em onboarding" até fechar o checklist.
+  if (client.onboarding_open)
+    return { ...base, situation: "onboarding", reason: "Checklist de onboarding em andamento", rank: alert === "urgent" ? 0 : 3 };
+  return {
+    ...base,
+    situation: "active",
+    reason: alert ? alertReason : "Nada pendente",
+    rank: alert === "urgent" ? 0 : alert === "warning" ? 4 : 5,
+  };
 }
 
 export const DEFAULT_WELCOME = `Oi, {nome}! Que alegria ter você por aqui 💜✨

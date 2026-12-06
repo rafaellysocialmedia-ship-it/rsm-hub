@@ -1,5 +1,6 @@
 import { ApprovalFollowUps } from "@/components/approval/approval-follow-ups";
 import { BillingHomeCard } from "@/components/finance/billing-home-card";
+import { FreezeReviewBanner } from "@/components/clients/client-freeze";
 import { ReportsReadyBanner } from "@/components/reports/reports-ready-banner";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -237,6 +238,7 @@ export function OperationalDashboard({ name }: { name: string }) {
         </Button>
       </header>
       <ReportsReadyBanner />
+      <FreezeReviewBanner />
       <BillingHomeCard />
       <ApprovalFollowUps />
       <QueryState loading={q.isLoading} error={q.error}>

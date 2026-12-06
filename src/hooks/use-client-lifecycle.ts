@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
-import type { ClientExit } from "@/lib/client-lifecycle";
+import type { ClientExit, ClientFreeze } from "@/lib/client-lifecycle";
 
 /** Saídas de clientes (todas; a ficha e a lista usam a aberta de cada cliente). */
 export function useClientExits(enabled = true) {
@@ -132,6 +132,12 @@ export function useSaveOnboarding(clientId: string) {
 
 export const LIFECYCLE_REFRESH = [
   "client-exits",
+  "client-freezes",
+  "client-freeze-events",
+  "finance-charges",
+  "finance-transactions",
+  "posts",
+  "client-month-facts",
   "clients",
   "management-clients",
   "client-onboarding-checklist",
@@ -154,4 +160,21 @@ export function useNextSteps(enabled = true) {
       return new Map((data ?? []).map((r) => [r.client_id, r as ClientNextStep]));
     },
   });
+}
+
+/** Lote 15c: congelamentos (abertos e o histórico). */
+export function useClientFreezes(enabled = true) {
+  return useQuery({
+    queryKey: ["client-freezes"],
+    enabled,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("client_freezes").select("*").order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as unknown as ClientFreeze[];
+    },
+  });
+}
+
+export function openFreezeOf(freezes: ClientFreeze[] | undefined, clientId: string) {
+  return (freezes ?? []).find((f) => f.client_id === clientId && f.status === "open") ?? null;
 }

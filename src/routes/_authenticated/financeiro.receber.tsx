@@ -176,7 +176,7 @@ function ReceivablesPage({ initialStatus }: { initialStatus?: string }) {
         const status = effectiveStatus(c);
         // Mês atual + tudo que continua em atraso de meses anteriores: uma
         // cobrança vencida só sai da lista quando é paga, renegociada ou cancelada.
-        const carriedOver = c.due_date < month.from && status === "overdue";
+        const carriedOver = c.due_date < month.from && (status === "overdue" || status === "negotiation");
         const pendingStage = c.billing_stage !== "released" && status !== "paid" && status !== "cancelled";
         const upcoming = c.due_date >= month.toExclusive && c.due_date <= horizon;
         if (!carriedOver && !pendingStage && !upcoming && (c.due_date < month.from || c.due_date >= month.toExclusive))

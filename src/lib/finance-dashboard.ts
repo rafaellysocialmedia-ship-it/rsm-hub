@@ -31,11 +31,13 @@ export function monthLabel(month: MonthKey, style: "long" | "short" = "long"): s
 export const refDate = (t: Pick<FinanceTransaction, "due_date" | "issue_date">) =>
   t.due_date ?? t.issue_date;
 
-export type EffectiveStatus = "paid" | "overdue" | "open" | "cancelled";
+export type EffectiveStatus = "paid" | "overdue" | "open" | "cancelled" | "negotiation";
 
 export function effectiveTxStatus(t: FinanceTransaction, today: string): EffectiveStatus {
   if (t.status === "paid") return "paid";
   if (t.status === "cancelled") return "cancelled";
+  // Lote 15c: cliente congelado. Fica fora de vencidos, a receber e da previsão.
+  if (t.status === "negotiation") return "negotiation";
   return refDate(t) < today ? "overdue" : "open";
 }
 
@@ -137,7 +139,9 @@ export function summarizeMonth(
   today: string,
   projections: Projection[] = [],
 ) {
-  const live = countable(txs).filter((t) => t.status !== "cancelled");
+  const all = countable(txs).filter((t) => t.status !== "cancelled");
+  const negotiationList = all.filter((t) => t.type === "income" && t.status === "negotiation");
+  const live = all.filter((t) => t.status !== "negotiation");
   const inMonth = live.filter((t) => monthOf(refDate(t)) === month);
   const income = inMonth.filter((t) => t.type === "income");
   const expense = inMonth.filter((t) => t.type === "expense");
@@ -181,6 +185,9 @@ export function summarizeMonth(
     /** Resultado previsto se tudo for recebido e pago. */
     expectedProfit: billed - expenses,
     averageTicket: billedClients.size ? sum(income) / billedClients.size : 0,
+    /** Receita em negociação (clientes congelados), de qualquer mês. Fora da previsão. */
+    negotiation: sum(negotiationList),
+    negotiationCount: negotiationList.length,
     billedClients: billedClients.size,
   };
 }

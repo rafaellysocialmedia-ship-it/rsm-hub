@@ -15,7 +15,7 @@ export type ChargeLike = {
 };
 
 /** Situação exibida, com mais detalhe que o status salvo no banco. */
-export type ChargeState = "paid" | "overdue" | "due_today" | "due_soon" | "open" | "cancelled";
+export type ChargeState = "paid" | "overdue" | "due_today" | "due_soon" | "open" | "cancelled" | "negotiation";
 
 export const DUE_SOON_DAYS = 7;
 
@@ -32,6 +32,7 @@ export function daysBetween(fromISO: string, toISO: string): number {
 export function chargeState(charge: ChargeLike, today = todayLocalISO()): ChargeState {
   if (charge.status === "paid") return "paid";
   if (charge.status === "cancelled") return "cancelled";
+  if (charge.status === "negotiation") return "negotiation";
   const days = daysBetween(today, charge.due_date);
   if (days < 0) return "overdue";
   if (days === 0) return "due_today";
@@ -43,6 +44,7 @@ export function chargeState(charge: ChargeLike, today = todayLocalISO()): Charge
 export function dueText(charge: ChargeLike, today = todayLocalISO()): string {
   const days = daysBetween(today, charge.due_date);
   if (charge.status === "paid" || charge.status === "cancelled") return "";
+  if (charge.status === "negotiation") return "em negociação";
   if (days < 0) return `venceu há ${-days} dia${days === -1 ? "" : "s"}`;
   if (days === 0) return "vence hoje";
   if (days === 1) return "vence amanhã";
@@ -56,7 +58,9 @@ export function isRenegotiated(charge: ChargeLike): boolean {
 const sum = (list: ChargeLike[]) => list.reduce((s, c) => s + Number(c.amount ?? 0), 0);
 
 export function financeSummary(charges: ChargeLike[], today = todayLocalISO()) {
-  const open = charges.filter((c) => c.status !== "paid" && c.status !== "cancelled");
+  // Lote 15c: "Em negociação" (cliente congelado) fica fora de vencidos e dos alertas.
+  const negotiation = charges.filter((c) => c.status === "negotiation");
+  const open = charges.filter((c) => c.status !== "paid" && c.status !== "cancelled" && c.status !== "negotiation");
   const overdue = open
     .filter((c) => chargeState(c, today) === "overdue")
     .sort((a, b) => a.due_date.localeCompare(b.due_date));
@@ -76,6 +80,8 @@ export function financeSummary(charges: ChargeLike[], today = todayLocalISO()) {
     list.reduce((s, c) => s + Number(c.amount_received ?? c.amount ?? 0), 0);
   return {
     open,
+    negotiation,
+    negotiationTotal: sum(negotiation),
     overdue,
     overdueTotal: sum(overdue),
     oldestOverdueDays: overdue[0] ? -daysBetween(today, overdue[0].due_date) : 0,

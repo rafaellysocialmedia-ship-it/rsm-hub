@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   CalendarClock,
   CircleDollarSign,
+  Handshake,
   TrendingUp,
   Users2,
   Wallet,
@@ -48,9 +49,17 @@ export function ReceivablesKpis() {
     let toReceive = 0;
     let overdue = 0;
     let forecast = 0;
+    let negotiation = 0;
+    let negotiationCount = 0;
     const defaulters = new Set<string>();
 
     for (const c of charges) {
+      // Lote 15c: cliente congelado. Fica fora de vencidos e da previsão, num card próprio.
+      if (c.status === "negotiation") {
+        negotiation += Number(c.amount ?? 0);
+        negotiationCount += 1;
+        continue;
+      }
       const paidThisMonth = c.status === "paid" && (c.paid_date ?? "").startsWith(monthPrefix);
       if (paidThisMonth) {
         receivedMonth += Number(c.amount_received ?? c.amount ?? 0);
@@ -75,7 +84,7 @@ export function ReceivablesKpis() {
       ? active.reduce((s, c) => s + Number(c.amount ?? 0), 0) / active.length
       : 0;
 
-    return { receivedMonth, toReceive, overdue, forecast, defaulters: defaulters.size, ticket };
+    return { receivedMonth, toReceive, overdue, forecast, defaulters: defaulters.size, ticket, negotiation, negotiationCount };
   }, [charges, contracts]);
 
   return (
@@ -86,6 +95,14 @@ export function ReceivablesKpis() {
       <Kpi icon={Wallet} label="Receita prevista no mês" value={money(k.forecast)} hint="Pendente + vencido deste mês" />
       <Kpi icon={Users2} label="Clientes inadimplentes" value={String(k.defaulters)} hint="Com mensalidade vencida no mês" />
       <Kpi icon={CircleDollarSign} label="Ticket médio" value={money(k.ticket)} hint="Média dos contratos ativos" />
+      {k.negotiationCount > 0 && (
+        <Kpi
+          icon={Handshake}
+          label="Receita em negociação"
+          value={money(k.negotiation)}
+          hint={`${k.negotiationCount} cobrança${k.negotiationCount === 1 ? "" : "s"} de clientes congelados · fora da previsão`}
+        />
+      )}
     </section>
   );
 }

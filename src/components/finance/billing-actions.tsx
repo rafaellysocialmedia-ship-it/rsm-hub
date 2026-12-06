@@ -57,7 +57,7 @@ const invalidate = (qc: ReturnType<typeof useQueryClient>) => {
 
 /** Selo extra da etapa: "Aguardando revisão" ou "Conferir". */
 export function StageBadge({ charge }: { charge: Pick<FinanceCharge, "billing_stage" | "status" | "reported_amount" | "amount"> }) {
-  if (charge.status === "paid" || charge.status === "cancelled") return null;
+  if (charge.status === "paid" || charge.status === "cancelled" || charge.status === "negotiation") return null;
   if (charge.billing_stage === "review")
     return (
       <span className="inline-flex items-center rounded-full border border-violet-500/30 bg-violet-500/10 px-2 py-0.5 text-[11px] font-medium text-violet-700 dark:text-violet-300">
@@ -119,7 +119,7 @@ export function ChargeLinkActions({ charge, client }: { charge: FinanceCharge; c
     },
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["finance-charge-reminders"] }),
   });
-  if (!released || charge.status === "paid" || charge.status === "cancelled") return null;
+  if (!released || charge.status === "paid" || charge.status === "cancelled" || charge.status === "negotiation") return null;
   return (
     <>
       <Button

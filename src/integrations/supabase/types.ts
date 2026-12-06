@@ -2100,8 +2100,135 @@ export type Database = {
         }
         Relationships: []
       }
+      client_freezes: {
+        Row: {
+          id: string
+          client_id: string
+          reason: string
+          reason_text: string
+          review_date: string
+          deliveries: string
+          status: string
+          started_on: string
+          ended_on: string | null
+          outcome_note: string
+          review_notified_for: string | null
+          created_at: string
+          created_by: string | null
+          ended_by: string | null
+        }
+        Insert: {
+          id?: string
+          client_id: string
+          reason: string
+          reason_text?: string
+          review_date: string
+          deliveries: string
+          status?: string
+          started_on?: string
+          ended_on?: string | null
+          outcome_note?: string
+          review_notified_for?: string | null
+          created_at?: string
+          created_by?: string | null
+          ended_by?: string | null
+        }
+        Update: {
+          id?: string
+          client_id?: string
+          reason?: string
+          reason_text?: string
+          review_date?: string
+          deliveries?: string
+          status?: string
+          started_on?: string
+          ended_on?: string | null
+          outcome_note?: string
+          review_notified_for?: string | null
+          created_at?: string
+          created_by?: string | null
+          ended_by?: string | null
+        }
+        Relationships: []
+      }
+      client_freeze_events: {
+        Row: {
+          id: string
+          client_id: string
+          freeze_id: string | null
+          kind: string
+          happened_on: string
+          text: string
+          amount: number | null
+          created_at: string
+          created_by: string | null
+        }
+        Insert: {
+          id?: string
+          client_id: string
+          freeze_id?: string | null
+          kind: string
+          happened_on?: string
+          text?: string
+          amount?: number | null
+          created_at?: string
+          created_by?: string | null
+        }
+        Update: {
+          id?: string
+          client_id?: string
+          freeze_id?: string | null
+          kind?: string
+          happened_on?: string
+          text?: string
+          amount?: number | null
+          created_at?: string
+          created_by?: string | null
+        }
+        Relationships: []
+      }
+      client_freeze_posts: {
+        Row: {
+          freeze_id: string
+          post_id: string
+          prev_status: string
+        }
+        Insert: {
+          freeze_id: string
+          post_id: string
+          prev_status: string
+        }
+        Update: {
+          freeze_id?: string
+          post_id?: string
+          prev_status?: string
+        }
+        Relationships: []
+      }
+      client_freeze_months: {
+        Row: {
+          freeze_id: string
+          year: number
+          month: number
+          adjustment: number
+        }
+        Insert: {
+          freeze_id: string
+          year: number
+          month: number
+          adjustment: number
+        }
+        Update: {
+          freeze_id?: string
+          year?: number
+          month?: number
+          adjustment?: number
+        }
+        Relationships: []
+      }
       finance_charges: {
         Row: {
+          pre_negotiation_status: string | null
           billing_stage: string
           pay_token: string
           pix_txid: string | null
@@ -2134,6 +2261,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          pre_negotiation_status?: string | null
           billing_stage?: string
           pay_token?: string
           pix_txid?: string | null
@@ -2166,6 +2294,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          pre_negotiation_status?: string | null
           billing_stage?: string
           pay_token?: string
           pix_txid?: string | null
@@ -4160,6 +4289,12 @@ export type Database = {
       client_hours_summary: {Args:{_client_id:string;_month?:string};Returns:Json};
       profit_report: {Args:{_month:string;_months?:number};Returns:Json};
       public_client_report: {Args:{_token:string};Returns:Json};
+      freeze_client: {Args:{_client_id:string;_reason:string;_reason_text:string;_review_date:string;_deliveries:string};Returns:string};
+      reactivate_frozen_client: {Args:{_freeze_id:string;_note?:string};Returns:undefined};
+      renegotiate_frozen_client: {Args:{_freeze_id:string;_kind:string;_note:string;_installments:Json;_contract_amount?:number|null;_plan_key?:string|null};Returns:number};
+      close_frozen_client: {Args:{_freeze_id:string;_note?:string};Returns:undefined};
+      postpone_freeze_review: {Args:{_freeze_id:string;_new_date:string;_reason:string};Returns:undefined};
+      freeze_report: {Args:{_month:string};Returns:Json};
       close_client_exit_now: {Args:{_exit_id:string};Returns:undefined};
       retention_exit_report: {Args:Record<PropertyKey,never>;Returns:Json};
       public_client_report_opened: {Args:{_token:string};Returns:undefined};
@@ -4344,7 +4479,7 @@ export type Database = {
         | "quarterly"
         | "semiannual"
         | "annual"
-      finance_status: "pending" | "paid" | "overdue" | "cancelled"
+      finance_status: "pending" | "paid" | "overdue" | "cancelled" | "negotiation"
       finance_type: "income" | "expense"
       landing_page_status:
         | "development"
@@ -4553,7 +4688,7 @@ export const Constants = {
         "semiannual",
         "annual",
       ],
-      finance_status: ["pending", "paid", "overdue", "cancelled"],
+      finance_status: ["pending", "paid", "overdue", "cancelled", "negotiation"],
       finance_type: ["income", "expense"],
       landing_page_status: [
         "development",

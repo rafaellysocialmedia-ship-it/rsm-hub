@@ -184,6 +184,11 @@ function ProfitPage() {
                       <td className="px-2 py-2.5 text-right tabular-nums">{brl(c.revenue)}</td>
                       <td className="px-2 py-2.5">
                         <HoursBar used={c.hours} planned={c.planned_hours} />
+                        {(c.negotiation_hours ?? 0) > 0 && (
+                          <span className="mt-0.5 block text-[11px] font-medium text-violet-700 dark:text-violet-300">
+                            {fmtHours(c.negotiation_hours)} em negociação
+                          </span>
+                        )}
                       </td>
                       <td className="px-2 py-2.5 text-right tabular-nums">{brl(c.hour_cost)}</td>
                       <td className="px-2 py-2.5 text-right tabular-nums">{brl(c.direct)}</td>
@@ -291,7 +296,12 @@ function Stat({ label, value, hint, tone = "neutral" }: { label: string; value: 
 function MarginBreakdown({ row }: { row: ProfitClientRow }) {
   const lines: [string, number, string?][] = [
     ["Receita (mensalidades recebidas da competência)", row.revenue],
-    [`− Custo das horas (${fmtHours(row.hours)} × custo/hora de quem trabalhou)`, -row.hour_cost],
+    [
+      `− Custo das horas (${fmtHours(row.hours)} × custo/hora de quem trabalhou${
+        (row.negotiation_hours ?? 0) > 0 ? `; ${fmtHours(row.negotiation_hours)} em negociação, com o cliente congelado` : ""
+      })`,
+      -row.hour_cost,
+    ],
     ["− Custos diretos do cliente", -row.direct],
     ["− Parte dos custos fixos (proporcional às horas)", -row.fixed_share],
   ];

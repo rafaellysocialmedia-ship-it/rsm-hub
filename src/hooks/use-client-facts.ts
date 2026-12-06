@@ -10,7 +10,7 @@ export type ClientMonthFacts = {
   delivered: number;
   planned: number;
   nextCharge: string | null;
-  monthCharge: { status: "paid" | "open" | "overdue"; amount: number } | null;
+  monthCharge: { status: "paid" | "open" | "overdue" | "negotiation"; amount: number } | null;
 };
 
 /** Status que contam como "entregue" no mês: aprovado, para agendar, agendado ou publicado. */
@@ -68,7 +68,14 @@ export function useClientMonthFacts(clientId?: string) {
         if (open && !f.nextCharge) f.nextCharge = row.due_date;
         if (row.due_date.slice(0, 7) === month && !f.monthCharge)
           f.monthCharge = {
-            status: row.status === "paid" ? "paid" : row.status === "overdue" || row.due_date < today ? "overdue" : "open",
+            status:
+              row.status === "paid"
+                ? "paid"
+                : row.status === "negotiation"
+                  ? "negotiation"
+                  : row.status === "overdue" || row.due_date < today
+                    ? "overdue"
+                    : "open",
             amount: Number(row.amount),
           };
       }

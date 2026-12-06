@@ -57,11 +57,14 @@ export function EndContractDialog({
   onOpenChange,
   clientId,
   clientName,
+  beforeSave,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   clientId: string;
   clientName: string;
+  /** Lote 15c: encerrar um congelado fecha o congelamento antes de registrar a saída. */
+  beforeSave?: () => Promise<unknown>;
 }) {
   const { user } = useAuth();
   const settings = useLifecycleSettings();
@@ -81,6 +84,7 @@ export function EndContractDialog({
       if (!reason) throw new Error("Escolha o motivo.");
       if (reason === "other" && !text.trim()) throw new Error("Descreva o motivo em 'Outro'.");
       if (end < requested) throw new Error("A data final não pode ser antes do pedido.");
+      if (beforeSave) await beforeSave();
       const { error } = await supabase.from("client_exits").insert({
         client_id: clientId,
         requested_on: requested,

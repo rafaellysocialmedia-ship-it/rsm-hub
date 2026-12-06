@@ -199,7 +199,7 @@ function FinancePage() {
     ];
     const txOf = (r: Row) => (r.kind === "tx" ? r.t : r.p.template);
     const statusOf = (r: Row) => (r.kind === "tx" ? effectiveTxStatus(r.t, today) : "open");
-    const order = { overdue: 0, open: 1, paid: 2, cancelled: 3 } as const;
+    const order = { overdue: 0, open: 1, negotiation: 2, paid: 3, cancelled: 4 } as const;
     return list
       .filter((r) => {
         const t = txOf(r);
@@ -325,7 +325,7 @@ function FinancePage() {
           r.kind === "tx" ? refDate(t) : (r.p.due_date ?? r.p.issue_date),
           r.kind === "tx" ? (t.paid_date ?? "") : "",
           t.type === "income" ? "Receita" : "Despesa",
-          { paid: "Pago", overdue: "Vencido", open: "Em aberto", cancelled: "Cancelado", previsto: "Fixo não lançado" }[st],
+          { paid: "Pago", overdue: "Vencido", open: "Em aberto", cancelled: "Cancelado", negotiation: "Em negociação", previsto: "Fixo não lançado" }[st],
           `"${t.description.replace(/"/g, '""')}"`,
           t.category ?? "",
           t.client_id ? (names.get(t.client_id) ?? "") : "",
@@ -484,6 +484,15 @@ function FinancePage() {
             delta={change(summary.profit, previous.profit)}
             vs={prevLabel}
           />
+          {summary.negotiationCount > 0 && (
+            <Kpi
+              icon={Handshake}
+              tone="info"
+              label="Receita em negociação"
+              value={brl(summary.negotiation)}
+              hint={`${summary.negotiationCount} cobrança${summary.negotiationCount === 1 ? "" : "s"} de clientes congelados · fora de vencidos e da previsão`}
+            />
+          )}
         </section>
       )}
 

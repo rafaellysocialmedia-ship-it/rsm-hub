@@ -1,5 +1,5 @@
 export type FinanceType = "income" | "expense";
-export type FinanceStatus = "pending" | "paid" | "overdue" | "cancelled";
+export type FinanceStatus = "pending" | "paid" | "overdue" | "cancelled" | "negotiation";
 
 export type FinanceTransaction = {
   id: string;
@@ -48,6 +48,10 @@ export const STATUS_META: Record<
   cancelled: {
     label: "Cancelado",
     className: "bg-muted text-muted-foreground border-border",
+  },
+  negotiation: {
+    label: "Em negociação",
+    className: "bg-sky-500/10 text-sky-700 border-sky-500/30 dark:text-sky-300",
   },
 };
 

@@ -2,16 +2,16 @@ import { useStickyState } from "@/hooks/use-sticky-state";
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpDown, Footprints, Hourglass, LayoutGrid, Plus, Search, Table2 } from "lucide-react";
+import { ArrowUpDown, Footprints, Hourglass, LayoutGrid, Plus, Search, Snowflake, Table2 } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import type { Client } from "@/lib/clients";
 import { useStaffMembers } from "@/hooks/use-staff";
 import { useFinanceAccess } from "@/hooks/use-finance";
-import { openExitOf, useClientExits, useNextSteps } from "@/hooks/use-client-lifecycle";
+import { openExitOf, openFreezeOf, useClientExits, useClientFreezes, useNextSteps } from "@/hooks/use-client-lifecycle";
 import { useClientMargins, useClientMonthFacts } from "@/hooks/use-client-facts";
-import { clientSituation, dateBR, daysUntil, SITUATION_META, type Situation } from "@/lib/client-lifecycle";
+import { ALERT_META, clientSituation, dateBR, daysUntil, SITUATION_META, type Situation } from "@/lib/client-lifecycle";
 import { pct } from "@/lib/profit";
 
 import { PageHeader } from "@/components/layout/page-header";
@@ -26,7 +26,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ClientLogo } from "@/components/clients/client-logo";
-import { SituationBadge } from "@/components/clients/situation-badge";
+import { AlertChip, SituationBadge } from "@/components/clients/situation-badge";
+import { FreezeDialog, useCanFreeze } from "@/components/clients/client-freeze";
 import { NewClientWizard } from "@/components/clients/new-client-wizard";
 import { InlineSkeleton, ListSkeleton } from "@/components/skeletons";
 import { useClientAlerts } from "@/hooks/use-client-alerts";
@@ -50,7 +51,7 @@ export const Route = createFileRoute("/_authenticated/clientes/")({
   ),
 });
 
-type Lifecycle = "current" | "active" | "leaving" | "closed" | "all";
+type Lifecycle = "current" | "active" | "frozen" | "leaving" | "closed" | "all";
 type SortKey = "situation" | "name" | "charge" | "deliveries";
 
 function ManagementClientsPage() {
@@ -68,6 +69,9 @@ function ManagementClientsPage() {
   const { data: staff = [] } = useStaffMembers();
   const alerts = useClientAlerts();
   const exits = useClientExits(canManage);
+  const freezes = useClientFreezes(canManage);
+  const canFreeze = useCanFreeze();
+  const [freezing, setFreezing] = useState<{ id: string; name: string } | null>(null);
   const facts = useClientMonthFacts();
   const margins = useClientMargins();
   const nextSteps = useNextSteps(canManage);
@@ -94,10 +98,11 @@ function ManagementClientsPage() {
     () =>
       (clients ?? []).map((c) => {
         const exit = openExitOf(exits.data, c.id);
-        const sit = clientSituation(c, alerts.byClient.get(c.id)?.alerts ?? [], exit);
-        return { client: c, exit, ...sit, facts: facts.data?.get(c.id), nextStep: nextSteps.data?.get(c.id)?.next_step ?? "" };
+        const freeze = openFreezeOf(freezes.data, c.id);
+        const sit = clientSituation(c, alerts.byClient.get(c.id)?.alerts ?? [], exit, freeze);
+        return { client: c, exit, freeze, ...sit, facts: facts.data?.get(c.id), nextStep: nextSteps.data?.get(c.id)?.next_step ?? "" };
       }),
-    [clients, exits.data, alerts.byClient, facts.data, nextSteps.data],
+    [clients, exits.data, freezes.data, alerts.byClient, facts.data, nextSteps.data],
   );
 
   const plans = useMemo(
@@ -107,11 +112,15 @@ function ManagementClientsPage() {
 
   const inLifecycle = (s: Situation) =>
     lifecycle === "all" ||
-    (lifecycle === "closed" ? s === "closed" : lifecycle === "leaving" ? s === "leaving" : lifecycle === "active" ? s !== "closed" && s !== "leaving" : s !== "closed");
+    (lifecycle === "current" ? s !== "closed" : lifecycle === "active" ? s === "active" || s === "onboarding" : s === lifecycle);
 
   const counts = useMemo(() => {
     const m: Record<string, number> = {};
-    for (const r of enriched) if (r.situation !== "closed") m[r.situation] = (m[r.situation] ?? 0) + 1;
+    for (const r of enriched) {
+      if (r.situation === "closed") continue;
+      m[r.situation] = (m[r.situation] ?? 0) + 1;
+      if (r.alert === "urgent") m.needs_action = (m.needs_action ?? 0) + 1;
+    }
     return m;
   }, [enriched]);
 
@@ -119,7 +128,15 @@ function ManagementClientsPage() {
     const q = search.trim().toLowerCase();
     return enriched
       .filter((r) => inLifecycle(r.situation))
-      .filter((r) => situationFilter === "all" || r.situation === situationFilter)
+      .filter((r) =>
+        situationFilter === "all"
+          ? true
+          : situationFilter === "needs_action"
+            ? r.alert === "urgent"
+            : situationFilter === "attention"
+              ? r.alert === "warning"
+              : r.situation === situationFilter,
+      )
       .filter((r) => planFilter === "all" || (r.client.plan ?? "").trim() === planFilter)
       .filter((r) =>
         ownerFilter === "all"
@@ -143,15 +160,12 @@ function ManagementClientsPage() {
           const pctOf = (r: typeof a) => (r.client.monthly_post_quota ? (r.facts?.delivered ?? 0) / r.client.monthly_post_quota : 2);
           return pctOf(a) - pctOf(b) || a.client.name.localeCompare(b.client.name);
         }
-        return (
-          SITUATION_META[a.situation].order - SITUATION_META[b.situation].order ||
-          a.client.name.localeCompare(b.client.name)
-        );
+        return a.rank - b.rank || a.client.name.localeCompare(b.client.name);
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enriched, search, lifecycle, situationFilter, planFilter, ownerFilter, sort]);
 
-  const ready = alerts.ready && !exits.isLoading && !isLoading;
+  const ready = alerts.ready && !exits.isLoading && !freezes.isLoading && !isLoading;
   const anyFilter = situationFilter !== "all" || planFilter !== "all" || ownerFilter !== "all" || lifecycle !== "current" || !!search;
   const deliveries = (r: (typeof rows)[number]) => {
     const d = r.facts?.delivered ?? 0;
@@ -183,7 +197,15 @@ function ManagementClientsPage() {
       />
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5" role="group" aria-label="Filtrar por situação">
-        {(["needs_action", "leaving", "attention", "onboarding", "ok"] as Situation[]).map((s) => {
+        {(
+          [
+            ["needs_action", "Precisa de ação", ALERT_META.urgent.tone],
+            ["frozen", SITUATION_META.frozen.label, SITUATION_META.frozen.tone],
+            ["leaving", SITUATION_META.leaving.label, SITUATION_META.leaving.tone],
+            ["onboarding", SITUATION_META.onboarding.label, SITUATION_META.onboarding.tone],
+            ["active", SITUATION_META.active.label, SITUATION_META.active.tone],
+          ] as const
+        ).map(([s, label, tone]) => {
           const active = situationFilter === s;
           return (
             <button
@@ -192,10 +214,10 @@ function ManagementClientsPage() {
               aria-pressed={active}
               onClick={() => setSituationFilter(active ? "all" : s)}
               className={`flex items-center justify-between gap-2 rounded-xl border p-3 text-left shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                active ? SITUATION_META[s].tone : "bg-card hover:bg-muted/40"
+                active ? tone : "bg-card hover:bg-muted/40"
               }`}
             >
-              <span className="truncate text-xs font-medium">{SITUATION_META[s].label}</span>
+              <span className="truncate text-xs font-medium">{label}</span>
               <span className="text-xl font-semibold tabular-nums">{!ready ? "…" : (counts[s] ?? 0)}</span>
             </button>
           );
@@ -219,8 +241,9 @@ function ManagementClientsPage() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="current">Ativos e em saída</SelectItem>
-              <SelectItem value="active">Só ativos</SelectItem>
+              <SelectItem value="current">Todos menos encerrados</SelectItem>
+              <SelectItem value="active">Ativos e em onboarding</SelectItem>
+              <SelectItem value="frozen">Congelados</SelectItem>
               <SelectItem value="leaving">Em saída</SelectItem>
               <SelectItem value="closed">Encerrados</SelectItem>
               <SelectItem value="all">Todos</SelectItem>
@@ -232,7 +255,9 @@ function ManagementClientsPage() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Toda situação</SelectItem>
-              {(Object.keys(SITUATION_META) as Situation[]).map((s) => (
+              <SelectItem value="needs_action">Precisa de ação</SelectItem>
+              <SelectItem value="attention">Atenção</SelectItem>
+              {(["onboarding", "active", "frozen", "leaving", "closed"] as Situation[]).map((s) => (
                 <SelectItem key={s} value={s}>
                   {SITUATION_META[s].label}
                 </SelectItem>
@@ -335,11 +360,11 @@ function ManagementClientsPage() {
       ) : viewMode === "grid" ? (
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {rows.map((r) => (
+            <div key={r.client.id} className="relative min-w-0">
             <Link
-              key={r.client.id}
               to="/clientes/$clientId"
               params={{ clientId: r.client.id }}
-              className="group flex min-w-0 flex-col gap-3 rounded-xl border border-border/75 bg-card p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="group flex h-full min-w-0 flex-col gap-3 rounded-xl border border-border/75 bg-card p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <div className="flex min-w-0 items-start gap-3">
                 <ClientLogo path={r.client.logo_url} name={r.client.name} className="size-11 shrink-0 rounded-xl" />
@@ -351,7 +376,10 @@ function ManagementClientsPage() {
                     {r.client.is_internal ? "Cliente interno" : r.client.plan || "Plano a definir"} · {nameOf(r.client.account_manager_id)}
                   </p>
                 </div>
-                <SituationBadge situation={r.situation} reason={r.reason} />
+                <div className="flex shrink-0 flex-col items-end gap-1">
+                  <SituationBadge situation={r.situation} reason={r.reason} reviewDate={r.freeze?.review_date} />
+                  <AlertChip level={r.alert} reason={r.alertReason} />
+                </div>
               </div>
               {r.exit && (
                 <p className="flex items-center gap-1.5 rounded-md bg-amber-500/10 px-2 py-1 text-xs font-medium text-amber-800 dark:text-amber-300">
@@ -383,11 +411,22 @@ function ManagementClientsPage() {
                   </div>
                 )}
               </div>
-              <p className="flex items-start gap-1.5 text-xs text-muted-foreground" title="Próximo passo">
+              <p className="flex items-start gap-1.5 pr-20 text-xs text-muted-foreground" title="Próximo passo">
                 <Footprints className="mt-0.5 size-3.5 shrink-0" aria-hidden />
                 <span className={r.nextStep ? "text-foreground" : ""}>{r.nextStep || "Sem próximo passo"}</span>
               </p>
             </Link>
+            {canFreeze && canFreezeRow(r) && (
+              <Button
+                size="sm"
+                variant="ghost"
+                className="absolute bottom-2.5 right-2.5 h-7 gap-1 px-2 text-xs text-sky-700 hover:text-sky-800 dark:text-sky-300"
+                onClick={() => setFreezing({ id: r.client.id, name: r.client.name })}
+              >
+                <Snowflake className="size-3.5" aria-hidden /> Congelar
+              </Button>
+            )}
+            </div>
           ))}
         </div>
       ) : (
@@ -402,6 +441,7 @@ function ManagementClientsPage() {
                 {finance.canView && <th className="px-3 py-2 font-medium">Próxima cobrança</th>}
                 {margins.isAdmin && <th className="px-3 py-2 text-right font-medium">Margem</th>}
                 <th className="px-3 py-2 font-medium">Próximo passo</th>
+                {canFreeze && <th className="px-3 py-2"><span className="sr-only">Ações</span></th>}
               </tr>
             </thead>
             <tbody>
@@ -423,7 +463,10 @@ function ManagementClientsPage() {
                     </Link>
                   </td>
                   <td className="px-3 py-2">
-                    <SituationBadge situation={r.situation} reason={r.reason} />
+                    <div className="flex flex-wrap items-center gap-1">
+                      <SituationBadge situation={r.situation} reason={r.reason} reviewDate={r.freeze?.review_date} />
+                      <AlertChip level={r.alert} reason={r.alertReason} compact />
+                    </div>
                     {r.exit && <p className="mt-0.5 text-[11px] text-amber-700 dark:text-amber-300">{countdown(r.exit.end_date)}</p>}
                   </td>
                   <td className="px-3 py-2 text-muted-foreground">{r.client.is_internal ? "Interno" : r.client.plan || "—"}</td>
@@ -437,6 +480,20 @@ function ManagementClientsPage() {
                   <td className="max-w-[260px] truncate px-3 py-2 text-muted-foreground" title={r.nextStep}>
                     {r.nextStep || "—"}
                   </td>
+                  {canFreeze && (
+                    <td className="px-2 py-2 text-right">
+                      {canFreezeRow(r) && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-7 gap-1 px-2 text-xs text-sky-700 dark:text-sky-300"
+                          onClick={() => setFreezing({ id: r.client.id, name: r.client.name })}
+                        >
+                          <Snowflake className="size-3.5" aria-hidden /> Congelar
+                        </Button>
+                      )}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -445,8 +502,20 @@ function ManagementClientsPage() {
       )}
 
       <NewClientWizard open={newClientOpen} onOpenChange={setNewClientOpen} />
+      {freezing && (
+        <FreezeDialog
+          open={!!freezing}
+          onOpenChange={(o) => !o && setFreezing(null)}
+          clientId={freezing.id}
+          clientName={freezing.name}
+        />
+      )}
     </div>
   );
+}
+
+function canFreezeRow(r: { situation: Situation; client: { is_internal?: boolean | null } }) {
+  return (r.situation === "active" || r.situation === "onboarding") && !r.client.is_internal;
 }
 
 function countdown(end: string) {

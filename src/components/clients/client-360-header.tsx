@@ -11,10 +11,10 @@ import { useClientMonthFacts } from "@/hooks/use-client-facts";
 import { useNextSteps } from "@/hooks/use-client-lifecycle";
 import { useAuth } from "@/hooks/use-auth";
 import { useInstagramResults } from "@/components/instagram/use-instagram-results";
-import { dateBR, todayFortalezaISO, type Situation } from "@/lib/client-lifecycle";
+import { dateBR, todayFortalezaISO, type AlertLevel, type Situation } from "@/lib/client-lifecycle";
 import { brl } from "@/lib/profit";
 import { ClientLogo } from "@/components/clients/client-logo";
-import { SituationBadge } from "@/components/clients/situation-badge";
+import { AlertChip, SituationBadge } from "@/components/clients/situation-badge";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -36,9 +36,11 @@ export function Client360Header({
   situation,
   actions,
   onTab,
+  reviewDate,
 }: {
   client: HeaderClient;
-  situation: { situation: Situation; reason: string } | null;
+  situation: { situation: Situation; reason: string; alert?: AlertLevel | null; alertReason?: string } | null;
+  reviewDate?: string | null;
   actions: ReactNode;
   onTab: (tab: string) => void;
 }) {
@@ -84,6 +86,8 @@ export function Client360Header({
               ? "Paga"
               : f.monthCharge.status === "overdue"
                 ? "Atrasada"
+                : f.monthCharge.status === "negotiation"
+                  ? "Em negociação"
                 : "Em aberto"
             : "Sem cobrança",
       hint:
@@ -111,7 +115,11 @@ export function Client360Header({
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="truncate text-xl font-semibold tracking-tight sm:text-2xl">{client.name}</h1>
               {situation ? (
-                <SituationBadge situation={situation.situation} reason={situation.reason} />
+                <>
+                  <SituationBadge situation={situation.situation} reason={situation.reason} reviewDate={reviewDate} />
+                  {situation.situation !== "active" && <AlertChip level={situation.alert ?? null} reason={situation.alertReason ?? ""} compact />}
+                  {situation.situation === "active" && <AlertChip level={situation.alert ?? null} reason={situation.alertReason ?? ""} />}
+                </>
               ) : (
                 <span className="h-5 w-24 animate-pulse rounded-full bg-muted" aria-label="Carregando situação" />
               )}

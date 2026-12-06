@@ -38,6 +38,7 @@ import {
   Copy,
   Eye,
   DoorOpen,
+  Snowflake,
 } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -87,7 +88,9 @@ import { OnboardingChecklistCard } from "@/components/clients/onboarding-checkli
 import { EndContractDialog, ExitCard } from "@/components/clients/client-exit";
 import { BrandIdentityCard } from "@/components/clients/brand-identity-card";
 import { ClientContactsTab } from "@/components/clients/client-contacts-tab";
-import { openExitOf, useClientExits } from "@/hooks/use-client-lifecycle";
+import { openExitOf, openFreezeOf, useClientExits, useClientFreezes } from "@/hooks/use-client-lifecycle";
+import { FreezeCard, FreezeDialog, useCanFreeze } from "@/components/clients/client-freeze";
+import { NegotiationTimeline } from "@/components/clients/negotiation-timeline";
 import { useClientMargins } from "@/hooks/use-client-facts";
 import { clientSituation, dateBR, EXIT_REASONS } from "@/lib/client-lifecycle";
 import { pct } from "@/lib/profit";
@@ -224,12 +227,15 @@ function ClientMasterPage() {
   const [meetingOpen, setMeetingOpen] = useState(false);
   const [taskOpen, setTaskOpen] = useState(false);
   const [endOpen, setEndOpen] = useState(false);
+  const [freezeOpen, setFreezeOpen] = useState(false);
+  const canFreeze = useCanFreeze();
   const openSettings = (section: string) => setTab(section === "info" ? "settings" : section);
   const openBillingSettings = () => setTab(isAdmin ? "services" : "settings");
   useAccountSync(canEdit ? clientId : undefined);
   const clientAlerts = useClientAlerts(clientId);
   const headerAlerts = clientAlerts.byClient.get(clientId)?.alerts ?? [];
   const exits = useClientExits(canEdit);
+  const freezes = useClientFreezes(canEdit);
   const margins = useClientMargins();
 
   const { data: client, isLoading } = useQuery({
@@ -272,9 +278,10 @@ function ClientMasterPage() {
       }
     ).journey_stage ?? "closing";
   const openExit = openExitOf(exits.data, client.id);
+  const openFreeze = openFreezeOf(freezes.data, client.id);
   const situation =
-    clientAlerts.ready && !exits.isLoading
-      ? clientSituation(client, headerAlerts, openExit)
+    clientAlerts.ready && !exits.isLoading && !freezes.isLoading
+      ? clientSituation(client, headerAlerts, openExit, openFreeze)
       : null;
   const lastExit = (exits.data ?? []).find((e) => e.client_id === client.id);
   const contactInfo = {
@@ -366,7 +373,13 @@ function ClientMasterPage() {
             <Pencil className="mr-2 h-4 w-4" />
             Editar cliente
           </DropdownMenuItem>
-          {!client.churned && !openExit && !client.is_internal && (
+          {!client.churned && !openExit && !openFreeze && !client.is_internal && canFreeze && (
+            <DropdownMenuItem onSelect={() => setFreezeOpen(true)}>
+              <Snowflake className="mr-2 h-4 w-4" />
+              Congelar cliente
+            </DropdownMenuItem>
+          )}
+          {!client.churned && !openExit && !openFreeze && !client.is_internal && (
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setEndOpen(true)}>
@@ -392,7 +405,7 @@ function ClientMasterPage() {
         </Link>
         <ClientSwitcher id={client.id} name={client.name} tab={tab} />
       </div>
-      <Client360Header client={client} situation={situation} actions={actions} onTab={setTab} />
+      <Client360Header client={client} situation={situation} actions={actions} onTab={setTab} reviewDate={openFreeze?.review_date ?? null} />
 
       <nav
         aria-label="Abas da ficha"
@@ -449,6 +462,7 @@ function ClientMasterPage() {
 
       <Tabs value={tab} onValueChange={setTab} className="mt-4">
         <TabsContent value="overview" className="mt-0 space-y-4">
+          {openFreeze && <FreezeCard freeze={openFreeze} clientName={client.name} canManage={canFreeze} />}
           {openExit && <ExitCard exit={openExit} client={contactInfo} />}
           {client.onboarding_open && !client.churned && <OnboardingChecklistCard client={contactInfo} />}
           {!client.churned && tab === "overview" && headerAlerts.length > 0 && (
@@ -531,7 +545,9 @@ function ClientMasterPage() {
         </TabsContent>
         {isAdmin && (
           <>
-            <TabsContent value="finance" className="mt-0">
+            <TabsContent value="finance" className="mt-0 space-y-4">
+              {openFreeze && <FreezeCard freeze={openFreeze} clientName={client.name} canManage={canFreeze} />}
+              <NegotiationTimeline clientId={client.id} freezeId={openFreeze?.id ?? null} />
               <ClientFinanceTab clientId={client.id} onTab={setTab} />
             </TabsContent>
             <TabsContent value="contract" className="mt-0">
@@ -611,6 +627,7 @@ function ClientMasterPage() {
       </Tabs>
       <ClientFormDialog client={client} open={editOpen} onOpenChange={setEditOpen} />
       <EndContractDialog open={endOpen} onOpenChange={setEndOpen} clientId={client.id} clientName={client.name} />
+      <FreezeDialog open={freezeOpen} onOpenChange={setFreezeOpen} clientId={client.id} clientName={client.name} />
       <PostEditorSheet
         clients={[client]}
         post={null}

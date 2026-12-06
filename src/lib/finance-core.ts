@@ -65,6 +65,10 @@ export const CHARGE_STATUS_META: Record<ChargeStatus, { label: string; className
     label: "Cancelado",
     className: "bg-muted text-muted-foreground border-border",
   },
+  negotiation: {
+    label: "Em negociação",
+    className: "bg-sky-500/10 text-sky-700 border-sky-500/30 dark:text-sky-300",
+  },
 };
 
 export const FINANCE_HISTORY_LABELS: Record<string, string> = {

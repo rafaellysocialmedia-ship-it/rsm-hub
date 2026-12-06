@@ -6,6 +6,8 @@ export type ProfitClientRow = {
   internal: boolean;
   active: boolean;
   hours: number;
+  /** Lote 15c: horas lançadas com o cliente congelado e entregas continuando. */
+  negotiation_hours?: number;
   planned_hours: number | null;
   revenue: number;
   hour_cost: number;

@@ -38,7 +38,7 @@ import {
 
 const schema = z.object({
   type: z.enum(["income", "expense"]),
-  status: z.enum(["pending", "paid", "overdue", "cancelled"]),
+  status: z.enum(["pending", "paid", "overdue", "cancelled", "negotiation"]),
   description: z.string().min(2, "Descreva a transação"),
   amount: z.coerce.number().min(0.01, "Informe um valor"),
   category: z.string().optional().nullable(),

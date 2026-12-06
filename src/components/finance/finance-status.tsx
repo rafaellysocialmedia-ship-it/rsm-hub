@@ -58,6 +58,12 @@ export const STATE_META: Record<
     badge: "border-border bg-muted text-muted-foreground",
     row: "opacity-70",
   },
+  negotiation: {
+    label: "Em negociação",
+    icon: Handshake,
+    badge: "border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300",
+    row: "bg-violet-500/[0.03]",
+  },
 };
 
 /** Selo de situação com cor, símbolo e prazo ("venceu há 13 dias"). */
