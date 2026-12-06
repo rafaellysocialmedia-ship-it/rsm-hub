@@ -8,6 +8,8 @@ import { useFinanceAccess } from "@/hooks/use-finance";
 import { useStaffMembers } from "@/hooks/use-staff";
 import { useRetention } from "@/hooks/use-retention";
 import { useClientMonthFacts } from "@/hooks/use-client-facts";
+import { useNextSteps } from "@/hooks/use-client-lifecycle";
+import { useAuth } from "@/hooks/use-auth";
 import { useInstagramResults } from "@/components/instagram/use-instagram-results";
 import { dateBR, todayFortalezaISO, type Situation } from "@/lib/client-lifecycle";
 import { brl } from "@/lib/profit";
@@ -26,8 +28,6 @@ type HeaderClient = {
   monthly_post_quota: number | null;
   account_manager_id?: string | null;
   instagram_handle?: string | null;
-  next_step?: string | null;
-  next_step_updated_at?: string | null;
 };
 
 /** Topo fixo da ficha 360°: quem é, situação, próximo passo e 4 números do mês. */
@@ -169,20 +169,25 @@ export function Client360Header({
 
 function NextStep({ client }: { client: HeaderClient }) {
   const qc = useQueryClient();
-  const [value, setValue] = useState(client.next_step ?? "");
-  useEffect(() => setValue(client.next_step ?? ""), [client.next_step]);
-  const dirty = value.trim() !== (client.next_step ?? "");
+  const { user } = useAuth();
+  const steps = useNextSteps();
+  const current = steps.data?.get(client.id);
+  const saved = current?.next_step ?? "";
+  const [value, setValue] = useState(saved);
+  useEffect(() => setValue(saved), [saved]);
+  const dirty = !steps.isLoading && value.trim() !== saved;
   const save = useMutation({
     mutationFn: async () => {
       const v = value.trim();
-      const { error } = await supabase
-        .from("clients")
-        .update({ next_step: v || null, next_step_updated_at: v ? new Date().toISOString() : null })
-        .eq("id", client.id);
-      if (error) throw error;
+      const res = v
+        ? await supabase
+            .from("client_next_steps")
+            .upsert({ client_id: client.id, next_step: v, updated_at: new Date().toISOString(), updated_by: user?.id ?? null })
+        : await supabase.from("client_next_steps").delete().eq("client_id", client.id);
+      if (res.error) throw res.error;
     },
     onSuccess: () => {
-      for (const k of ["clients", "management-clients"]) void qc.invalidateQueries({ queryKey: [k] });
+      void qc.invalidateQueries({ queryKey: ["client-next-steps"] });
       toast.success("Próximo passo salvo");
     },
     onError: (e: Error) => toast.error(e.message),
@@ -213,9 +218,9 @@ function NextStep({ client }: { client: HeaderClient }) {
           <Check className="h-4 w-4" />
         </button>
       ) : (
-        client.next_step_updated_at && (
+        current && (
           <span className="hidden shrink-0 text-[11px] text-muted-foreground sm:inline">
-            atualizado {dateBR(client.next_step_updated_at)}
+            atualizado {dateBR(current.updated_at)}
           </span>
         )
       )}

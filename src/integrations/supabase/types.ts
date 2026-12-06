@@ -1069,8 +1069,6 @@ export type Database = {
       }
       clients: {
         Row: {
-          next_step: string | null
-          next_step_updated_at: string | null
           instagram_handle: string | null
           onboarding_open: boolean
           planned_hours_month: number | null
@@ -1117,8 +1115,6 @@ export type Database = {
           zip_code: string | null
         }
         Insert: {
-          next_step?: string | null
-          next_step_updated_at?: string | null
           instagram_handle?: string | null
           onboarding_open?: boolean
           planned_hours_month?: number | null
@@ -1165,8 +1161,6 @@ export type Database = {
           zip_code?: string | null
         }
         Update: {
-          next_step?: string | null
-          next_step_updated_at?: string | null
           instagram_handle?: string | null
           onboarding_open?: boolean
           planned_hours_month?: number | null
@@ -1986,6 +1980,27 @@ export type Database = {
           notes?: string
           created_at?: string
           created_by?: string | null
+        }
+        Relationships: []
+      }
+      client_next_steps: {
+        Row: {
+          client_id: string
+          next_step: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          client_id: string
+          next_step: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          client_id?: string
+          next_step?: string
+          updated_at?: string
+          updated_by?: string | null
         }
         Relationships: []
       }

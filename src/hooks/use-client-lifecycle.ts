@@ -139,3 +139,19 @@ export const LIFECYCLE_REFRESH = [
   "retention",
   "header-facts",
 ];
+
+
+export type ClientNextStep = { client_id: string; next_step: string; updated_at: string };
+
+/** Próximo passo de cada cliente (tabela só da equipe; o cliente não lê). */
+export function useNextSteps(enabled = true) {
+  return useQuery({
+    queryKey: ["client-next-steps"],
+    enabled,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("client_next_steps").select("client_id,next_step,updated_at");
+      if (error) throw error;
+      return new Map((data ?? []).map((r) => [r.client_id, r as ClientNextStep]));
+    },
+  });
+}

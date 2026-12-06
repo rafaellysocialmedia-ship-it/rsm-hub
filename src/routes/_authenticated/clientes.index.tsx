@@ -9,7 +9,7 @@ import { useAuth } from "@/hooks/use-auth";
 import type { Client } from "@/lib/clients";
 import { useStaffMembers } from "@/hooks/use-staff";
 import { useFinanceAccess } from "@/hooks/use-finance";
-import { openExitOf, useClientExits } from "@/hooks/use-client-lifecycle";
+import { openExitOf, useClientExits, useNextSteps } from "@/hooks/use-client-lifecycle";
 import { useClientMargins, useClientMonthFacts } from "@/hooks/use-client-facts";
 import { clientSituation, dateBR, daysUntil, SITUATION_META, type Situation } from "@/lib/client-lifecycle";
 import { pct } from "@/lib/profit";
@@ -70,6 +70,7 @@ function ManagementClientsPage() {
   const exits = useClientExits(canManage);
   const facts = useClientMonthFacts();
   const margins = useClientMargins();
+  const nextSteps = useNextSteps(canManage);
 
   const { data: clients, isLoading } = useQuery({
     queryKey: ["management-clients"],
@@ -94,9 +95,9 @@ function ManagementClientsPage() {
       (clients ?? []).map((c) => {
         const exit = openExitOf(exits.data, c.id);
         const sit = clientSituation(c, alerts.byClient.get(c.id)?.alerts ?? [], exit);
-        return { client: c, exit, ...sit, facts: facts.data?.get(c.id) };
+        return { client: c, exit, ...sit, facts: facts.data?.get(c.id), nextStep: nextSteps.data?.get(c.id)?.next_step ?? "" };
       }),
-    [clients, exits.data, alerts.byClient, facts.data],
+    [clients, exits.data, alerts.byClient, facts.data, nextSteps.data],
   );
 
   const plans = useMemo(
@@ -130,7 +131,7 @@ function ManagementClientsPage() {
       .filter((r) =>
         !q
           ? true
-          : [r.client.name, r.client.legal_name, r.client.responsible, r.client.email, r.client.segment, r.client.instagram_handle, r.client.plan]
+          : [r.client.name, r.nextStep, r.client.legal_name, r.client.responsible, r.client.email, r.client.segment, r.client.instagram_handle, r.client.plan]
               .filter(Boolean)
               .some((v) => (v as string).toLowerCase().includes(q)),
       )
@@ -384,7 +385,7 @@ function ManagementClientsPage() {
               </div>
               <p className="flex items-start gap-1.5 text-xs text-muted-foreground" title="Próximo passo">
                 <Footprints className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-                <span className={r.client.next_step ? "text-foreground" : ""}>{r.client.next_step || "Sem próximo passo"}</span>
+                <span className={r.nextStep ? "text-foreground" : ""}>{r.nextStep || "Sem próximo passo"}</span>
               </p>
             </Link>
           ))}
@@ -433,8 +434,8 @@ function ManagementClientsPage() {
                       {margins.isLoading ? "…" : marginOf(r)}
                     </td>
                   )}
-                  <td className="max-w-[260px] truncate px-3 py-2 text-muted-foreground" title={r.client.next_step ?? ""}>
-                    {r.client.next_step || "—"}
+                  <td className="max-w-[260px] truncate px-3 py-2 text-muted-foreground" title={r.nextStep}>
+                    {r.nextStep || "—"}
                   </td>
                 </tr>
               ))}
