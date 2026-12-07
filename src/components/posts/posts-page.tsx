@@ -192,6 +192,19 @@ export function PostsPage({ section }: { section: PostsSection }) {
     },
   });
 
+  // Lote 15c: posts pausados por congelamento saem do calendário ativo (sem apagar).
+  const { data: pausedIds = new Set<string>() } = useQuery({
+    queryKey: ["client-freezes", "paused-posts"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("client_freeze_posts")
+        .select("post_id, client_freezes!inner(status)")
+        .eq("client_freezes.status", "open");
+      if (error) return new Set<string>();
+      return new Set((data ?? []).map((r) => r.post_id as string));
+    },
+  });
+
   const clients = useMemo(() => allClients.filter(isActiveClient), [allClients]);
   const activeIds = useMemo(() => new Set(clients.map((c) => c.id)), [clients]);
 
@@ -284,6 +297,7 @@ export function PostsPage({ section }: { section: PostsSection }) {
     const q = search.trim().toLowerCase();
     return posts.filter((p) => {
       if (!belongsToActiveClient(p, activeIds)) return false;
+      if (pausedIds.has(p.id) && !statusFilter.split(",").includes("archived")) return false;
       if (formatFilter !== "all" && !formatFilter.split(",").includes(p.format ?? "")) return false;
       if (
         ownerFilter !== "all" &&
@@ -310,6 +324,7 @@ export function PostsPage({ section }: { section: PostsSection }) {
     posts,
     search,
     statusFilter,
+    pausedIds,
     clientFilter,
     networkFilter,
     activeIds,

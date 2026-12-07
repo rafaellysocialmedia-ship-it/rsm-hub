@@ -235,8 +235,11 @@ function ReceivablesPage({ initialStatus }: { initialStatus?: string }) {
     );
   }
 
-  const total = filtered.reduce((s, c) => s + Number(c.amount ?? 0), 0);
-  const carried = filtered.filter((c) => c.due_date < month.from);
+  // Lote 15c: "Em negociação" (cliente congelado) fica fora do total e dos atrasados.
+  const negotiating = filtered.filter((c) => c.status === "negotiation");
+  const negotiatingTotal = negotiating.reduce((s, c) => s + Number(c.amount ?? 0), 0);
+  const total = filtered.filter((c) => c.status !== "negotiation").reduce((s, c) => s + Number(c.amount ?? 0), 0);
+  const carried = filtered.filter((c) => c.due_date < month.from && c.status !== "negotiation");
   const carriedTotal = carried.reduce((s, c) => s + Number(c.amount ?? 0), 0);
   const monthLabel = new Date().toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
 
@@ -252,6 +255,12 @@ function ReceivablesPage({ initialStatus }: { initialStatus?: string }) {
             <p className="mt-1 text-xs font-medium text-red-600 dark:text-red-400">
               Inclui {carried.length} cobrança{carried.length === 1 ? "" : "s"} em atraso de meses
               anteriores · {money(carriedTotal)}
+            </p>
+          )}
+          {negotiating.length > 0 && (
+            <p className="mt-1 text-xs font-medium text-violet-700 dark:text-violet-300">
+              Receita em negociação: {negotiating.length} cobrança{negotiating.length === 1 ? "" : "s"} de clientes congelados ·{" "}
+              {money(negotiatingTotal)} · fora do total e da previsão
             </p>
           )}
         </div>

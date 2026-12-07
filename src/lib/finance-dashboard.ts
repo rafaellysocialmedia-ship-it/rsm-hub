@@ -206,7 +206,7 @@ export function byClient(
 ) {
   const map = new Map<string, number>();
   for (const t of countable(txs)) {
-    if (t.type !== "income" || t.status === "cancelled" || monthOf(refDate(t)) !== month) continue;
+    if (t.type !== "income" || t.status === "cancelled" || t.status === "negotiation" || monthOf(refDate(t)) !== month) continue;
     const key = t.client_id ? (names.get(t.client_id) ?? "Cliente") : "Sem cliente";
     map.set(key, (map.get(key) ?? 0) + Number(t.amount));
   }
