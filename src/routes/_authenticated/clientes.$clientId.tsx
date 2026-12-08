@@ -195,7 +195,7 @@ const FICHA_TABS: { key: string; label: string; adminOnly?: boolean; items: [str
     label: "Cadastro",
     items: [
       ["settings", "Dados do cadastro"],
-      ["team", "Equipe"],
+      ["team", "Equipe atribuída"],
       ["portal", "Painel do cliente"],
       ["chat", "Chat interno"],
     ],

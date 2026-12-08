@@ -86,8 +86,8 @@ export function TeamTab({ clientId, canEdit }: { clientId: string; canEdit: bool
   return (
     <SectionCard
       collapsible
-      title="Equipe responsável"
-      description="Colaboradores vinculados a este cliente"
+      title="Equipe atribuída"
+      description="Quem trabalha neste cliente. Quem não é administrador só vê os clientes em que está aqui (ou como responsável no cadastro)."
       actions={
         canEdit ? (
           <Button size="sm" onClick={() => setOpen(true)}>
