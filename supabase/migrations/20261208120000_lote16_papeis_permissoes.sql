@@ -356,6 +356,7 @@ DECLARE
 BEGIN
   FOR r IN SELECT * FROM (VALUES
     -- tabela, áreas, expressão do cliente, nível para escrever
+    -- (financeiro e comercial valem para a agência inteira: quem tem a área liberada vê todos os clientes)
     ('approval_links','aprovacoes','client_id',3),
     ('approval_sends','aprovacoes','client_id',2),
     ('briefing_template','conteudo','NULL::uuid',2),
@@ -365,7 +366,7 @@ BEGIN
     ('client_baselines','resultados','client_id',2),
     ('client_contact_log','clientes','client_id',2),
     ('client_contacts','clientes','client_id',2),
-    ('client_contracts','financeiro','client_id',2),
+    ('client_contracts','financeiro','NULL::uuid',2),
     ('client_digital_assets','clientes','client_id',2),
     ('client_exit_details','retencao','client_id',3),
     ('client_exits','retencao','client_id',3),
@@ -388,15 +389,15 @@ BEGIN
     ('client_requests','clientes|conteudo','client_id',2),
     ('client_retention_settings','retencao','client_id',3),
     ('client_section_visibility','clientes','client_id',3),
-    ('client_services','financeiro','client_id',2),
+    ('client_services','financeiro','NULL::uuid',2),
     ('client_strategies','clientes|conteudo','client_id',2),
     ('client_team_members','clientes|conteudo|tarefas|trafego|aprovacoes|reunioes','client_id',3),
     ('client_timeline','clientes','client_id',2),
     ('commemorative_dates','conteudo','NULL::uuid',2),
-    ('commercial_proposals','comercial','client_id',2),
+    ('commercial_proposals','comercial','NULL::uuid',2),
     ('file_folders','conteudo|clientes','client_id',2),
     ('files','conteudo|clientes','client_id',2),
-    ('finance_transactions','financeiro','client_id',2),
+    ('finance_transactions','financeiro','NULL::uuid',2),
     ('instagram_account_daily','resultados|conteudo','client_id',2),
     ('instagram_connections','resultados|conteudo','client_id',2),
     ('instagram_connections_antiga','configuracoes','NULL::uuid',3),
@@ -546,21 +547,21 @@ CREATE POLICY l16_select ON public.app_role_permissions AS RESTRICTIVE FOR SELEC
 -- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW public.client_exits_safe AS
   SELECT e.id, e.client_id, e.requested_on, e.end_date,
-         CASE WHEN rsm_private.area_level_of(auth.uid(),'retencao') >= 1 THEN e.reason ELSE '' END AS reason,
-         CASE WHEN rsm_private.area_level_of(auth.uid(),'retencao') >= 1 THEN e.reason_text ELSE '' END AS reason_text,
+         CASE WHEN public.rsm_area_level('retencao') >= 1 THEN e.reason ELSE '' END AS reason,
+         CASE WHEN public.rsm_area_level('retencao') >= 1 THEN e.reason_text ELSE '' END AS reason_text,
          e.try_revert, e.status, e.checklist, e.farewell_sent_at, e.closed_at, e.created_at
   FROM public.client_exits e
-  WHERE rsm_private.sees_client_of(auth.uid(), e.client_id);
+  WHERE public.rsm_sees_client(e.client_id);
 
 CREATE OR REPLACE VIEW public.client_freezes_safe AS
   SELECT f.id, f.client_id,
-         CASE WHEN rsm_private.area_level_of(auth.uid(),'retencao') >= 1 THEN f.reason ELSE '' END AS reason,
-         CASE WHEN rsm_private.area_level_of(auth.uid(),'retencao') >= 1 THEN f.reason_text ELSE '' END AS reason_text,
+         CASE WHEN public.rsm_area_level('retencao') >= 1 THEN f.reason ELSE '' END AS reason,
+         CASE WHEN public.rsm_area_level('retencao') >= 1 THEN f.reason_text ELSE '' END AS reason_text,
          f.review_date, f.deliveries, f.status, f.started_on, f.ended_on,
-         CASE WHEN rsm_private.area_level_of(auth.uid(),'retencao') >= 1 THEN f.outcome_note ELSE '' END AS outcome_note,
+         CASE WHEN public.rsm_area_level('retencao') >= 1 THEN f.outcome_note ELSE '' END AS outcome_note,
          f.created_at
   FROM public.client_freezes f
-  WHERE rsm_private.sees_client_of(auth.uid(), f.client_id);
+  WHERE public.rsm_sees_client(f.client_id);
 
 REVOKE ALL ON public.client_exits_safe, public.client_freezes_safe FROM anon;
 GRANT SELECT ON public.client_exits_safe, public.client_freezes_safe TO authenticated;
