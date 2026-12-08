@@ -37,7 +37,8 @@ export function useAppRoles(enabled = true) {
     queryFn: async () => {
       const { data, error } = await supabase.from("app_roles").select("key,label,description,sort_order").order("sort_order");
       if (error) throw error;
-      return ((data ?? []) as RoleRow[]).filter((r) => r.key !== "administrator");
+      // "client" e "team" são chaves antigas de acesso, não papéis da equipe
+      return ((data ?? []) as RoleRow[]).filter((r) => !["administrator", "client", "team"].includes(r.key));
     },
   });
 }
