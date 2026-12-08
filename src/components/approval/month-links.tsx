@@ -1,12 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
+import { ConfirmButton } from "@/components/confirm-button";
+import { useAuth } from "@/hooks/use-auth";
 import { monthName } from "@/lib/approval-message";
 
 /** Links "do mês" ativos do cliente, com a opção de revogar (Lote 8). */
 export function MonthLinks({ clientId }: { clientId: string }) {
   const qc = useQueryClient();
+  const isAdmin = useAuth().hasRole("administrator");
   const q = useQuery({
     queryKey: ["month-links", clientId],
     queryFn: async () => {
@@ -46,9 +48,20 @@ export function MonthLinks({ clientId }: { clientId: string }) {
               {new Date(l.created_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })} · vence em{" "}
               {new Date(l.expires_at).toLocaleDateString("pt-BR")}
             </span>
-            <Button size="sm" variant="outline" className="min-h-9" disabled={revoke.isPending} onClick={() => revoke.mutate(l.id)}>
-              Desativar
-            </Button>
+            {isAdmin && (
+              <ConfirmButton
+                size="sm"
+                variant="outline"
+                className="min-h-9"
+                disabled={revoke.isPending}
+                title="Desativar este link do mês?"
+                description="O cliente não consegue mais abrir nem aprovar pelo link."
+                confirmLabel="Desativar"
+                onConfirm={() => revoke.mutate(l.id)}
+              >
+                Desativar
+              </ConfirmButton>
+            )}
           </li>
         ))}
       </ul>

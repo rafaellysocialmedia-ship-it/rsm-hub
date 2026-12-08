@@ -61,13 +61,13 @@ export const navigation: NavItem[] = [
   {
     label: "Comercial",
     href: "/clientes/comercial",
-    module: "finance.dashboard",
+    module: "commercial.dashboard",
     area: "clientes",
   },
   {
     label: "Retenção",
     href: "/clientes/retencao",
-    module: "workspace.clients",
+    module: "retention.dashboard",
     area: "clientes",
   },
   {
@@ -158,14 +158,14 @@ export const navigation: NavItem[] = [
   {
     label: "Relatório mensal",
     href: "/relatorios/mensal",
-    module: "social.analytics",
+    module: "social.reports",
     area: "relatorios",
   },
   // Configurações (menu da conta)
   {
     label: "Perfil",
     href: "/configuracoes/perfil",
-    module: "management.settings",
+    module: "workspace.profile",
     area: "configuracoes",
   },
   {
@@ -204,7 +204,7 @@ export const navigation: NavItem[] = [
   {
     label: "Acessos da agência",
     href: "/configuracoes/acessos",
-    module: "workspace.vault",
+    module: "management.vault",
     area: "configuracoes",
   },
   {
@@ -229,6 +229,13 @@ export const navigation: NavItem[] = [
   {
     label: "Ver como cliente ou equipe",
     href: "/configuracoes/ver-como",
+    module: "management.permissions",
+    area: "configuracoes",
+    admin: true,
+  },
+  {
+    label: "Registro de atividades",
+    href: "/configuracoes/registro",
     module: "management.permissions",
     area: "configuracoes",
     admin: true,

@@ -36,6 +36,16 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -1455,19 +1465,15 @@ export function PostEditorSheet({
                 {draft ? "Salvar rascunho" : isEdit ? "Salvar post" : "Criar post"}
               </Button>
               {draft && isAdmin && (
-                <Button
-                  variant="outline"
-                  title="Administrador pode pular a revisão interna; fica registrado na linha do tempo."
-                  onClick={() =>
+                <SkipReviewButton
+                  disabled={busy}
+                  onConfirm={() =>
                     saveMutation.mutate({
                       status: "review",
                       message: "Enviado para aprovação do cliente (revisão interna pulada)",
                     })
                   }
-                  disabled={busy}
-                >
-                  Enviar para aprovação do cliente
-                </Button>
+                />
               )}
               {draft && (
                 <Button
@@ -1714,5 +1720,43 @@ function FileThumb({ url, mime }: { url: string | null; mime: string | null }) {
     <span className={`${frame} flex items-center justify-center`}>
       <Paperclip className="h-3.5 w-3.5 text-muted-foreground" />
     </span>
+  );
+}
+
+/** Lote 16: pular a revisão interna é ação crítica (só admin) e pede confirmação. */
+function SkipReviewButton({ onConfirm, disabled }: { onConfirm: () => void; disabled?: boolean }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button
+        variant="outline"
+        title="Administrador pode pular a revisão interna; fica registrado na linha do tempo."
+        onClick={() => setOpen(true)}
+        disabled={disabled}
+      >
+        Enviar para aprovação do cliente
+      </Button>
+      <AlertDialog open={open} onOpenChange={setOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Pular a revisão interna?</AlertDialogTitle>
+            <AlertDialogDescription>
+              O post vai direto para a aprovação do cliente, sem passar pela revisão interna. Fica registrado na linha do tempo.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setOpen(false);
+                onConfirm();
+              }}
+            >
+              Pular e enviar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }

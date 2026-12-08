@@ -31,6 +31,11 @@ export const Route = createFileRoute("/api/approval/send-email")({
           sb.rpc("has_role", { _user_id: u.user.id, _role: "team" }),
         ]);
         if (!isAdmin && !isTeam) return json({ error: "Área exclusiva da equipe." }, 403);
+        // Lote 16: precisa de "Aprovações: editar" e estar atribuído ao cliente
+        if (!isAdmin) {
+          const { data: allowed } = await sb.rpc("rsm_gate" as never, { _areas: "aprovacoes", _cid: clientId, _need: 2 } as never);
+          if (!allowed) return json({ error: "Seu perfil não envia links de aprovação deste cliente." }, 403);
+        }
 
         const { data: client } = await sb.from("clients").select("name, email").eq("id", clientId).maybeSingle();
         if (!client) return json({ error: "Cliente não encontrado." }, 404);

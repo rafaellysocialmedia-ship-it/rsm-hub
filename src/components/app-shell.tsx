@@ -69,6 +69,13 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <p role="alert" className="p-8">
                     Não foi possível verificar seu acesso. Atualize a página para tentar novamente.
                   </p>
+                ) : staff && !permissions.active ? (
+                  <div role="alert" className="space-y-2 p-8">
+                    <p className="font-medium">Seu acesso ao RSM foi desativado.</p>
+                    <p className="text-sm text-muted-foreground">
+                      Fale com a administradora se achar que isso é um engano.
+                    </p>
+                  </div>
                 ) : sendClientToPortal ? (
                   <Navigate to="/portal" replace />
                 ) : forbidden ? (

@@ -35,8 +35,9 @@ export function useFreezeRefresh() {
 
 /** Quem pode congelar e resolver: administrador ou quem edita o financeiro. */
 export function useCanFreeze() {
+  // Lote 16: congelar/encerrar é ação crítica, só do administrador
   const f = useFinanceAccess();
-  return f.isAdmin || f.canEdit;
+  return f.isAdmin;
 }
 
 /** "Congelar cliente": motivo, data de revisão (padrão 15 dias) e entregas pausar/continuar. */

@@ -159,7 +159,7 @@ function MonthlyReportPage() {
                 Incluir cliente interno
               </Label>
             </div>
-            <Button onClick={() => generateAll.mutate()} disabled={generateAll.isPending} className="min-h-11">
+            <Button onClick={() => generateAll.mutate()} disabled={generateAll.isPending || !hasRole("administrator")} title={hasRole("administrator") ? undefined : "Só o administrador gera os rascunhos de todos os clientes"} className="min-h-11">
               {generateAll.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileText className="mr-2 h-4 w-4" />}
               Gerar rascunhos de {reportMonthLabel(month, false)}
             </Button>

@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { BarChart3, Send, Save, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
 import { useMonthlyReports, useExperienceMutation } from "@/hooks/use-client-experience";
 import {
   monthLabel,
@@ -310,6 +311,7 @@ function ReportEditor({
   month: string;
   alreadyPublished: boolean;
 }) {
+  const isAdmin = useAuth().hasRole("administrator");
   const qc = useQueryClient(),
     [analysis, setAnalysis] = useState(""),
     [learnings, setLearnings] = useState(""),
@@ -461,7 +463,9 @@ function ReportEditor({
               {save.isPending ? "Salvando…" : "Salvar rascunho"}
             </Button>
             <Button
+              title={isAdmin ? undefined : "Só o administrador publica o relatório para o cliente"}
               disabled={
+                !isAdmin ||
                 save.isPending ||
                 publish.isPending ||
                 dirty ||

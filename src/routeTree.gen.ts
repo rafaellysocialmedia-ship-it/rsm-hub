@@ -51,6 +51,7 @@ import { Route as AuthenticatedConteudoBibliotecaRouteImport } from './routes/_a
 import { Route as AuthenticatedConteudoAprovacoesRouteImport } from './routes/_authenticated/conteudo.aprovacoes'
 import { Route as AuthenticatedConfiguracoesVisualizacoesRouteImport } from './routes/_authenticated/configuracoes.visualizacoes'
 import { Route as AuthenticatedConfiguracoesVerComoRouteImport } from './routes/_authenticated/configuracoes.ver-como'
+import { Route as AuthenticatedConfiguracoesRegistroRouteImport } from './routes/_authenticated/configuracoes.registro'
 import { Route as AuthenticatedConfiguracoesPermissoesRouteImport } from './routes/_authenticated/configuracoes.permissoes'
 import { Route as AuthenticatedConfiguracoesPerfilRouteImport } from './routes/_authenticated/configuracoes.perfil'
 import { Route as AuthenticatedConfiguracoesMarketplaceRouteImport } from './routes/_authenticated/configuracoes.marketplace'
@@ -306,6 +307,12 @@ const AuthenticatedConfiguracoesVerComoRoute =
     path: '/configuracoes/ver-como',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedConfiguracoesRegistroRoute =
+  AuthenticatedConfiguracoesRegistroRouteImport.update({
+    id: '/configuracoes/registro',
+    path: '/configuracoes/registro',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedConfiguracoesPermissoesRoute =
   AuthenticatedConfiguracoesPermissoesRouteImport.update({
     id: '/configuracoes/permissoes',
@@ -458,6 +465,7 @@ export interface FileRoutesByFullPath {
   '/configuracoes/marketplace': typeof AuthenticatedConfiguracoesMarketplaceRoute
   '/configuracoes/perfil': typeof AuthenticatedConfiguracoesPerfilRoute
   '/configuracoes/permissoes': typeof AuthenticatedConfiguracoesPermissoesRoute
+  '/configuracoes/registro': typeof AuthenticatedConfiguracoesRegistroRoute
   '/configuracoes/ver-como': typeof AuthenticatedConfiguracoesVerComoRoute
   '/configuracoes/visualizacoes': typeof AuthenticatedConfiguracoesVisualizacoesRoute
   '/conteudo/aprovacoes': typeof AuthenticatedConteudoAprovacoesRoute
@@ -523,6 +531,7 @@ export interface FileRoutesByTo {
   '/configuracoes/marketplace': typeof AuthenticatedConfiguracoesMarketplaceRoute
   '/configuracoes/perfil': typeof AuthenticatedConfiguracoesPerfilRoute
   '/configuracoes/permissoes': typeof AuthenticatedConfiguracoesPermissoesRoute
+  '/configuracoes/registro': typeof AuthenticatedConfiguracoesRegistroRoute
   '/configuracoes/ver-como': typeof AuthenticatedConfiguracoesVerComoRoute
   '/configuracoes/visualizacoes': typeof AuthenticatedConfiguracoesVisualizacoesRoute
   '/conteudo/aprovacoes': typeof AuthenticatedConteudoAprovacoesRoute
@@ -589,6 +598,7 @@ export interface FileRoutesById {
   '/_authenticated/configuracoes/marketplace': typeof AuthenticatedConfiguracoesMarketplaceRoute
   '/_authenticated/configuracoes/perfil': typeof AuthenticatedConfiguracoesPerfilRoute
   '/_authenticated/configuracoes/permissoes': typeof AuthenticatedConfiguracoesPermissoesRoute
+  '/_authenticated/configuracoes/registro': typeof AuthenticatedConfiguracoesRegistroRoute
   '/_authenticated/configuracoes/ver-como': typeof AuthenticatedConfiguracoesVerComoRoute
   '/_authenticated/configuracoes/visualizacoes': typeof AuthenticatedConfiguracoesVisualizacoesRoute
   '/_authenticated/conteudo/aprovacoes': typeof AuthenticatedConteudoAprovacoesRoute
@@ -656,6 +666,7 @@ export interface FileRouteTypes {
     | '/configuracoes/marketplace'
     | '/configuracoes/perfil'
     | '/configuracoes/permissoes'
+    | '/configuracoes/registro'
     | '/configuracoes/ver-como'
     | '/configuracoes/visualizacoes'
     | '/conteudo/aprovacoes'
@@ -721,6 +732,7 @@ export interface FileRouteTypes {
     | '/configuracoes/marketplace'
     | '/configuracoes/perfil'
     | '/configuracoes/permissoes'
+    | '/configuracoes/registro'
     | '/configuracoes/ver-como'
     | '/configuracoes/visualizacoes'
     | '/conteudo/aprovacoes'
@@ -786,6 +798,7 @@ export interface FileRouteTypes {
     | '/_authenticated/configuracoes/marketplace'
     | '/_authenticated/configuracoes/perfil'
     | '/_authenticated/configuracoes/permissoes'
+    | '/_authenticated/configuracoes/registro'
     | '/_authenticated/configuracoes/ver-como'
     | '/_authenticated/configuracoes/visualizacoes'
     | '/_authenticated/conteudo/aprovacoes'
@@ -1149,6 +1162,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedConfiguracoesVerComoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/configuracoes/registro': {
+      id: '/_authenticated/configuracoes/registro'
+      path: '/configuracoes/registro'
+      fullPath: '/configuracoes/registro'
+      preLoaderRoute: typeof AuthenticatedConfiguracoesRegistroRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/configuracoes/permissoes': {
       id: '/_authenticated/configuracoes/permissoes'
       path: '/configuracoes/permissoes'
@@ -1337,6 +1357,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedConfiguracoesMarketplaceRoute: typeof AuthenticatedConfiguracoesMarketplaceRoute
   AuthenticatedConfiguracoesPerfilRoute: typeof AuthenticatedConfiguracoesPerfilRoute
   AuthenticatedConfiguracoesPermissoesRoute: typeof AuthenticatedConfiguracoesPermissoesRoute
+  AuthenticatedConfiguracoesRegistroRoute: typeof AuthenticatedConfiguracoesRegistroRoute
   AuthenticatedConfiguracoesVerComoRoute: typeof AuthenticatedConfiguracoesVerComoRoute
   AuthenticatedConfiguracoesVisualizacoesRoute: typeof AuthenticatedConfiguracoesVisualizacoesRoute
   AuthenticatedConteudoAprovacoesRoute: typeof AuthenticatedConteudoAprovacoesRoute
@@ -1389,6 +1410,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedConfiguracoesPerfilRoute: AuthenticatedConfiguracoesPerfilRoute,
   AuthenticatedConfiguracoesPermissoesRoute:
     AuthenticatedConfiguracoesPermissoesRoute,
+  AuthenticatedConfiguracoesRegistroRoute:
+    AuthenticatedConfiguracoesRegistroRoute,
   AuthenticatedConfiguracoesVerComoRoute:
     AuthenticatedConfiguracoesVerComoRoute,
   AuthenticatedConfiguracoesVisualizacoesRoute:

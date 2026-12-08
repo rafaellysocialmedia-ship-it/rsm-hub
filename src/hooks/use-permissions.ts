@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { moduleArea, type AccessArea, type AccessLevel, type MyAccess } from "@/lib/access";
 
 export type PermissionAction = "view" | "create" | "edit" | "delete";
 
@@ -21,9 +22,9 @@ export type ModuleRow = {
 /**
  * Dynamic module permissions for the current user.
  *
- * Backwards compatible by design: modules that do not exist in the catalog
- * (new or legacy screens) fall back to the legacy role model, so nothing that
- * works today can break.
+ * Lote 16: cada módulo pertence a uma área (lib/access.ts); o nível da
+ * pessoa na área vem do banco (my_access), que aplica as mesmas regras nas
+ * políticas. Portal do cliente segue como antes.
  */
 export function usePermissions() {
   const { user, hasRole, loading: authLoading } = useAuth();
@@ -49,17 +50,17 @@ export function usePermissions() {
   });
 
   const {
-    data: perms,
+    data: access,
     isLoading: loadingPerms,
     error: permsError,
   } = useQuery({
-    queryKey: ["my-permissions", user?.id],
+    queryKey: ["my-access", user?.id],
     enabled: !!user?.id,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 60 * 1000,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("my_permissions");
+      const { data, error } = await supabase.rpc("my_access" as never);
       if (error) throw error;
-      return (data ?? []) as PermissionRow[];
+      return data as unknown as MyAccess;
     },
   });
 
@@ -93,18 +94,6 @@ export function usePermissions() {
 
   const loading = authLoading || loadingModules || loadingPerms || loadingVisibility;
 
-  const granted = useMemo(() => {
-    const s = new Set<string>();
-    (perms ?? []).forEach((p) => s.add(`${p.module_key}:${p.action}`));
-    return s;
-  }, [perms]);
-
-  const catalog = useMemo(() => {
-    const s = new Set<string>();
-    (modules ?? []).forEach((m) => s.add(m.key));
-    return s;
-  }, [modules]);
-
   const parentOf = useMemo(() => {
     const m = new Map<string, string | null>();
     (modules ?? []).forEach((x) => m.set(x.key, x.parent_key));
@@ -123,25 +112,29 @@ export function usePermissions() {
     return false;
   };
 
+  /** Nível do usuário numa área (0 nenhum, 1 ver, 2 editar). */
+  const level = (area: AccessArea): AccessLevel => {
+    if (isAdmin) return 2;
+    if (!access || !access.active) return 0;
+    return (access.areas?.[area] ?? 0) as AccessLevel;
+  };
+
   const can = (moduleKey: string, action: PermissionAction = "view") => {
     if (isAdmin) return true;
     // visibility rules apply to everyone except the administrator
     if (isHidden(moduleKey)) return false;
-    // catalog / permissions not loaded yet → keep legacy behaviour
     if (loading || modulesError || permsError || visibilityError) return false;
-    // user has no dynamic role assignment yet → keep legacy behaviour
-    if (granted.size === 0) return isStaff || action === "view";
-    if (granted.has(`${moduleKey}:${action}`)) return true;
-
-    // module unknown to the catalog → legacy fallback
-    if (!catalog.has(moduleKey)) return isStaff || action === "view";
-    return false;
+    // portal do cliente: segue como antes
+    if (!isStaff) return action === "view";
+    return level(moduleArea(moduleKey)) >= (action === "view" ? 1 : 2);
   };
 
   return {
     can,
     modules: modules ?? [],
-    permissions: perms ?? [],
+    access: access ?? null,
+    level,
+    active: isAdmin || !isStaff || (access?.active ?? true),
     isAdmin,
     isStaff,
     loading,

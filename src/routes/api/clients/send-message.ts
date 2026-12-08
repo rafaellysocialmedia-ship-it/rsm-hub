@@ -49,6 +49,12 @@ export const Route = createFileRoute("/api/clients/send-message")({
           sb.rpc("has_role", { _user_id: u.user.id, _role: "team" }),
         ]);
         if (!isAdmin && !isTeam) return json({ error: "Área exclusiva da equipe." }, 403);
+        // Lote 16: despedida faz parte do encerramento (só admin); boas-vindas exige "Clientes: editar" no cliente
+        if (!isAdmin) {
+          if (kind === "farewell") return json({ error: "Só o administrador envia a mensagem de despedida." }, 403);
+          const { data: allowed } = await sb.rpc("rsm_gate" as never, { _areas: "clientes|aprovacoes", _cid: clientId, _need: 2 } as never);
+          if (!allowed) return json({ error: "Seu perfil não envia mensagens para este cliente." }, 403);
+        }
         const { data: client } = await sb.from("clients").select("name, email").eq("id", clientId).maybeSingle();
         if (!client) return json({ error: "Cliente não encontrado." }, 404);
         const to = (body.to?.trim() || client.email?.trim()) ?? "";

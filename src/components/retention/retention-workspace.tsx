@@ -859,13 +859,14 @@ function ChurnHistory() {
   const q = useQuery({
     queryKey: ["retention", "churn"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("clients")
-        .select("id,name,churn_date,churn_reason")
-        .eq("churned", true)
-        .order("churn_date", { ascending: false });
+      const [{ data, error }, priv] = await Promise.all([
+        supabase.from("clients").select("id,name,churn_date").eq("churned", true).order("churn_date", { ascending: false }),
+        supabase.from("client_churn_private" as never).select("client_id,churn_reason"),
+      ]);
       if (error) throw error;
-      return data ?? [];
+      // Lote 16: o motivo fica numa tabela só do administrador
+      const reasons = new Map(((priv.data ?? []) as { client_id: string; churn_reason: string | null }[]).map((r) => [r.client_id, r.churn_reason]));
+      return (data ?? []).map((c) => ({ ...c, churn_reason: reasons.get(c.id) ?? null }));
     },
   });
   return (

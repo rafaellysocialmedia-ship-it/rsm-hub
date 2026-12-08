@@ -31,6 +31,19 @@ export function AccountOverview({
   const charges = useCharges(client.id);
   const contracts = useContracts(client.id);
   const services = useClientServices(finance.canView ? client.id : null);
+  // Lote 16: observações de saída (aviso prévio) ficam numa tabela só do administrador
+  const churnNotes = useQuery({
+    queryKey: ["client-churn-private", client.id],
+    enabled: !!client.churned && finance.isAdmin,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("client_churn_private" as never)
+        .select("churn_notes")
+        .eq("client_id", client.id)
+        .maybeSingle();
+      return ((data ?? {}) as { churn_notes?: string | null }).churn_notes ?? null;
+    },
+  });
   const tasks = useQuery({
     queryKey: ["tasks", "client", client.id],
     refetchInterval: 30000,
@@ -100,9 +113,9 @@ export function AccountOverview({
               <Clock3 className="size-5 shrink-0 text-muted-foreground" aria-hidden />
               <span>
                 Conta encerrada. O histórico continua disponível.
-                {noticeLabel(parseNotice(client.churn_notes)) && (
+                {noticeLabel(parseNotice(churnNotes.data ?? null)) && (
                   <span className="mt-0.5 block text-xs text-muted-foreground">
-                    {noticeLabel(parseNotice(client.churn_notes))}
+                    {noticeLabel(parseNotice(churnNotes.data ?? null))}
                   </span>
                 )}
               </span>

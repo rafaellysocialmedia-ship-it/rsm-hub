@@ -74,6 +74,8 @@ import { JourneyCard } from "@/components/clients/journey-card";
 import { InfoTab } from "@/components/management/info-tab";
 import { ServicesTab } from "@/components/management/services-tab";
 import { TeamTab } from "@/components/management/team-tab";
+import { usePermissions } from "@/hooks/use-permissions";
+import type { AccessArea } from "@/lib/access";
 import { DocumentsTab } from "@/components/management/documents-tab";
 import { AccountsTab } from "@/components/management/accounts-tab";
 import { IntegrationsTab } from "@/components/management/integrations-tab";
@@ -199,6 +201,17 @@ const FICHA_TABS: { key: string; label: string; adminOnly?: boolean; items: [str
     ],
   },
 ];
+/** Lote 16: itens da ficha que dependem de uma área (quem não tem, não vê a aba). */
+const ITEM_AREA: Record<string, AccessArea> = {
+  retention: "retencao",
+  contents: "conteudo",
+  calendar: "conteudo",
+  feed: "conteudo",
+  approvals: "aprovacoes",
+  reports: "resultados",
+  accesses: "acessos",
+  meetings: "reunioes",
+};
 const LEGACY_SECTIONS = ["accounts", "assets", "integrations", "services", "team", "portal", "chat"];
 
 function ClientMasterPage() {
@@ -220,7 +233,10 @@ function ClientMasterPage() {
   const setTab = (value: string) => {
     void navigate({ search: { tab: value }, replace: true });
   };
-  const tabs = FICHA_TABS.filter((g) => !g.adminOnly || isAdmin);
+  const { level } = usePermissions();
+  const tabs = FICHA_TABS.filter((g) => !g.adminOnly || isAdmin)
+    .map((g) => ({ ...g, items: g.items.filter(([v]) => !ITEM_AREA[v] || level(ITEM_AREA[v]) >= 1) }))
+    .filter((g) => g.items.length > 0);
   const group = tabs.find((g) => g.items.some(([v]) => v === tab)) ?? tabs[0];
   const [editOpen, setEditOpen] = useState(false);
   const [postOpen, setPostOpen] = useState(false);
@@ -379,7 +395,7 @@ function ClientMasterPage() {
               Congelar cliente
             </DropdownMenuItem>
           )}
-          {!client.churned && !openExit && !openFreeze && !client.is_internal && (
+          {!client.churned && !openExit && !openFreeze && !client.is_internal && isAdmin && (
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setEndOpen(true)}>
@@ -616,7 +632,7 @@ function ClientMasterPage() {
           <InfoTab client={client} canEdit={canEdit} />
         </TabsContent>
         <TabsContent value="team" className="mt-0">
-          <TeamTab clientId={client.id} canEdit={canEdit} />
+          <TeamTab clientId={client.id} canEdit={isAdmin} />
         </TabsContent>
         <TabsContent value="portal" className="mt-0">
           <PortalSettingsCard clientId={client.id} />

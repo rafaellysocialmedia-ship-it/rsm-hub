@@ -105,13 +105,14 @@ export function ChurnCard({ clientId }: { clientId: string }) {
     queryKey: ["client-churn", clientId],
     enabled: canManage,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("clients")
-        .select("name,churned,churn_date,churn_reason,churn_notes")
-        .eq("id", clientId)
-        .single();
+      const [{ data, error }, priv] = await Promise.all([
+        supabase.from("clients").select("name,churned,churn_date").eq("id", clientId).single(),
+        supabase.from("client_churn_private" as never).select("churn_reason,churn_notes").eq("client_id", clientId).maybeSingle(),
+      ]);
       if (error) throw error;
-      return data as unknown as Churn;
+      // Lote 16: motivo e observações ficam numa tabela só do administrador
+      const p = (priv.data ?? {}) as { churn_reason?: string | null; churn_notes?: string | null };
+      return { ...data, churn_reason: p.churn_reason ?? null, churn_notes: p.churn_notes ?? null } as unknown as Churn;
     },
   });
 

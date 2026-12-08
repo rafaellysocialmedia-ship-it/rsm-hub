@@ -2,10 +2,13 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { ConfirmButton } from "@/components/confirm-button";
+import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
 import type { Post } from "@/lib/posts";
 export function ReviewLinks({ post }: { post: Post }) {
   const qc = useQueryClient();
+  const isAdmin = useAuth().hasRole("administrator");
   const [days, setDays] = useState(7),
     [url, setUrl] = useState("");
   const q = useQuery({
@@ -115,15 +118,18 @@ export function ReviewLinks({ post }: { post: Post }) {
                 ? "Expirado"
                 : `Válido até ${new Date(l.expires_at).toLocaleDateString("pt-BR")}`}
           </span>
-          {!l.revoked_at && new Date(l.expires_at) > new Date() && (
-            <Button
+          {isAdmin && !l.revoked_at && new Date(l.expires_at) > new Date() && (
+            <ConfirmButton
               size="sm"
               variant="outline"
               disabled={revoke.isPending}
-              onClick={() => revoke.mutate(l.id)}
+              title="Revogar este link?"
+              description="Quem tiver o link não consegue mais abrir nem aprovar esta versão."
+              confirmLabel="Revogar"
+              onConfirm={() => revoke.mutate(l.id)}
             >
               Revogar
-            </Button>
+            </ConfirmButton>
           )}
         </div>
       ))}

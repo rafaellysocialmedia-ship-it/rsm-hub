@@ -29,12 +29,23 @@ export function RetentionExitReport() {
   const q = useQuery({
     queryKey: ["retention-exit-report"],
     queryFn: async () => {
-      const [rpc, legacy] = await Promise.all([
+      const [rpc, clientsRes, priv] = await Promise.all([
         supabase.rpc("retention_exit_report"),
-        supabase.from("clients").select("id,name,trade_name,churn_date,churn_reason,churn_notes").eq("churned", true),
+        supabase.from("clients").select("id,name,trade_name,churn_date").eq("churned", true),
+        supabase.from("client_churn_private" as never).select("client_id,churn_reason,churn_notes"),
       ]);
       if (rpc.error) throw rpc.error;
-      if (legacy.error) throw legacy.error;
+      if (clientsRes.error) throw clientsRes.error;
+      const privBy = new Map(
+        ((priv.data ?? []) as { client_id: string; churn_reason: string | null; churn_notes: string | null }[]).map((r) => [r.client_id, r]),
+      );
+      const legacy = {
+        data: (clientsRes.data ?? []).map((c) => ({
+          ...c,
+          churn_reason: privBy.get(c.id)?.churn_reason ?? null,
+          churn_notes: privBy.get(c.id)?.churn_notes ?? null,
+        })),
+      };
       const report = rpc.data as unknown as { exits: ExitRow[] };
       const withExit = new Set(report.exits.map((e) => e.client_id));
       const byLabel = Object.fromEntries(Object.entries(EXIT_REASONS).map(([k, v]) => [v.toLowerCase(), k]));

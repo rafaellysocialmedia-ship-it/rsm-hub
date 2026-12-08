@@ -265,7 +265,9 @@ function ReviewReportPage() {
               ) : (
                 <p className="text-sm text-muted-foreground">Revisado. Envie por e-mail ou WhatsApp; a data de envio e a abertura ficam registradas.</p>
               )}
-              {canEdit && (
+              {!hasRole("administrator") ? (
+                <p className="text-sm text-muted-foreground">O envio é feito pelo administrador.</p>
+              ) : (
                 <Button className="min-h-11 w-full" onClick={() => setSendOpen(true)} disabled={!link.data || dirty}>
                   <Send className="mr-2 h-4 w-4" /> {r.sent_at ? "Enviar de novo" : "Enviar para o cliente"}
                 </Button>

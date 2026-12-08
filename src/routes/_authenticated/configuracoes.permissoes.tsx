@@ -1,603 +1,531 @@
-import { useMemo, useState } from "react";
-import { createFileRoute, redirect } from "@tanstack/react-router";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Shield, Search, ShieldCheck, Users, UserCog, Loader2 } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Info, Loader2, Lock, Save, Shield, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth, type AppRole } from "@/hooks/use-auth";
-
+import { useAuth } from "@/hooks/use-auth";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { ACCESS_AREAS, AREA_HINT, LEVEL_LABEL, type AccessArea, type AccessLevel } from "@/lib/access";
+import { useAppRoles, useTeamOverview, type TeamMember } from "@/hooks/use-team";
 
 export const Route = createFileRoute("/_authenticated/configuracoes/permissoes")({
+  validateSearch: (s: Record<string, unknown>): { pessoa?: string } => (typeof s.pessoa === "string" ? { pessoa: s.pessoa } : {}),
+  head: () => ({
+    meta: [
+      { title: "Permissões · Social Media Hub" },
+      { name: "description", content: "Matriz de papéis por área e ajustes por pessoa." },
+    ],
+  }),
   component: PermissionsPage,
 });
 
-type ProfileRow = {
-  id: string;
-  name: string | null;
-  email: string | null;
-  avatar_url: string | null;
-  cargo: string | null;
-  company: string | null;
+type MatrixRow = { role_key: string; area: AccessArea; level: AccessLevel };
+const cellKey = (role: string, area: string) => `${role}:${area}`;
+
+const LEVEL_TONE: Record<AccessLevel, string> = {
+  0: "text-muted-foreground",
+  1: "text-blue-700",
+  2: "text-emerald-700",
 };
 
-type RoleRow = { user_id: string; role: AppRole };
-
-const ROLE_META: Record<AppRole, { label: string; desc: string; className: string }> = {
-  administrator: {
-    label: "Administrador",
-    desc: "Acesso total ao espaço de trabalho, gestão de permissões e configurações.",
-    className: "bg-primary/10 text-primary border-primary/20",
-  },
-  team: {
-    label: "Equipe",
-    desc: "Gerencia clientes, publicações, tarefas e biblioteca.",
-    className: "bg-blue-500/10 text-blue-600 border-blue-500/20 dark:text-blue-400",
-  },
-  client: {
-    label: "Cliente",
-    desc: "Acesso restrito ao portal do cliente e aprovações.",
-    className: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20 dark:text-emerald-400",
-  },
-};
-
-const ROLES: AppRole[] = ["administrator", "team", "client"];
-
-function initials(name: string | null, email: string | null) {
-  const base = (name || email || "?").trim();
-  return base
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((s) => s[0]?.toUpperCase() ?? "")
-    .join("");
-}
-
-type AppRoleRow = {
-  key: string;
+function LevelSelect({
+  value,
+  onChange,
+  label,
+  allowDefault,
+  defaultLabel,
+}: {
+  value: AccessLevel | "default";
+  onChange: (v: AccessLevel | "default") => void;
   label: string;
-  description: string | null;
-  sector_key: string | null;
-  sort_order: number;
-};
-
-function RolesCatalogCard() {
-  const { data, isLoading } = useQuery({
-    queryKey: ["app-roles-catalog"],
-    queryFn: async () => {
-      const [roles, assignments, rolePerms] = await Promise.all([
-        supabase
-          .from("app_roles")
-          .select("key,label,description,sector_key,sort_order")
-          .order("sort_order", { ascending: true }),
-        supabase.from("user_app_roles").select("role_key"),
-        supabase.from("app_role_permissions").select("role_key"),
-      ]);
-      if (roles.error) throw roles.error;
-      if (assignments.error) throw assignments.error;
-      if (rolePerms.error) throw rolePerms.error;
-
-      const users = new Map<string, number>();
-      (assignments.data ?? []).forEach((r) =>
-        users.set(r.role_key, (users.get(r.role_key) ?? 0) + 1),
-      );
-      const perms = new Map<string, number>();
-      (rolePerms.data ?? []).forEach((r) =>
-        perms.set(r.role_key, (perms.get(r.role_key) ?? 0) + 1),
-      );
-
-      return (roles.data ?? []).map((r) => ({
-        ...(r as AppRoleRow),
-        users: users.get(r.key) ?? 0,
-        permissions: perms.get(r.key) ?? 0,
-      }));
-    },
-  });
-
+  allowDefault?: boolean;
+  defaultLabel?: string;
+}) {
   return (
-    <Card className="shadow-soft">
-      <CardHeader className="flex flex-col gap-1">
-        <CardTitle className="text-base">Papéis e permissões</CardTitle>
-        <p className="text-xs text-muted-foreground">
-          Resumo dos perfis de acesso, usuários associados e permissões configuradas.
-        </p>
-      </CardHeader>
-      <CardContent className="p-0">
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="min-w-[220px]">Papel</TableHead>
-                <TableHead className="hidden md:table-cell">Descrição</TableHead>
-                <TableHead className="text-center">Usuários</TableHead>
-                <TableHead className="text-center">Permissões</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {isLoading &&
-                Array.from({ length: 5 }).map((_, i) => (
-                  <TableRow key={i}>
-                    <TableCell colSpan={4}>
-                      <Skeleton className="h-8 w-full" />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              {!isLoading &&
-                (data ?? []).map((r) => (
-                  <TableRow key={r.key}>
-                    <TableCell>
-                      <div className="flex flex-col">
-                        <span className="text-sm font-medium">{r.label}</span>
-                        <span className="text-[11px] text-muted-foreground">{r.key}</span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="hidden max-w-[420px] md:table-cell">
-                      <span className="text-xs text-muted-foreground">{r.description}</span>
-                    </TableCell>
-                    <TableCell className="text-center">
-                      <Badge variant="secondary" className="font-mono text-xs">
-                        {r.users}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-center">
-                      <Badge variant="outline" className="font-mono text-xs">
-                        {r.permissions}
-                      </Badge>
-                    </TableCell>
-                  </TableRow>
-                ))}
-            </TableBody>
-          </Table>
-        </div>
-      </CardContent>
-    </Card>
+    <Select value={String(value)} onValueChange={(v) => onChange(v === "default" ? "default" : (Number(v) as AccessLevel))}>
+      <SelectTrigger className={`h-8 w-[118px] text-xs ${value === "default" ? "" : LEVEL_TONE[value as AccessLevel]}`} aria-label={label}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {allowDefault && <SelectItem value="default">{defaultLabel ?? "Padrão"}</SelectItem>}
+        <SelectItem value="0">Nenhum</SelectItem>
+        <SelectItem value="1">Ver</SelectItem>
+        <SelectItem value="2">Editar</SelectItem>
+      </SelectContent>
+    </Select>
   );
 }
 
 function PermissionsPage() {
-  const { user, hasRole, loading: authLoading } = useAuth();
+  const { hasRole, loading } = useAuth();
   const isAdmin = hasRole("administrator");
-  const qc = useQueryClient();
+  const { pessoa } = Route.useSearch();
 
-  const [search, setSearch] = useState("");
-  const [roleFilter, setRoleFilter] = useState<"all" | AppRole>("all");
-
-  const { data: profiles, isLoading: loadingProfiles } = useQuery({
-    queryKey: ["admin-profiles"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("id,name,email,avatar_url,cargo,company")
-        .order("name", { ascending: true });
-      if (error) throw error;
-      return (data ?? []) as ProfileRow[];
-    },
-    enabled: isAdmin,
-  });
-
-  const { data: roles, isLoading: loadingRoles } = useQuery({
-    queryKey: ["admin-roles"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("user_roles").select("user_id, role");
-      if (error) throw error;
-      return (data ?? []) as RoleRow[];
-    },
-    enabled: isAdmin,
-  });
-
-  const rolesByUser = useMemo(() => {
-    const map = new Map<string, Set<AppRole>>();
-    (roles ?? []).forEach((r) => {
-      if (!map.has(r.user_id)) map.set(r.user_id, new Set());
-      map.get(r.user_id)!.add(r.role);
-    });
-    return map;
-  }, [roles]);
-
-  const toggleRole = useMutation({
-    mutationFn: async ({
-      userId,
-      role,
-      enable,
-    }: {
-      userId: string;
-      role: AppRole;
-      enable: boolean;
-    }) => {
-      if (enable) {
-        const { error } = await supabase
-          .from("user_roles")
-          .insert({ user_id: userId, role });
-        if (error && !`${error.message}`.includes("duplicate")) throw error;
-      } else {
-        const { error } = await supabase
-          .from("user_roles")
-          .delete()
-          .eq("user_id", userId)
-          .eq("role", role);
-        if (error) throw error;
-      }
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["admin-roles"] });
-      toast.success("Permissões atualizadas");
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
-
-  const filtered = useMemo(() => {
-    const list = profiles ?? [];
-    const q = search.trim().toLowerCase();
-    return list.filter((p) => {
-      const set = rolesByUser.get(p.id) ?? new Set<AppRole>();
-      if (roleFilter !== "all" && !set.has(roleFilter)) return false;
-      if (!q) return true;
-      return (
-        (p.name ?? "").toLowerCase().includes(q) ||
-        (p.email ?? "").toLowerCase().includes(q) ||
-        (p.cargo ?? "").toLowerCase().includes(q) ||
-        (p.company ?? "").toLowerCase().includes(q)
-      );
-    });
-  }, [profiles, rolesByUser, search, roleFilter]);
-
-  const totals = useMemo(() => {
-    const counts: Record<AppRole, number> = { administrator: 0, team: 0, client: 0 };
-    rolesByUser.forEach((set) => set.forEach((r) => (counts[r] += 1)));
-    return counts;
-  }, [rolesByUser]);
-
-  if (authLoading) {
+  if (!loading && !isAdmin) {
     return (
-      <div className="p-6 space-y-4">
-        <Skeleton className="h-8 w-64" />
-        <Skeleton className="h-64 w-full" />
-      </div>
-    );
-  }
-
-  if (!isAdmin) {
-    return (
-      <div className="p-6">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Shield className="h-4 w-4" /> Acesso restrito
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">
-              Somente administradores podem acessar a área de permissões.
-            </p>
+      <div className="flex min-h-[60vh] items-center justify-center p-6">
+        <Card className="max-w-md">
+          <CardContent className="flex flex-col items-center gap-2 p-8 text-center">
+            <Shield className="h-8 w-8 text-muted-foreground" />
+            <h2 className="text-lg font-semibold">Acesso restrito</h2>
+            <p className="text-sm text-muted-foreground">Apenas administradores mudam permissões.</p>
           </CardContent>
         </Card>
       </div>
     );
   }
 
-  const loading = loadingProfiles || loadingRoles;
-
   return (
-    <div className="flex flex-col gap-6 p-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Permissões</h1>
-        <p className="text-sm text-muted-foreground">
-          Controle quem faz parte da equipe, dos clientes e quem administra o espaço de trabalho.
-        </p>
-      </header>
-
-      <div className="grid gap-3 sm:grid-cols-3">
-        <StatCard
-          icon={<ShieldCheck className="h-4 w-4 text-primary" />}
-          label="Administradores"
-          value={totals.administrator}
-        />
-        <StatCard
-          icon={<UserCog className="h-4 w-4 text-blue-500" />}
-          label="Equipe"
-          value={totals.team}
-        />
-        <StatCard
-          icon={<Users className="h-4 w-4 text-emerald-500" />}
-          label="Clientes"
-          value={totals.client}
-        />
+    <div className="mx-auto max-w-7xl space-y-6 p-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Permissões</h1>
+          <p className="text-sm text-muted-foreground">
+            Cada papel é um modelo (nenhum / ver / editar por área). Ajustes por pessoa valem só para ela. As regras valem
+            no banco: esconder a tela não basta, a pessoa também não consegue buscar os dados.
+          </p>
+        </div>
+        <Button variant="outline" asChild>
+          <Link to="/configuracoes/equipe">
+            <Users className="mr-2 h-4 w-4" /> Equipe
+          </Link>
+        </Button>
       </div>
 
-      <RolesCatalogCard />
+      <Tabs defaultValue={pessoa ? "person" : "matrix"}>
+        <TabsList>
+          <TabsTrigger value="matrix">Papel × área</TabsTrigger>
+          <TabsTrigger value="person">Ajustes por pessoa</TabsTrigger>
+        </TabsList>
+        <TabsContent value="matrix" className="mt-4">
+          <RoleMatrix enabled={!loading && isAdmin} />
+        </TabsContent>
+        <TabsContent value="person" className="mt-4">
+          <PersonOverrides enabled={!loading && isAdmin} initialUser={pessoa} />
+        </TabsContent>
+      </Tabs>
 
-      <Card className="shadow-soft">
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle className="text-base">Usuários</CardTitle>
-            <p className="text-xs text-muted-foreground">
-              {filtered.length} de {profiles?.length ?? 0} usuários
-            </p>
-          </div>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <div className="relative">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Pesquisar por nome, email, cargo..."
-                className="pl-8 sm:w-72"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-            <Select value={roleFilter} onValueChange={(v) => setRoleFilter(v as typeof roleFilter)}>
-              <SelectTrigger className="sm:w-44">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todas as permissões</SelectItem>
-                {ROLES.map((r) => (
-                  <SelectItem key={r} value={r}>
-                    {ROLE_META[r].label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </CardHeader>
-        <CardContent className="p-0">
-          {/* Celular: um card por usuário, sem rolagem lateral. */}
-          <ul className="divide-y md:hidden" aria-label="Usuários e papéis">
-            {loading &&
-              Array.from({ length: 3 }).map((_, i) => (
-                <li key={i} className="p-4">
-                  <Skeleton className="h-16 w-full" />
-                </li>
-              ))}
-            {!loading && filtered.length === 0 && (
-              <li className="py-10 text-center text-sm text-muted-foreground">Nenhum usuário encontrado.</li>
-            )}
-            {!loading &&
-              filtered.map((p) => {
-                const set = rolesByUser.get(p.id) ?? new Set<AppRole>();
-                const isSelf = p.id === user?.id;
-                return (
-                  <li key={p.id} className="space-y-3 p-4">
-                    <div className="flex items-center gap-3">
-                      <Avatar className="h-10 w-10">
-                        <AvatarImage src={p.avatar_url ?? undefined} />
-                        <AvatarFallback>{initials(p.name, p.email)}</AvatarFallback>
-                      </Avatar>
-                      <div className="min-w-0">
-                        <p className="flex items-center gap-2 truncate text-sm font-medium">
-                          {p.name || "Sem nome"}
-                          {isSelf && (
-                            <Badge variant="outline" className="h-4 px-1 text-[10px]">
-                              você
-                            </Badge>
-                          )}
-                        </p>
-                        <p className="truncate text-xs text-muted-foreground">{p.email}</p>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {[p.cargo, p.company].filter(Boolean).join(" · ") || "Sem cargo"}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      {ROLES.map((r) => {
-                        const checked = set.has(r);
-                        const busy =
-                          toggleRole.isPending &&
-                          toggleRole.variables?.userId === p.id &&
-                          toggleRole.variables?.role === r;
-                        const disableSelfAdmin = isSelf && r === "administrator" && checked;
-                        return (
-                          <label
-                            key={r}
-                            className="flex min-h-11 items-center gap-2 rounded-lg border px-3 text-sm"
-                          >
-                            {busy ? (
-                              <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-                            ) : (
-                              <Checkbox
-                                checked={checked}
-                                disabled={disableSelfAdmin || toggleRole.isPending}
-                                onCheckedChange={(v) =>
-                                  toggleRole.mutate({ userId: p.id, role: r, enable: !!v })
-                                }
-                                aria-label={`Alternar ${ROLE_META[r].label} de ${p.name || p.email}`}
-                              />
-                            )}
-                            {ROLE_META[r].label}
-                          </label>
-                        );
-                      })}
-                    </div>
-                  </li>
-                );
-              })}
-          </ul>
-          <div className="hidden overflow-x-auto md:block">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="min-w-[240px]">Usuário</TableHead>
-                  <TableHead>Cargo / Empresa</TableHead>
-                  <TableHead>Permissões atuais</TableHead>
-                  {ROLES.map((r) => (
-                    <TableHead key={r} className="text-center">
-                      {ROLE_META[r].label}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {loading &&
-                  Array.from({ length: 4 }).map((_, i) => (
-                    <TableRow key={i}>
-                      <TableCell colSpan={3 + ROLES.length}>
-                        <Skeleton className="h-10 w-full" />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                {!loading && filtered.length === 0 && (
-                  <TableRow>
-                    <TableCell
-                      colSpan={3 + ROLES.length}
-                      className="py-10 text-center text-sm text-muted-foreground"
-                    >
-                      Nenhum usuário encontrado.
-                    </TableCell>
-                  </TableRow>
-                )}
-                {!loading &&
-                  filtered.map((p) => {
-                    const set = rolesByUser.get(p.id) ?? new Set<AppRole>();
-                    const isSelf = p.id === user?.id;
-                    return (
-                      <TableRow key={p.id}>
-                        <TableCell>
-                          <div className="flex items-center gap-3">
-                            <Avatar className="h-9 w-9">
-                              <AvatarImage src={p.avatar_url ?? undefined} />
-                              <AvatarFallback>{initials(p.name, p.email)}</AvatarFallback>
-                            </Avatar>
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2">
-                                <span className="truncate text-sm font-medium">
-                                  {p.name || "Sem nome"}
-                                </span>
-                                {isSelf && (
-                                  <Badge variant="outline" className="h-4 px-1 text-[10px]">
-                                    você
-                                  </Badge>
-                                )}
-                              </div>
-                              <div className="truncate text-xs text-muted-foreground">
-                                {p.email}
-                              </div>
-                            </div>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="text-sm">{p.cargo || "—"}</div>
-                          <div className="text-xs text-muted-foreground">{p.company || "—"}</div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex flex-wrap gap-1">
-                            {set.size === 0 && (
-                              <span className="text-xs text-muted-foreground">Nenhuma</span>
-                            )}
-                            {[...set].map((r) => (
-                              <Badge
-                                key={r}
-                                variant="outline"
-                                className={ROLE_META[r].className}
-                              >
-                                {ROLE_META[r].label}
-                              </Badge>
-                            ))}
-                          </div>
-                        </TableCell>
-                        {ROLES.map((r) => {
-                          const checked = set.has(r);
-                          const busy =
-                            toggleRole.isPending &&
-                            toggleRole.variables?.userId === p.id &&
-                            toggleRole.variables?.role === r;
-                          const disableSelfAdmin =
-                            isSelf && r === "administrator" && checked;
-                          return (
-                            <TableCell key={r} className="text-center">
-                              <div className="flex justify-center">
-                                {busy ? (
-                                  <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-                                ) : (
-                                  <Checkbox
-                                    checked={checked}
-                                    disabled={disableSelfAdmin || toggleRole.isPending}
-                                    onCheckedChange={(v) =>
-                                      toggleRole.mutate({
-                                        userId: p.id,
-                                        role: r,
-                                        enable: !!v,
-                                      })
-                                    }
-                                    aria-label={`Alternar ${ROLE_META[r].label}`}
-                                  />
-                                )}
-                              </div>
-                            </TableCell>
-                          );
-                        })}
-                      </TableRow>
-                    );
-                  })}
-              </TableBody>
-            </Table>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card className="shadow-soft">
-        <CardHeader>
-          <CardTitle className="text-base">Guia de permissões</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-3">
-          {ROLES.map((r) => (
-            <div
-              key={r}
-              className="rounded-lg border bg-card/50 p-3"
-            >
-              <Badge variant="outline" className={ROLE_META[r].className}>
-                {ROLE_META[r].label}
-              </Badge>
-              <p className="mt-2 text-xs text-muted-foreground">{ROLE_META[r].desc}</p>
-            </div>
-          ))}
+      <Card className="border-dashed">
+        <CardContent className="space-y-1 p-4 text-sm text-muted-foreground">
+          <p className="flex items-center gap-2 font-medium text-foreground">
+            <Lock className="h-4 w-4" /> Sempre só do administrador
+          </p>
+          <p>
+            Excluir cliente ou post, encerrar ou congelar cliente, mudar plano ou valor, pular a revisão interna, enviar
+            relatório, revogar links e mudar permissões. Essas ações não dependem da matriz.
+          </p>
         </CardContent>
       </Card>
     </div>
   );
 }
 
-function StatCard({
-  icon,
-  label,
-  value,
+function ConfirmSave({
+  open,
+  onOpenChange,
+  count,
+  onConfirm,
+  who,
 }: {
-  icon: React.ReactNode;
-  label: string;
-  value: number;
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  count: number;
+  onConfirm: () => void;
+  who: string;
 }) {
   return (
-    <Card className="shadow-soft">
-      <CardContent className="flex items-center gap-3 p-4">
-        <div className="flex h-9 w-9 items-center justify-center rounded-md bg-muted">
-          {icon}
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            Salvar {count} alteraç{count === 1 ? "ão" : "ões"} de permissão?
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            Vale na hora para {who}. Cada mudança fica no registro de atividades.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+          <AlertDialogAction
+            onClick={(e) => {
+              e.preventDefault();
+              onConfirm();
+            }}
+          >
+            Salvar
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+function AreaHead({ area }: { area: (typeof ACCESS_AREAS)[number] }) {
+  const hint = AREA_HINT[area.key];
+  return (
+    <span className="inline-flex items-center gap-1">
+      {area.label}
+      {"sensitive" in area && area.sensitive && (
+        <Badge variant="outline" className="h-4 px-1 text-[10px]">
+          sensível
+        </Badge>
+      )}
+      {hint && (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Info className="h-3.5 w-3.5 text-muted-foreground" aria-label={hint} />
+          </TooltipTrigger>
+          <TooltipContent className="max-w-xs">{hint}</TooltipContent>
+        </Tooltip>
+      )}
+    </span>
+  );
+}
+
+function RoleMatrix({ enabled }: { enabled: boolean }) {
+  const qc = useQueryClient();
+  const roles = useAppRoles(enabled);
+  const team = useTeamOverview(enabled);
+  const matrix = useQuery({
+    queryKey: ["role-area-access"],
+    enabled,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("role_area_access" as never).select("role_key,area,level");
+      if (error) throw error;
+      return (data ?? []) as unknown as MatrixRow[];
+    },
+  });
+  const base = useMemo(() => {
+    const m = new Map<string, AccessLevel>();
+    (matrix.data ?? []).forEach((r) => m.set(cellKey(r.role_key, r.area), r.level));
+    return m;
+  }, [matrix.data]);
+  const [draft, setDraft] = useState<Map<string, AccessLevel>>(new Map());
+  const [confirm, setConfirm] = useState(false);
+  const peopleByRole = useMemo(() => {
+    const m = new Map<string, number>();
+    (team.data ?? []).forEach((p) => p.roles.forEach((r) => m.set(r, (m.get(r) ?? 0) + 1)));
+    return m;
+  }, [team.data]);
+
+  const save = useMutation({
+    mutationFn: async () => {
+      const rows = [...draft.entries()].map(([k, level]) => {
+        const [role_key, area] = k.split(":");
+        return { role_key, area, level, updated_at: new Date().toISOString() };
+      });
+      const { error } = await supabase.from("role_area_access" as never).upsert(rows as never, { onConflict: "role_key,area" });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Matriz salva");
+      setDraft(new Map());
+      setConfirm(false);
+      qc.invalidateQueries({ queryKey: ["role-area-access"] });
+      qc.invalidateQueries({ queryKey: ["my-access"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  if (matrix.isLoading || roles.isLoading)
+    return (
+      <div className="flex justify-center p-8">
+        <Loader2 className="h-5 w-5 animate-spin" />
+      </div>
+    );
+
+  const list = roles.data ?? [];
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between gap-3 pb-3">
+        <CardTitle className="text-base">Papel × área</CardTitle>
+        <div className="flex items-center gap-2">
+          {draft.size > 0 && (
+            <Button variant="ghost" size="sm" onClick={() => setDraft(new Map())}>
+              Descartar
+            </Button>
+          )}
+          <Button size="sm" disabled={draft.size === 0 || save.isPending} onClick={() => setConfirm(true)}>
+            <Save className="mr-1 h-4 w-4" /> Salvar {draft.size > 0 ? `(${draft.size})` : ""}
+          </Button>
         </div>
-        <div>
-          <div className="text-xs text-muted-foreground">{label}</div>
-          <div className="text-xl font-semibold tracking-tight">{value}</div>
-        </div>
+      </CardHeader>
+      <CardContent className="overflow-x-auto p-0">
+        <table className="w-full text-sm">
+          <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
+            <tr>
+              <th className="sticky left-0 bg-muted/40 px-4 py-2 font-medium">Área</th>
+              <th className="px-2 py-2 font-medium">Administrador</th>
+              {list.map((r) => (
+                <th key={r.key} className="px-2 py-2 font-medium">
+                  <Tooltip>
+                    <TooltipTrigger className="text-left">
+                      {r.label}
+                      <span className="block font-normal">{peopleByRole.get(r.key) ?? 0} pessoa(s)</span>
+                    </TooltipTrigger>
+                    {r.description && <TooltipContent className="max-w-xs">{r.description}</TooltipContent>}
+                  </Tooltip>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {ACCESS_AREAS.map((a) => (
+              <tr key={a.key} className="border-b last:border-0">
+                <td className="sticky left-0 bg-background px-4 py-2 font-medium">
+                  <AreaHead area={a} />
+                </td>
+                <td className="px-2 py-2 text-xs text-emerald-700">Editar</td>
+                {list.map((r) => {
+                  const k = cellKey(r.key, a.key);
+                  const v = draft.get(k) ?? base.get(k) ?? 0;
+                  const changed = draft.has(k) && draft.get(k) !== base.get(k);
+                  return (
+                    <td key={r.key} className={`px-2 py-1.5 ${changed ? "bg-amber-50" : ""}`}>
+                      <LevelSelect
+                        value={v}
+                        label={`${r.label} · ${a.label}`}
+                        onChange={(nv) =>
+                          setDraft((d) => {
+                            const n = new Map(d);
+                            if (nv === "default") return n;
+                            if (nv === (base.get(k) ?? 0)) n.delete(k);
+                            else n.set(k, nv);
+                            return n;
+                          })
+                        }
+                      />
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </CardContent>
+      <ConfirmSave open={confirm} onOpenChange={setConfirm} count={draft.size} onConfirm={() => save.mutate()} who="todas as pessoas desses papéis" />
     </Card>
   );
 }
 
-// Silence unused import warning for `redirect` — reserved for future guard usage.
-void redirect;
+function PersonOverrides({ enabled, initialUser }: { enabled: boolean; initialUser?: string }) {
+  const qc = useQueryClient();
+  const team = useTeamOverview(enabled);
+  const roles = useAppRoles(enabled);
+  const people = (team.data ?? []).filter((p) => !p.is_admin);
+  const [userId, setUserId] = useState<string | undefined>(initialUser);
+  useEffect(() => {
+    if (!userId && people.length) setUserId(people[0].user_id);
+  }, [people.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const person: TeamMember | undefined = people.find((p) => p.user_id === userId);
+
+  const matrix = useQuery({
+    queryKey: ["role-area-access"],
+    enabled,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("role_area_access" as never).select("role_key,area,level");
+      if (error) throw error;
+      return (data ?? []) as unknown as MatrixRow[];
+    },
+  });
+  const roleLevel = (area: AccessArea): AccessLevel => {
+    if (!person) return 0;
+    const levels = (matrix.data ?? []).filter((r) => person.roles.includes(r.role_key) && r.area === area).map((r) => r.level);
+    return (levels.length ? Math.max(...levels) : area === "inicio" ? 1 : 0) as AccessLevel;
+  };
+
+  const [draft, setDraft] = useState<Map<AccessArea, AccessLevel | "default">>(new Map());
+  const [seeAll, setSeeAll] = useState<boolean | null>(null);
+  const [confirm, setConfirm] = useState(false);
+  useEffect(() => {
+    setDraft(new Map());
+    setSeeAll(null);
+  }, [userId]);
+
+  const current = (area: AccessArea): AccessLevel | "default" => {
+    if (draft.has(area)) return draft.get(area)!;
+    const o = person?.overrides?.[area];
+    return o === undefined ? "default" : (o as AccessLevel);
+  };
+  const changes = draft.size + (seeAll !== null && seeAll !== person?.see_all_clients ? 1 : 0);
+
+  const save = useMutation({
+    mutationFn: async () => {
+      if (!person) return;
+      const now = new Date().toISOString();
+      const upserts = [...draft.entries()].filter(([, v]) => v !== "default").map(([area, level]) => ({ user_id: person.user_id, area, level, updated_at: now }));
+      const removes = [...draft.entries()].filter(([, v]) => v === "default").map(([area]) => area);
+      if (upserts.length) {
+        const { error } = await supabase.from("member_area_overrides" as never).upsert(upserts as never, { onConflict: "user_id,area" });
+        if (error) throw error;
+      }
+      if (removes.length) {
+        const { error } = await supabase.from("member_area_overrides" as never).delete().eq("user_id", person.user_id).in("area", removes);
+        if (error) throw error;
+      }
+      if (seeAll !== null && seeAll !== person.see_all_clients) {
+        const { error } = await supabase
+          .from("member_access" as never)
+          .upsert({ user_id: person.user_id, see_all_clients: seeAll, updated_at: now } as never, { onConflict: "user_id" });
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      toast.success("Ajustes salvos");
+      setDraft(new Map());
+      setSeeAll(null);
+      setConfirm(false);
+      qc.invalidateQueries({ queryKey: ["team-overview"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  if (team.isLoading)
+    return (
+      <div className="flex justify-center p-8">
+        <Loader2 className="h-5 w-5 animate-spin" />
+      </div>
+    );
+  if (!people.length)
+    return (
+      <Card>
+        <CardContent className="p-6 text-sm text-muted-foreground">Nenhuma pessoa da equipe além do administrador.</CardContent>
+      </Card>
+    );
+
+  const roleNames = (person?.roles ?? []).map((k) => roles.data?.find((r) => r.key === k)?.label ?? k).join(", ") || "Sem papel";
+  return (
+    <Card>
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 pb-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <Select value={userId} onValueChange={setUserId}>
+            <SelectTrigger className="w-64" aria-label="Pessoa">
+              <SelectValue placeholder="Escolha a pessoa" />
+            </SelectTrigger>
+            <SelectContent>
+              {people.map((p) => (
+                <SelectItem key={p.user_id} value={p.user_id}>
+                  {p.name} {p.active ? "" : "(desativada)"}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <span className="text-sm text-muted-foreground">Papel: {roleNames}</span>
+        </div>
+        <div className="flex items-center gap-2">
+          {changes > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setDraft(new Map());
+                setSeeAll(null);
+              }}
+            >
+              Descartar
+            </Button>
+          )}
+          <Button size="sm" disabled={changes === 0 || save.isPending} onClick={() => setConfirm(true)}>
+            <Save className="mr-1 h-4 w-4" /> Salvar {changes > 0 ? `(${changes})` : ""}
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="flex items-center justify-between gap-3 rounded-md border p-3 text-sm">
+            <span>
+              <span className="font-medium">Ver todos os clientes</span>
+              <span className="block text-xs text-muted-foreground">Sem isso, só os clientes atribuídos na Equipe.</span>
+            </span>
+            <Switch checked={seeAll ?? !!person?.see_all_clients} onCheckedChange={setSeeAll} />
+          </label>
+          <label className="flex items-center justify-between gap-3 rounded-md border p-3 text-sm">
+            <span>
+              <span className="font-medium">Ver acessos (senhas)</span>
+              <span className="block text-xs text-muted-foreground">
+                Só dos clientes atribuídos. Cada senha vista fica registrada.
+              </span>
+            </span>
+            <Switch
+              checked={(() => {
+                const v = current("acessos");
+                return (v === "default" ? roleLevel("acessos") : v) >= 1;
+              })()}
+              onCheckedChange={(on) =>
+                setDraft((d) => {
+                  const n = new Map(d);
+                  n.set("acessos", on ? 1 : roleLevel("acessos") >= 1 ? 0 : "default");
+                  return n;
+                })
+              }
+            />
+          </label>
+        </div>
+        <div className="overflow-x-auto rounded-md border">
+          <table className="w-full text-sm">
+            <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
+              <tr>
+                <th className="px-4 py-2 font-medium">Área</th>
+                <th className="px-4 py-2 font-medium">Pelo papel</th>
+                <th className="px-4 py-2 font-medium">Para esta pessoa</th>
+                <th className="px-4 py-2 font-medium">Vale</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ACCESS_AREAS.map((a) => {
+                const v = current(a.key);
+                const effective = v === "default" ? roleLevel(a.key) : v;
+                return (
+                  <tr key={a.key} className={`border-b last:border-0 ${draft.has(a.key) ? "bg-amber-50" : ""}`}>
+                    <td className="px-4 py-2 font-medium">
+                      <AreaHead area={a} />
+                    </td>
+                    <td className={`px-4 py-2 text-xs ${LEVEL_TONE[roleLevel(a.key)]}`}>{LEVEL_LABEL[roleLevel(a.key)]}</td>
+                    <td className="px-4 py-1.5">
+                      <LevelSelect
+                        value={v}
+                        allowDefault
+                        defaultLabel="Padrão do papel"
+                        label={`${person?.name} · ${a.label}`}
+                        onChange={(nv) =>
+                          setDraft((d) => {
+                            const n = new Map(d);
+                            const saved = person?.overrides?.[a.key];
+                            const savedV = saved === undefined ? "default" : saved;
+                            if (nv === savedV) n.delete(a.key);
+                            else n.set(a.key, nv);
+                            return n;
+                          })
+                        }
+                      />
+                    </td>
+                    <td className={`px-4 py-2 text-xs font-medium ${LEVEL_TONE[effective]}`}>{LEVEL_LABEL[effective]}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </CardContent>
+      <ConfirmSave open={confirm} onOpenChange={setConfirm} count={changes} onConfirm={() => save.mutate()} who={person?.name ?? "a pessoa"} />
+    </Card>
+  );
+}

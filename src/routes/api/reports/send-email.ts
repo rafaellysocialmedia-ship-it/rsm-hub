@@ -52,6 +52,8 @@ export const Route = createFileRoute("/api/reports/send-email")({
           sb.rpc("has_role", { _user_id: u.user.id, _role: "team" }),
         ]);
         if (!isAdmin && !isTeam) return json({ error: "Área exclusiva da equipe." }, 403);
+        // Lote 16: enviar relatório é ação crítica, só do administrador
+        if (!isAdmin) return json({ error: "Só o administrador envia o relatório. Deixe o rascunho pronto e revisado." }, 403);
 
         const { data: report } = await sb.from("client_reports").select("id, client_id, report_month, status").eq("id", reportId).maybeSingle();
         if (!report) return json({ error: "Relatório não encontrado." }, 404);

@@ -10,7 +10,7 @@ export function useClientExits(enabled = true) {
     queryKey: ["client-exits"],
     enabled,
     queryFn: async () => {
-      const { data, error } = await supabase.from("client_exits").select("*").order("created_at", { ascending: false });
+      const { data, error } = await supabase.from("client_exits_safe" as never).select("*").order("created_at", { ascending: false });
       if (error) throw error;
       return (data ?? []) as unknown as ClientExit[];
     },
@@ -168,7 +168,7 @@ export function useClientFreezes(enabled = true) {
     queryKey: ["client-freezes"],
     enabled,
     queryFn: async () => {
-      const { data, error } = await supabase.from("client_freezes").select("*").order("created_at", { ascending: false });
+      const { data, error } = await supabase.from("client_freezes_safe" as never).select("*").order("created_at", { ascending: false });
       if (error) throw error;
       return (data ?? []) as unknown as ClientFreeze[];
     },
