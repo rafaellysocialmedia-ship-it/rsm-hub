@@ -38,13 +38,20 @@ export const inviteMember = createServerFn({ method: "POST" })
     const uid = invited.user.id;
 
     const isAdmin = data.roleKey === "administrator";
-    await supabaseAdmin.from("user_roles").upsert(
+    // o cadastro automático cria todo login novo como "cliente"; quem é da equipe não pode ficar com esse papel
+    const { error: roleError } = await supabaseAdmin.from("user_roles").upsert(
       { user_id: uid, role: isAdmin ? "administrator" : "team" },
       { onConflict: "user_id,role" },
     );
+    if (roleError) throw new Error(roleError.message);
+    await supabaseAdmin.from("user_roles").delete().eq("user_id", uid).eq("role", "client");
+    await supabaseAdmin.from("user_app_roles").delete().eq("user_id", uid).in("role_key", ["client", "team"]);
     if (!isAdmin) {
       await supabaseAdmin.from("user_app_roles").delete().eq("user_id", uid);
-      await supabaseAdmin.from("user_app_roles").insert({ user_id: uid, role_key: data.roleKey, assigned_by: context.userId });
+      const { error: appRoleError } = await supabaseAdmin
+        .from("user_app_roles")
+        .insert({ user_id: uid, role_key: data.roleKey, assigned_by: context.userId });
+      if (appRoleError) throw new Error(appRoleError.message);
       await supabaseAdmin.from("member_access" as never).upsert(
         { user_id: uid, see_all_clients: !!data.seeAllClients, active: true, updated_by: context.userId } as never,
         { onConflict: "user_id" },
