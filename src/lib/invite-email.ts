@@ -24,7 +24,7 @@ export function inviteEmail(opts: { inviter: string; roleLabel: string; link: st
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f2f8;padding:28px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:16px;overflow:hidden">
 <tr><td align="center" style="background:#42145D;padding:24px">
-<img src="${esc(opts.logoUrl)}" alt="RSM" width="56" height="56" style="display:block;border:0;width:56px;height:56px;border-radius:12px;background:#ffffff">
+<img src="${esc(opts.logoUrl)}" alt="RSM" width="96" height="55" style="display:block;border:0;width:96px;height:55px">
 </td></tr>
 <tr><td style="padding:28px 28px 8px;font-size:20px;font-weight:600;color:#42145D">Você foi convidado para o RSM Hub</td></tr>
 <tr><td style="padding:0 28px;font-size:15px;line-height:1.6">
