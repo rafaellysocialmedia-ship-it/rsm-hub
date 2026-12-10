@@ -58,7 +58,7 @@ type SortKey = "situation" | "name" | "charge" | "deliveries";
 function ManagementClientsPage() {
   const { hasRole } = useAuth();
   const canManage = hasRole("administrator") || hasRole("team");
-  const canCreateClient = usePermissions().level("clientes") >= 2;
+  const canCreateClient = usePermissions().canCreateClient;
   const finance = useFinanceAccess();
   const [search, setSearch] = useStickyState("client-list-search", "");
   const [lifecycle, setLifecycle] = useStickyState<Lifecycle>("client-list-lifecycle", "current");

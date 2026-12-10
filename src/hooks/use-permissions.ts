@@ -129,8 +129,14 @@ export function usePermissions() {
     return level(moduleArea(moduleKey)) >= (action === "view" ? 1 : 2);
   };
 
+  // Cliente novo ainda não tem equipe atribuída: o banco só deixa ver (e
+  // portanto usar) o cliente recém-criado por quem é admin ou vê todos.
+  const canCreateClient =
+    isAdmin || (level("clientes") >= 2 && !!access?.see_all_clients);
+
   return {
     can,
+    canCreateClient,
     modules: modules ?? [],
     access: access ?? null,
     level,

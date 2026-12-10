@@ -38,7 +38,7 @@ const QuickContext = createContext<{
 export function QuickActionsProvider({ children }: { children: ReactNode }) {
   const { hasRole, user } = useAuth();
   const staff = hasRole("administrator") || hasRole("team");
-  const { can, loading } = usePermissions();
+  const { can, loading, canCreateClient } = usePermissions();
   const router = useRouter();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const { setOpenMobile, isMobile } = useSidebar();
@@ -121,7 +121,9 @@ export function QuickActionsProvider({ children }: { children: ReactNode }) {
     ["task", "Tarefa", "workspace.tasks"],
     ["client", "Cliente", "workspace.clients"],
     ["meeting", "Reunião", "workspace.meetings"],
-  ].filter((a) => staff && !loading && can(a[2], "create"));
+  ].filter(
+    (a) => staff && !loading && can(a[2], "create") && (a[0] !== "client" || canCreateClient),
+  );
   const openCreate = (value: string) => {
     setOpenMobile(false);
     setCreate(value);
