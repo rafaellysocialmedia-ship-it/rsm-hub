@@ -33,9 +33,15 @@ export const inviteMember = createServerFn({ method: "POST" })
       if (!role) throw new Error("Papel inválido");
     }
 
-    const { data: invited, error } = await supabaseAdmin.auth.admin.inviteUserByEmail(email);
-    if (error || !invited?.user) throw new Error(error?.message ?? "Falha ao convidar");
-    const uid = invited.user.id;
+    // Lote 16: o convite sai com a marca do RSM (Resend), não com o modelo padrão do Supabase
+    const appUrl = (process.env.APP_URL || "https://app.rsmmarketing.com.br").replace(/\/$/, "");
+    const { data: link, error } = await supabaseAdmin.auth.admin.generateLink({
+      type: "invite",
+      email,
+      options: { redirectTo: `${appUrl}/reset-password` },
+    });
+    if (error || !link?.user || !link.properties?.action_link) throw new Error(error?.message ?? "Falha ao convidar");
+    const uid = link.user.id;
 
     const isAdmin = data.roleKey === "administrator";
     // o cadastro automático cria todo login novo como "cliente"; quem é da equipe não pode ficar com esse papel
@@ -62,6 +68,29 @@ export const inviteMember = createServerFn({ method: "POST" })
           ids.map((client_id) => ({ client_id, user_id: uid, role_label: "Equipe", created_by: context.userId })),
         );
       }
+    }
+    // e-mail do convite
+    const [{ data: inviterProfile }, { data: roleRow }, { data: clientRows }] = await Promise.all([
+      supabaseAdmin.from("profiles").select("name,email").eq("id", context.userId).maybeSingle(),
+      supabaseAdmin.from("app_roles").select("label").eq("key", data.roleKey).maybeSingle(),
+      (data.clientIds ?? []).length && !isAdmin
+        ? supabaseAdmin.from("clients").select("name,trade_name").in("id", data.clientIds ?? [])
+        : Promise.resolve({ data: [] as { name: string; trade_name: string | null }[] }),
+    ]);
+    const { inviteEmail } = await import("@/lib/invite-email");
+    const { sendResendEmail } = await import("@/lib/approval-email.server");
+    const mail = inviteEmail({
+      inviter: inviterProfile?.name?.trim() || inviterProfile?.email || "A administradora",
+      roleLabel: isAdmin ? "Administrador" : roleRow?.label ?? data.roleKey,
+      link: link.properties.action_link,
+      logoUrl: `${appUrl}/rsm-symbol.png`,
+      clients: data.seeAllClients ? ["todos os clientes"] : (clientRows ?? []).map((c) => c.trade_name || c.name),
+    });
+    const sent = await sendResendEmail({ to: email, subject: mail.subject, html: mail.html, text: mail.text });
+    if (!sent.ok) {
+      // não deixa um login sem convite: desfaz e avisa
+      await supabaseAdmin.auth.admin.deleteUser(uid);
+      throw new Error("Não foi possível enviar o e-mail do convite. Tente de novo em alguns minutos.");
     }
     return { ok: true, userId: uid };
   });

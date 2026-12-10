@@ -6,6 +6,7 @@ import { ArrowUpDown, Footprints, Hourglass, LayoutGrid, Plus, Search, Snowflake
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { usePermissions } from "@/hooks/use-permissions";
 import type { Client } from "@/lib/clients";
 import { useStaffMembers } from "@/hooks/use-staff";
 import { useFinanceAccess } from "@/hooks/use-finance";
@@ -57,6 +58,7 @@ type SortKey = "situation" | "name" | "charge" | "deliveries";
 function ManagementClientsPage() {
   const { hasRole } = useAuth();
   const canManage = hasRole("administrator") || hasRole("team");
+  const canCreateClient = usePermissions().level("clientes") >= 2;
   const finance = useFinanceAccess();
   const [search, setSearch] = useStickyState("client-list-search", "");
   const [lifecycle, setLifecycle] = useStickyState<Lifecycle>("client-list-lifecycle", "current");
@@ -188,7 +190,7 @@ function ManagementClientsPage() {
         title="Clientes"
         description="Quem precisa de ação aparece primeiro. Passe o mouse na situação para ver o motivo."
         actions={
-          canManage && (
+          canCreateClient && (
             <Button onClick={() => setNewClientOpen(true)} className="gap-2">
               <Plus className="size-4" /> Adicionar cliente
             </Button>

@@ -9,6 +9,7 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { usePermissions } from "@/hooks/use-permissions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,6 +37,7 @@ const STATUS_META: Record<Meeting["status"], { label: string; className: string 
 
 function MeetingsPage() {
   const { hasRole, loading: authLoading } = useAuth();
+  const canEditMeetings = usePermissions().level("reunioes") >= 2;
   const isStaff = hasRole("administrator") || hasRole("team");
   const qc = useQueryClient();
 
@@ -133,7 +135,7 @@ function MeetingsPage() {
           <h1 className="text-2xl font-semibold tracking-tight">Reuniões</h1>
           <p className="text-sm text-muted-foreground">Organize encontros com clientes, links e pautas.</p>
         </div>
-        {isStaff && (
+        {isStaff && canEditMeetings && (
           <Button onClick={() => { setEditing(null); setDialogOpen(true); }}>
             <Plus className="mr-2 h-4 w-4" /> Nova reunião
           </Button>
@@ -162,7 +164,7 @@ function MeetingsPage() {
                 <MeetingRow
                   key={m.id} meeting={m}
                   clientName={m.client_id ? clientNameById.get(m.client_id) : undefined}
-                  canEdit={isStaff}
+                  canEdit={isStaff && canEditMeetings}
                   onEdit={() => { setEditing(m); setDialogOpen(true); }}
                   onDelete={() => { if (confirm("Excluir esta reunião?")) remove.mutate(m.id); }}
                 />
@@ -175,7 +177,7 @@ function MeetingsPage() {
                 <MeetingRow
                   key={m.id} meeting={m}
                   clientName={m.client_id ? clientNameById.get(m.client_id) : undefined}
-                  canEdit={isStaff}
+                  canEdit={isStaff && canEditMeetings}
                   onEdit={() => { setEditing(m); setDialogOpen(true); }}
                   onDelete={() => { if (confirm("Excluir esta reunião?")) remove.mutate(m.id); }}
                 />

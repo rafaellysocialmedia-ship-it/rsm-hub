@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { usePermissions } from "@/hooks/use-permissions";
 import { startViewAs } from "@/lib/view-as.functions";
 import { enterViewAs, leaveViewAs, readViewAs } from "@/lib/view-as";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,33 @@ import {
 export function ViewAsBanner() {
   const [state] = useState(() => (typeof window === "undefined" ? null : readViewAs()));
   const [leaving, setLeaving] = useState(false);
+  // Lote 16: o papel vem da conta agora, não do que foi guardado ao entrar
+  const { hasRole, loading } = useAuth();
+  const { access } = usePermissions();
+  const roleKeys = access?.roles ?? [];
+  const labels = useQuery({
+    queryKey: ["app-roles-labels", roleKeys.join(",")],
+    enabled: !!state && roleKeys.length > 0,
+    queryFn: async () => {
+      const { data } = await supabase.from("app_roles").select("key,label").in("key", roleKeys);
+      return (data ?? []) as { key: string; label: string }[];
+    },
+  });
   if (!state) return null;
+  const roleText = loading
+    ? state.targetRole === "client"
+      ? "cliente"
+      : "equipe"
+    : hasRole("administrator")
+      ? "administrador"
+      : hasRole("team")
+        ? [
+            (labels.data ?? []).map((r) => r.label).join(", ") || "equipe sem papel",
+            access && !access.active ? "desativada" : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")
+        : "cliente";
   return (
     <div
       role="status"
@@ -31,9 +58,8 @@ export function ViewAsBanner() {
     >
       <Eye className="size-4 shrink-0" aria-hidden />
       <span>
-        Você está vendo o RSM como <strong>{state.targetName}</strong> (
-        {state.targetRole === "client" ? "cliente" : "equipe"}). O que fizer aqui fica registrado
-        como essa pessoa.
+        Você está vendo o RSM como <strong>{state.targetName}</strong> ({roleText}). O que fizer aqui
+        fica registrado como essa pessoa.
       </span>
       <Button
         size="sm"

@@ -1,4 +1,5 @@
 import { useAuth } from "@/hooks/use-auth";
+import { usePermissions } from "@/hooks/use-permissions";
 import { localDate } from "@/lib/account-workspace";
 import { isActiveClient, belongsToActiveClient } from "@/lib/active-clients";
 import { createFileRoute } from "@tanstack/react-router";
@@ -40,6 +41,7 @@ export const Route = createFileRoute("/_authenticated/tarefas/")({
 
 function TasksPage() {
   const { user } = useAuth();
+  const canCreateTask = usePermissions().level("tarefas") >= 2;
   const { de, overdue } = Route.useSearch();
   const scope = de === "equipe" ? "all" : "mine";
   const navigate = Route.useNavigate();
@@ -106,6 +108,7 @@ function TasksPage() {
           </h1>
           <p className="text-sm text-muted-foreground">Gestão completa do seu fluxo de produção.</p>
         </div>
+        {canCreateTask && (
         <Button
           onClick={() => {
             setEditing(null);
@@ -115,6 +118,7 @@ function TasksPage() {
         >
           <Plus className="mr-2 h-4 w-4" /> Nova tarefa
         </Button>
+        )}
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -206,7 +210,7 @@ function TasksPage() {
             icon={ListTodo}
             title="A equipe não tem tarefas abertas."
             description="Tarefas criadas para os clientes ativos aparecem aqui."
-            actions={[{ label: "Nova tarefa", onClick: () => { setEditing(null); setDefaultStatus("todo"); setDialogOpen(true); } }]}
+            actions={canCreateTask ? [{ label: "Nova tarefa", onClick: () => { setEditing(null); setDefaultStatus("todo"); setDialogOpen(true); } }] : []}
           />
         ) : (
           <EmptyState
@@ -214,7 +218,7 @@ function TasksPage() {
             title="Você não tem tarefas atribuídas."
             description="Quando alguém atribuir uma tarefa a você, ela aparece aqui."
             actions={[
-              { label: "Nova tarefa", onClick: () => { setEditing(null); setDefaultStatus("todo"); setDialogOpen(true); } },
+              ...(canCreateTask ? [{ label: "Nova tarefa", onClick: () => { setEditing(null); setDefaultStatus("todo"); setDialogOpen(true); } }] : []),
               { label: "Ver tarefas da equipe", onClick: () => void navigate({ search: { de: "equipe", overdue } }) },
             ]}
           />

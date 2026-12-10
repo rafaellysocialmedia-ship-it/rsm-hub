@@ -1,4 +1,5 @@
 import { ApprovalFollowUps } from "@/components/approval/approval-follow-ups";
+import { usePermissions } from "@/hooks/use-permissions";
 import { BillingHomeCard } from "@/components/finance/billing-home-card";
 import { FreezeReviewBanner } from "@/components/clients/client-freeze";
 import { ReportsReadyBanner } from "@/components/reports/reports-ready-banner";
@@ -29,6 +30,7 @@ type Item = { id: string; client: string; title: string; date: string | null; ta
 const SEVERITY: Record<string, number> = { critical: 0, attention: 1 };
 export function OperationalDashboard({ name }: { name: string }) {
   const access = useFinanceAccess();
+  const { level } = usePermissions();
   const retention = useRetention();
   const [selection, setSelection] = useState<string | null>(null);
   const [meetingOpen, setMeetingOpen] = useState(false);
@@ -233,9 +235,11 @@ export function OperationalDashboard({ name }: { name: string }) {
             Olá, {name}. {new Date(today + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })} · pendências e compromissos das contas ativas.
           </p>
         </div>
-        <Button asChild variant="outline">
-          <Link to="/clientes">Gerenciar clientes e histórico</Link>
-        </Button>
+        {level("clientes") >= 1 && (
+          <Button asChild variant="outline">
+            <Link to="/clientes">Gerenciar clientes e histórico</Link>
+          </Button>
+        )}
       </header>
       <ReportsReadyBanner />
       <FreezeReviewBanner />
@@ -277,12 +281,16 @@ export function OperationalDashboard({ name }: { name: string }) {
                     <p className="text-base font-semibold">Tudo em dia por hoje.</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <Button asChild variant="outline" size="sm" className="h-10">
-                      <Link to="/conteudo/calendario">Abrir Calendário</Link>
-                    </Button>
-                    <Button asChild variant="outline" size="sm" className="h-10">
-                      <Link to="/tarefas" search={{ de: "minhas" }}>Abrir Tarefas</Link>
-                    </Button>
+                    {level("conteudo") >= 1 && (
+                      <Button asChild variant="outline" size="sm" className="h-10">
+                        <Link to="/conteudo/calendario">Abrir Calendário</Link>
+                      </Button>
+                    )}
+                    {level("tarefas") >= 1 && (
+                      <Button asChild variant="outline" size="sm" className="h-10">
+                        <Link to="/tarefas" search={{ de: "minhas" }}>Abrir Tarefas</Link>
+                      </Button>
+                    )}
                   </div>
                 </div>
               ) : (
@@ -350,9 +358,11 @@ export function OperationalDashboard({ name }: { name: string }) {
                     <strong className="block text-2xl font-semibold tabular-nums">{upcoming.length}</strong>
                     <span className="text-xs text-muted-foreground">Hoje e próximos 7 dias</span>
                   </div>
-                  <Button asChild variant="outline" size="sm" className="h-10">
-                    <Link to="/conteudo/calendario">Ver calendário</Link>
-                  </Button>
+                  {level("conteudo") >= 1 && (
+                    <Button asChild variant="outline" size="sm" className="h-10">
+                      <Link to="/conteudo/calendario">Ver calendário</Link>
+                    </Button>
+                  )}
                 </div>
                 {meetingsToday.length > 0 && (
                   <div className="flex items-center justify-between gap-3 rounded-xl border bg-card p-4">
@@ -394,9 +404,11 @@ export function OperationalDashboard({ name }: { name: string }) {
               // Semana sem reunião: card compacto com a ação de agendar.
               <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed p-3">
                 <p className="text-sm text-muted-foreground">Nenhuma reunião nesta semana.</p>
-                <Button size="sm" onClick={() => setMeetingOpen(true)}>
-                  <CalendarPlus className="mr-1.5 size-4" aria-hidden /> Agendar reunião
-                </Button>
+                {level("reunioes") >= 2 && (
+                  <Button size="sm" onClick={() => setMeetingOpen(true)}>
+                    <CalendarPlus className="mr-1.5 size-4" aria-hidden /> Agendar reunião
+                  </Button>
+                )}
               </div>
             )}
             <ScheduleMeeting open={meetingOpen} onOpenChange={setMeetingOpen} />

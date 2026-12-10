@@ -234,6 +234,9 @@ function ClientMasterPage() {
     void navigate({ search: { tab: value }, replace: true });
   };
   const { level } = usePermissions();
+  // Lote 16: botões de ação seguem a mesma regra do banco
+  const canEditClient = isAdmin || level("clientes") >= 2;
+  const canEditContent = isAdmin || level("conteudo") >= 2;
   const tabs = FICHA_TABS.filter((g) => !g.adminOnly || isAdmin)
     .map((g) => ({ ...g, items: g.items.filter(([v]) => !ITEM_AREA[v] || level(ITEM_AREA[v]) >= 1) }))
     .filter((g) => g.items.length > 0);
@@ -314,15 +317,17 @@ function ClientMasterPage() {
     <>
       {!client.churned && (
         <>
-          {tab !== "contents" && (
+          {tab !== "contents" && level("conteudo") >= 2 && (
             <Button size="sm" onClick={() => setPostOpen(true)}>
               <Plus className="mr-2 h-4 w-4" />
               Adicionar conteúdo
             </Button>
           )}
-          <Button size="sm" variant="outline" onClick={() => setTaskOpen(true)}>
-            Nova demanda
-          </Button>
+          {level("tarefas") >= 2 && (
+            <Button size="sm" variant="outline" onClick={() => setTaskOpen(true)}>
+              Nova demanda
+            </Button>
+          )}
         </>
       )}
       <DropdownMenu>
@@ -347,18 +352,24 @@ function ClientMasterPage() {
                   Serviços e vencimentos
                 </DropdownMenuItem>
               )}
-              <DropdownMenuItem onSelect={() => setTab("files")}>
-                <FilePlus2 className="mr-2 h-4 w-4" />
-                Adicionar arquivo
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setTab("contents")}>
-                <Send className="mr-2 h-4 w-4" />
-                Enviar para aprovação
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setMeetingOpen(true)}>
-                <Video className="mr-2 h-4 w-4" />
-                Agendar reunião
-              </DropdownMenuItem>
+              {Math.max(level("conteudo"), level("clientes")) >= 2 && (
+                <DropdownMenuItem onSelect={() => setTab("files")}>
+                  <FilePlus2 className="mr-2 h-4 w-4" />
+                  Adicionar arquivo
+                </DropdownMenuItem>
+              )}
+              {level("aprovacoes") >= 2 && (
+                <DropdownMenuItem onSelect={() => setTab("contents")}>
+                  <Send className="mr-2 h-4 w-4" />
+                  Enviar para aprovação
+                </DropdownMenuItem>
+              )}
+              {level("reunioes") >= 2 && (
+                <DropdownMenuItem onSelect={() => setMeetingOpen(true)}>
+                  <Video className="mr-2 h-4 w-4" />
+                  Agendar reunião
+                </DropdownMenuItem>
+              )}
               <DropdownMenuSeparator />
             </>
           )}
@@ -385,10 +396,12 @@ function ClientMasterPage() {
             <Copy className="mr-2 h-4 w-4" />
             Copiar acesso ao portal
           </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => setEditOpen(true)}>
-            <Pencil className="mr-2 h-4 w-4" />
-            Editar cliente
-          </DropdownMenuItem>
+          {level("clientes") >= 2 && (
+            <DropdownMenuItem onSelect={() => setEditOpen(true)}>
+              <Pencil className="mr-2 h-4 w-4" />
+              Editar cliente
+            </DropdownMenuItem>
+          )}
           {!client.churned && !openExit && !openFreeze && !client.is_internal && canFreeze && (
             <DropdownMenuItem onSelect={() => setFreezeOpen(true)}>
               <Snowflake className="mr-2 h-4 w-4" />
@@ -500,7 +513,7 @@ function ClientMasterPage() {
             title="Entregas por formato"
             hint="Distribuição do plano por formato e o que já foi produzido no mês"
           >
-            <Deliveries clientId={client.id} canEdit={canEdit && !client.churned} />
+            <Deliveries clientId={client.id} canEdit={canEditContent && !client.churned} />
           </OverviewSection>
           <OverviewSection
             title="Jornada do cliente"
@@ -531,18 +544,18 @@ function ClientMasterPage() {
           )}
         </TabsContent>
         <TabsContent value="support" className="mt-0">
-          <ClientRequests clientId={client.id} canEdit={canEdit} />
+          <ClientRequests clientId={client.id} canEdit={canEditClient || canEditContent} />
         </TabsContent>
         <TabsContent value="retention" className="mt-0">
           <RetentionWorkspace clientId={client.id} />
         </TabsContent>
         <TabsContent value="strategy" className="mt-0 space-y-4">
-          <BrandIdentityCard clientId={client.id} clientName={client.name} logoPath={client.logo_url} canEdit={canEdit} />
-          <AccountStrategy clientId={client.id} canEdit={canEdit} />
+          <BrandIdentityCard clientId={client.id} clientName={client.name} logoPath={client.logo_url} canEdit={canEditClient || canEditContent} />
+          <AccountStrategy clientId={client.id} canEdit={canEditClient || canEditContent} />
           <ClientBriefingsTab clientId={client.id} />
         </TabsContent>
         <TabsContent value="contents" className="mt-0">
-          <AccountContents client={client} canEdit={!client.churned} />
+          <AccountContents client={client} canEdit={canEditContent && !client.churned} />
         </TabsContent>
         <TabsContent value="calendar" className="mt-0">
           <ClientCalendarPage clientId={client.id} />
@@ -551,7 +564,7 @@ function ClientMasterPage() {
           <FeedPreview clientId={client.id} name={client.name} logo={client.logo_url} />
         </TabsContent>
         <TabsContent value="onboarding" className="mt-0">
-          <ClientOnboarding clientId={client.id} canEdit={canEdit && !client.churned} />
+          <ClientOnboarding clientId={client.id} canEdit={canEditClient && !client.churned} />
         </TabsContent>
         <TabsContent value="approvals" className="mt-0">
           <ClientPortal clientId={client.id} />
@@ -570,7 +583,7 @@ function ClientMasterPage() {
               <ContractsCard clientId={client.id} />
             </TabsContent>
             <TabsContent value="services" className="mt-0">
-              <ServicesTab clientId={client.id} canEdit={canEdit} />
+              <ServicesTab clientId={client.id} canEdit={isAdmin || level("financeiro") >= 2} />
             </TabsContent>
             <TabsContent value="hours" className="mt-0 space-y-4">
               <Card>
@@ -599,7 +612,7 @@ function ClientMasterPage() {
           <AccountMeetings
             clientId={client.id}
             clientName={client.name}
-            canEdit={!client.churned}
+            canEdit={(isAdmin || level("reunioes") >= 2) && !client.churned}
           />
         </TabsContent>
         <TabsContent value="files" className="mt-0 space-y-4">
@@ -610,17 +623,17 @@ function ClientMasterPage() {
           <VaultPanel scope={{ clientId: client.id }} />
         </TabsContent>
         <TabsContent value="accounts" className="mt-0">
-          <AccountsTab clientId={client.id} canEdit={canEdit} />
+          <AccountsTab clientId={client.id} canEdit={canEditClient} />
         </TabsContent>
         <TabsContent value="assets" className="mt-0">
-          <DigitalAssetsTab clientId={client.id} canEdit={canEdit} />
+          <DigitalAssetsTab clientId={client.id} canEdit={canEditClient} />
         </TabsContent>
         <TabsContent value="integrations" className="mt-0 space-y-4">
           <InstagramConnectionCard clientId={client.id} clientName={client.name} igResult={igResult} igReason={igReason} />
           <IntegrationsTab clientId={client.id} />
         </TabsContent>
         <TabsContent value="contacts" className="mt-0">
-          <ClientContactsTab clientId={client.id} canEdit={canEdit} fallback={contactInfo} />
+          <ClientContactsTab clientId={client.id} canEdit={canEditClient} fallback={contactInfo} />
         </TabsContent>
         <TabsContent value="history" className="mt-0 space-y-5">
           <AccountActivity clientId={client.id} />
@@ -629,7 +642,7 @@ function ClientMasterPage() {
         <TabsContent value="settings" className="mt-0 space-y-4">
           <ClientSetupChecklist client={client} onEdit={() => setEditOpen(true)} onSection={openSettings} />
           {client.churned && <ChurnCard clientId={client.id} />}
-          <InfoTab client={client} canEdit={canEdit} />
+          <InfoTab client={client} canEdit={canEditClient} />
         </TabsContent>
         <TabsContent value="team" className="mt-0">
           <TeamTab clientId={client.id} canEdit={isAdmin} />

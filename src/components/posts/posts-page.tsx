@@ -436,9 +436,11 @@ export function PostsPage({ section }: { section: PostsSection }) {
             <Download className="size-3.5" />
             <span className="hidden sm:inline">Exportar</span>
           </Button>
-          <Button type="button" size="sm" disabled={!workspace.canCreate} onClick={() => openNew()} className="hidden h-8 gap-1.5 rounded-lg px-3 text-xs md:inline-flex">
-            <Plus className="size-3.5" /> Nova publicação
-          </Button>
+          {workspace.canCreate && (
+            <Button type="button" size="sm" onClick={() => openNew()} className="hidden h-8 gap-1.5 rounded-lg px-3 text-xs md:inline-flex">
+              <Plus className="size-3.5" /> Nova publicação
+            </Button>
+          )}
         </div>
       </div>
 
@@ -683,7 +685,7 @@ export function PostsPage({ section }: { section: PostsSection }) {
                 clientMap={clientMap}
                 onOpen={openExisting}
                 onStatusChange={(id, status) => updateStatus.mutate({ id, status })}
-                onAdd={(status) => openNew({ status })}
+                onAdd={workspace.canCreate ? (status) => openNew({ status }) : undefined}
               />
             )}
             {view === "timeline" && (
@@ -697,14 +699,15 @@ export function PostsPage({ section }: { section: PostsSection }) {
       </div>
 
       {/* Celular: botão fixo, grande o bastante para tocar (56 px). */}
-      <Button
-        type="button"
-        disabled={!workspace.canCreate}
-        onClick={() => openNew()}
-        className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-30 h-14 gap-2 rounded-full px-5 text-sm shadow-elevated md:hidden"
-      >
-        <Plus className="size-5" /> Nova publicação
-      </Button>
+      {workspace.canCreate && (
+        <Button
+          type="button"
+          onClick={() => openNew()}
+          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-30 h-14 gap-2 rounded-full px-5 text-sm shadow-elevated md:hidden"
+        >
+          <Plus className="size-5" /> Nova publicação
+        </Button>
+      )}
       {/* Espaço para o botão fixo não cobrir o último item da lista. */}
       <div className="h-16 md:hidden" aria-hidden="true" />
 

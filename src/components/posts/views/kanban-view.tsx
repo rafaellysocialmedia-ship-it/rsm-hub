@@ -26,7 +26,7 @@ type Props = {
   clientMap: Map<string, string>;
   onOpen: (post: Post) => void;
   onStatusChange: (id: string, status: PostStatus) => void;
-  onAdd: (status: PostStatus) => void;
+  onAdd?: (status: PostStatus) => void;
 };
 
 export function KanbanView({ posts, clientMap, onOpen, onStatusChange, onAdd }: Props) {
@@ -89,7 +89,7 @@ export function KanbanView({ posts, clientMap, onOpen, onStatusChange, onAdd }: 
             posts={grouped.get(s.value) ?? []}
             clientMap={clientMap}
             onOpen={onOpen}
-            onAdd={() => onAdd(s.value)}
+            onAdd={onAdd ? () => onAdd(s.value) : undefined}
             fullWidth={isMobile}
           />
         ))}
@@ -110,7 +110,7 @@ function Column({
 }: {
   status: PostStatus; label: string; dot: string;
   posts: Post[]; clientMap: Map<string, string>;
-  onOpen: (p: Post) => void; onAdd: () => void; fullWidth?: boolean;
+  onOpen: (p: Post) => void; onAdd?: () => void; fullWidth?: boolean;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
   return (
@@ -121,9 +121,11 @@ function Column({
           <span className="text-xs font-medium">{label}</span>
           <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">{posts.length}</Badge>
         </div>
-        <Button size="icon" variant="ghost" className={fullWidth ? "size-10" : "h-6 w-6"} aria-label={`Nova publicação em ${label}`} onClick={onAdd}>
+        {onAdd && (
+          <Button size="icon" variant="ghost" className={fullWidth ? "size-10" : "h-6 w-6"} aria-label={`Nova publicação em ${label}`} onClick={onAdd}>
           <Plus className="h-3.5 w-3.5" />
         </Button>
+        )}
       </div>
       <div
         ref={setNodeRef}
