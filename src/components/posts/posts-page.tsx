@@ -59,33 +59,16 @@ import { PostBalanceControlBar } from "@/components/posts/post-balance-control-b
 import { formatMonth } from "@/lib/post-quota";
 import { usePostLedger } from "@/hooks/use-post-ledger";
 import { monthOverflow, type PostLedgerRow } from "@/lib/post-ledger";
-import { exportCalendarXlsx } from "@/lib/export-calendar";
 import { CalendarSkeleton, InlineSkeleton, ListSkeleton, TableSkeleton } from "@/components/skeletons";
 import { useStickyState } from "@/hooks/use-sticky-state";
 
-type ViewMode = "calendar" | "list" | "kanban" | "timeline" | "table";
-
-/** Abas da área Conteúdo: o Calendário reúne Mês/Semana/Dia, Lista e Timeline;
- *  o Quadro reúne Kanban e Tabela. */
-export const POSTS_SECTIONS = {
-  calendario: { title: "Calendário", path: "/conteudo/calendario", views: ["calendar", "list", "timeline"] as ViewMode[] },
-  quadro: { title: "Quadro", path: "/conteudo/quadro", views: ["kanban", "table"] as ViewMode[] },
-} as const;
-export type PostsSection = keyof typeof POSTS_SECTIONS;
+import { POSTS_SECTIONS, type PostsSection, type ViewMode } from "@/lib/posts-sections";
+export { POSTS_SECTIONS, validatePostsSearch, type PostsSection } from "@/lib/posts-sections";
 
 function defaultView(section: PostsSection, isMobile: boolean): ViewMode {
   if (section === "quadro") return "kanban";
   // No celular o Calendário abre em Lista (agrupada por dia).
   return isMobile ? "list" : "calendar";
-}
-
-export function validatePostsSearch(section: PostsSection) {
-  return (s: Record<string, unknown>): { view?: ViewMode } & Record<string, unknown> => ({
-    ...s,
-    view: (POSTS_SECTIONS[section].views as string[]).includes(String(s.view))
-      ? (String(s.view) as ViewMode)
-      : undefined,
-  });
 }
 
 const VIEW_OPTIONS = [
@@ -424,7 +407,9 @@ export function PostsPage({ section }: { section: PostsSection }) {
             title="Exportar publicações para Excel"
             aria-label="Exportar publicações para Excel"
             className="h-8 gap-1.5 px-2.5 text-xs"
-            onClick={() => {
+            onClick={async () => {
+              // A biblioteca do Excel é grande: só carrega quando alguém exporta.
+              const { exportCalendarXlsx } = await import("@/lib/export-calendar");
               const clientName = clientFilter !== "all"
                 ? (clientMap.get(clientFilter) ?? "cliente")
                 : "todos-clientes";

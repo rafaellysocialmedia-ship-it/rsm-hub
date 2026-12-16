@@ -13,7 +13,7 @@ import { usePermissions } from "@/hooks/use-permissions";
 import { ReviewDialog } from "@/components/approval/review-dialog";
 import { refreshPostViews } from "./post-workspace";
 import type { Json } from "@/integrations/supabase/types";
-import { Children, cloneElement, isValidElement, useEffect, useState, useRef } from "react";
+import { Children, cloneElement, isValidElement, lazy, Suspense, useEffect, useState, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CheckSquare,
@@ -74,7 +74,10 @@ import {
   type RecurrenceRule,
 } from "@/lib/posts";
 import type { Client } from "@/lib/clients";
-import { RichTextEditor } from "./rich-text-editor";
+// O editor de texto (Tiptap) é pesado: só carrega quando o editor de post abre.
+const RichTextEditor = lazy(() =>
+  import("./rich-text-editor").then((m) => ({ default: m.RichTextEditor })),
+);
 import { PostCreativePreview, usePostCreatives } from "./post-creative-viewer";
 import { cn } from "@/lib/utils";
 import { Switch } from "@/components/ui/switch";
@@ -973,12 +976,14 @@ export function PostEditorSheet({
                 )}
 
                 <Field label="Legenda">
-                  <RichTextEditor
-                    disabled={saveMutation.isPending || readOnly}
-                    value={form.caption ?? ""}
-                    onChange={(html) => update("caption", html)}
-                    placeholder="Escreva a legenda..."
-                  />
+                  <Suspense fallback={<div className="h-32 animate-pulse rounded-md border bg-muted/40" />}>
+                    <RichTextEditor
+                      disabled={saveMutation.isPending || readOnly}
+                      value={form.caption ?? ""}
+                      onChange={(html) => update("caption", html)}
+                      placeholder="Escreva a legenda..."
+                    />
+                  </Suspense>
                 </Field>
               </>
             );

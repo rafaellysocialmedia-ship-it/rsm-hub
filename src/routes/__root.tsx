@@ -143,6 +143,31 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Depois de uma atualização do app, uma aba aberta antes dela pede arquivos que
+ * não existem mais e a tela fica parada carregando. Nesse caso recarrega a
+ * página uma vez, sozinha, em vez de a pessoa precisar atualizar.
+ */
+function ReloadOnStaleAssets() {
+  useEffect(() => {
+    const KEY = "rsm:reload-after-update";
+    const onPreloadError = (event: Event) => {
+      event.preventDefault();
+      try {
+        const last = Number(sessionStorage.getItem(KEY) ?? 0);
+        if (Date.now() - last < 30_000) return;
+        sessionStorage.setItem(KEY, String(Date.now()));
+      } catch {
+        /* sem sessionStorage: recarrega mesmo assim */
+      }
+      window.location.reload();
+    };
+    window.addEventListener("vite:preloadError", onPreloadError);
+    return () => window.removeEventListener("vite:preloadError", onPreloadError);
+  }, []);
+  return null;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
@@ -151,6 +176,7 @@ function RootComponent() {
       <ThemeProvider defaultTheme="dark">
         <AuthProvider>
           <BrandTitleSync />
+          <ReloadOnStaleAssets />
           <Outlet />
           <Toaster richColors position="bottom-right" closeButton duration={5000} />
         </AuthProvider>

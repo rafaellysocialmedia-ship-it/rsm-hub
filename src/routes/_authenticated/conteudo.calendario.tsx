@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PostsPage, validatePostsSearch } from "@/components/posts/posts-page";
+import { PostsPage } from "@/components/posts/posts-page";
+import { validatePostsSearch } from "@/lib/posts-sections";
 
 export const Route = createFileRoute("/_authenticated/conteudo/calendario")({
   validateSearch: validatePostsSearch("calendario"),
