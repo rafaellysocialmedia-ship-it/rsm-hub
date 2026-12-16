@@ -39,15 +39,29 @@ export function createSupabaseFetch(supabaseKey: string): typeof fetch {
       sourceSignal?.addEventListener("abort", forwardAbort, { once: true });
     }
 
-    const timeout = setTimeout(
-      () => controller.abort(new Error("Tempo limite de conexão com o banco excedido")),
-      SUPABASE_REQUEST_TIMEOUT_MS,
-    );
+    // Se a página ficou travada (computador lento, aba em segundo plano), o relógio
+    // do tempo limite "anda" sem a resposta poder ser lida. Nesse caso dá mais
+    // prazo em vez de cancelar uma resposta que provavelmente já chegou.
+    let timeout: ReturnType<typeof setTimeout>;
+    let extensions = 0;
+    const arm = (ms: number) => {
+      const expected = Date.now() + ms;
+      timeout = setTimeout(() => {
+        const late = Date.now() - expected;
+        if (late > 2_000 && extensions < 3) {
+          extensions++;
+          arm(5_000);
+          return;
+        }
+        controller.abort(new Error("Tempo limite de conexão com o banco excedido"));
+      }, ms);
+    };
+    arm(SUPABASE_REQUEST_TIMEOUT_MS);
 
     try {
       return await fetch(input, { ...init, headers, signal: controller.signal });
     } finally {
-      clearTimeout(timeout);
+      clearTimeout(timeout!);
       sourceSignal?.removeEventListener("abort", forwardAbort);
     }
   };

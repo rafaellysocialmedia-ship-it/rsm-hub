@@ -105,11 +105,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   async function loadUserData(userId: string) {
-    const [{ data: prof, error: profileError }, { data: rs, error: rolesError }] =
-      await Promise.all([
+    const fetchOnce = () =>
+      Promise.all([
         supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
         supabase.from("user_roles").select("role").eq("user_id", userId),
       ]);
+    // Num computador lento a primeira tentativa pode estourar o tempo limite;
+    // sem os papéis o app não sabe o que mostrar e fica parado. Tenta de novo.
+    let [{ data: prof, error: profileError }, { data: rs, error: rolesError }] = await fetchOnce();
+    for (let attempt = 1; attempt <= 2 && (profileError || rolesError); attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 800 * attempt));
+      [{ data: prof, error: profileError }, { data: rs, error: rolesError }] = await fetchOnce();
+    }
 
     if (profileError) console.error("Erro ao carregar perfil", profileError);
     if (rolesError) console.error("Erro ao carregar permissões", rolesError);
