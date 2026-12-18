@@ -36,13 +36,15 @@ export type ReportViewProps = {
   agency?: { name: string; logo_url: string | null };
   /** Marca da agência; sem ela, a marca RSM. */
   brand?: Brand;
+  /** Números do Meta Ads no mês (Lote 18); quando existem, substituem os de tráfego cadastrados à mão. */
+  ads?: { spend: number; reach: number; clicks: number; leads: number; impressions: number; campaigns: number } | null;
   /** Na revisão, seções escondidas aparecem apagadas em vez de sumir. */
   showHidden?: boolean;
   /** Avisos de revisão (ex.: comentário vazio) só na tela da equipe. */
   staff?: boolean;
 };
 
-export function ReportView({ data, comment, nextStep, hidden, thumbs = {}, agency, brand: brandProp, showHidden = false, staff = false }: ReportViewProps) {
+export function ReportView({ data, comment, nextStep, hidden, thumbs = {}, agency, brand: brandProp, ads, showHidden = false, staff = false }: ReportViewProps) {
   const brand = brandProp ?? DEFAULT_BRAND;
   const isDefault = brand.color_base === DEFAULT_BRAND.color_base && brand.color_accent === DEFAULT_BRAND.color_accent;
   const vars = {
@@ -215,17 +217,31 @@ export function ReportView({ data, comment, nextStep, hidden, thumbs = {}, agenc
           )}
 
         {/* g) Tráfego pago */}
-        {data.traffic &&
-          wrap(
-            "traffic",
-            <Section title="Tráfego pago">
-              <div className="grid grid-cols-3 gap-3">
-                <MiniStat label="Investimento" value={fmtBRL(data.traffic.spend)} />
-                <MiniStat label="Leads" value={fmtInt(data.traffic.leads)} />
-                <MiniStat label="Custo por lead" value={fmtBRL(data.traffic.cpl)} />
-              </div>
-            </Section>,
-          )}
+        {ads
+          ? wrap(
+              "traffic",
+              <Section title="Tráfego pago" subtitle="Anúncios na Meta (Facebook e Instagram)">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  <MiniStat label="Investimento" value={fmtBRL(Number(ads.spend))} />
+                  <MiniStat label="Leads" value={fmtInt(Number(ads.leads))} />
+                  <MiniStat label="Custo por lead" value={Number(ads.leads) > 0 ? fmtBRL(Number(ads.spend) / Number(ads.leads)) : "—"} />
+                  <MiniStat label="Cliques" value={fmtInt(Number(ads.clicks))} />
+                  <MiniStat label="CTR" value={Number(ads.impressions) > 0 ? `${((Number(ads.clicks) / Number(ads.impressions)) * 100).toFixed(2).replace(".", ",")}%` : "—"} />
+                  <MiniStat label="Campanhas" value={fmtInt(Number(ads.campaigns))} />
+                </div>
+              </Section>,
+            )
+          : data.traffic &&
+            wrap(
+              "traffic",
+              <Section title="Tráfego pago">
+                <div className="grid grid-cols-3 gap-3">
+                  <MiniStat label="Investimento" value={fmtBRL(data.traffic.spend)} />
+                  <MiniStat label="Leads" value={fmtInt(data.traffic.leads)} />
+                  <MiniStat label="Custo por lead" value={fmtBRL(data.traffic.cpl)} />
+                </div>
+              </Section>,
+            )}
 
         {/* h) Comentário da social media */}
         {wrap(

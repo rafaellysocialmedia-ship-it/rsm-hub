@@ -6,7 +6,7 @@ import { ArrowLeft, CheckCircle2, Copy, Download, ExternalLink, Loader2, Refresh
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { ReportView } from "@/components/reports/report-view";
+import { ReportView, type ReportViewProps } from "@/components/reports/report-view";
 import { SendReportDialog } from "@/components/reports/send-report-dialog";
 import {
   REPORT_SECTIONS,
@@ -54,6 +54,14 @@ function ReviewReportPage() {
     },
   });
   const brand = useBrand();
+  const ads = useQuery({
+    queryKey: ["report-ads", r?.client_id, r?.report_month],
+    enabled: !!r,
+    queryFn: async () => {
+      const { data } = await supabase.rpc("meta_ads_month" as never, { _client_id: r!.client_id, _month: r!.report_month } as never);
+      return (data ?? null) as unknown as ReportViewProps["ads"];
+    },
+  });
   const agency = useQuery({
     queryKey: ["workspace-settings-public"],
     queryFn: async () => {
@@ -177,6 +185,7 @@ function ReviewReportPage() {
             thumbs={thumbs.data ?? {}}
             agency={agency.data}
             brand={brand}
+            ads={ads.data ?? null}
             showHidden
             staff
           />

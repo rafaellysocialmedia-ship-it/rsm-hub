@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Download, Loader2, ShieldAlert } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { ReportView } from "@/components/reports/report-view";
+import { ReportView, type ReportViewProps } from "@/components/reports/report-view";
 import { downloadReportPdf, reportPdfName } from "@/components/reports/report-pdf";
 import { reportMonthLabel, type ReportData } from "@/lib/client-report";
 
@@ -74,6 +74,14 @@ function PublicReportPage() {
   }, [pdf, q.data?.state]);
 
   const brand = useBrand();
+  const ads = useQuery({
+    queryKey: ["public-report-ads", token],
+    enabled: q.data?.state === "ok",
+    queryFn: async () => {
+      const { data } = await supabase.rpc("meta_ads_report_public" as never, { _token: token } as never);
+      return (data ?? null) as unknown as ReportViewProps["ads"];
+    },
+  });
 
   if (q.isLoading) {
     return (
@@ -103,7 +111,7 @@ function PublicReportPage() {
     <div className="min-h-dvh bg-[#F7F3FB]" ref={rootRef}>
       <BrandTheme brand={brand} />
       <div className="sm:py-6">
-        <ReportView data={r.data} comment={r.comment} nextStep={r.next_step} hidden={r.hidden ?? []} thumbs={q.data.thumbs} agency={q.data.agency} brand={brand} />
+        <ReportView data={r.data} comment={r.comment} nextStep={r.next_step} hidden={r.hidden ?? []} thumbs={q.data.thumbs} agency={q.data.agency} brand={brand} ads={ads.data ?? null} />
       </div>
       <div className="sticky bottom-0 border-t border-[#E7DDF1] bg-white/95 p-3 backdrop-blur" style={{ fontFamily: fontStack(brand.font_family) }}>
         <div className="mx-auto flex max-w-[760px] items-center justify-between gap-3">

@@ -1,3 +1,4 @@
+import { MetaAdsPanel } from "@/components/traffic/meta-ads-panel";
 import { currentClientOrigin } from "@/lib/brand";
 import { PageSkeleton } from "@/components/skeletons";
 import { ClientSwitcher } from "@/components/navigation/client-switcher";
@@ -604,6 +605,7 @@ function ClientMasterPage() {
           </>
         )}
         <TabsContent value="reports" className="mt-0 space-y-5">
+          <MetaAdsPanel clientId={client.id} />
           <ClientResultsSummary clientId={client.id} onConnect={() => setTab("integrations")} />
           <ClientReportHistory clientId={client.id} />
           <h3 className="text-base font-medium">Arquivos de relatórios</h3>

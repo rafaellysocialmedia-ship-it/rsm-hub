@@ -26,6 +26,9 @@ import { Route as AuthenticatedInicioIndexRouteImport } from './routes/_authenti
 import { Route as AuthenticatedFinanceiroIndexRouteImport } from './routes/_authenticated/financeiro.index'
 import { Route as AuthenticatedClientesIndexRouteImport } from './routes/_authenticated/clientes.index'
 import { Route as ApiReportsSendEmailRouteImport } from './routes/api/reports/send-email'
+import { Route as ApiMetaAdsSyncRouteImport } from './routes/api/meta-ads/sync'
+import { Route as ApiMetaAdsConnectUrlRouteImport } from './routes/api/meta-ads/connect-url'
+import { Route as ApiMetaAdsAccountsRouteImport } from './routes/api/meta-ads/accounts'
 import { Route as ApiInstagramSyncRouteImport } from './routes/api/instagram/sync'
 import { Route as ApiInstagramStatusRouteImport } from './routes/api/instagram/status'
 import { Route as ApiInstagramConnectUrlRouteImport } from './routes/api/instagram/connect-url'
@@ -66,6 +69,7 @@ import { Route as AuthenticatedClientesClientIdRouteImport } from './routes/_aut
 import { Route as AuthenticatedTrafegoCampanhasIndexRouteImport } from './routes/_authenticated/trafego.campanhas.index'
 import { Route as AuthenticatedConteudoIaIndexRouteImport } from './routes/_authenticated/conteudo.ia.index'
 import { Route as AuthenticatedConfiguracoesCursosIndexRouteImport } from './routes/_authenticated/configuracoes.cursos.index'
+import { Route as ApiIntegrationsMetaAdsCallbackRouteImport } from './routes/api/integrations/meta-ads/callback'
 import { Route as ApiIntegrationsInstagramCallbackRouteImport } from './routes/api/integrations/instagram/callback'
 import { Route as AuthenticatedTrafegoCampanhasCampaignIdRouteImport } from './routes/_authenticated/trafego.campanhas.$campaignId'
 import { Route as AuthenticatedRelatoriosMensalReportIdRouteImport } from './routes/_authenticated/relatorios.mensal_.$reportId'
@@ -165,6 +169,21 @@ const AuthenticatedClientesIndexRoute =
 const ApiReportsSendEmailRoute = ApiReportsSendEmailRouteImport.update({
   id: '/api/reports/send-email',
   path: '/api/reports/send-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMetaAdsSyncRoute = ApiMetaAdsSyncRouteImport.update({
+  id: '/api/meta-ads/sync',
+  path: '/api/meta-ads/sync',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMetaAdsConnectUrlRoute = ApiMetaAdsConnectUrlRouteImport.update({
+  id: '/api/meta-ads/connect-url',
+  path: '/api/meta-ads/connect-url',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMetaAdsAccountsRoute = ApiMetaAdsAccountsRouteImport.update({
+  id: '/api/meta-ads/accounts',
+  path: '/api/meta-ads/accounts',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiInstagramSyncRoute = ApiInstagramSyncRouteImport.update({
@@ -398,6 +417,12 @@ const AuthenticatedConfiguracoesCursosIndexRoute =
     path: '/configuracoes/cursos/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiIntegrationsMetaAdsCallbackRoute =
+  ApiIntegrationsMetaAdsCallbackRouteImport.update({
+    id: '/api/integrations/meta-ads/callback',
+    path: '/api/integrations/meta-ads/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiIntegrationsInstagramCallbackRoute =
   ApiIntegrationsInstagramCallbackRouteImport.update({
     id: '/api/integrations/instagram/callback',
@@ -499,6 +524,9 @@ export interface FileRoutesByFullPath {
   '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
   '/api/instagram/status': typeof ApiInstagramStatusRoute
   '/api/instagram/sync': typeof ApiInstagramSyncRoute
+  '/api/meta-ads/accounts': typeof ApiMetaAdsAccountsRoute
+  '/api/meta-ads/connect-url': typeof ApiMetaAdsConnectUrlRoute
+  '/api/meta-ads/sync': typeof ApiMetaAdsSyncRoute
   '/api/reports/send-email': typeof ApiReportsSendEmailRoute
   '/clientes/': typeof AuthenticatedClientesIndexRoute
   '/financeiro/': typeof AuthenticatedFinanceiroIndexRoute
@@ -516,6 +544,7 @@ export interface FileRoutesByFullPath {
   '/relatorios/mensal/$reportId': typeof AuthenticatedRelatoriosMensalReportIdRoute
   '/trafego/campanhas/$campaignId': typeof AuthenticatedTrafegoCampanhasCampaignIdRoute
   '/api/integrations/instagram/callback': typeof ApiIntegrationsInstagramCallbackRoute
+  '/api/integrations/meta-ads/callback': typeof ApiIntegrationsMetaAdsCallbackRoute
   '/configuracoes/cursos/': typeof AuthenticatedConfiguracoesCursosIndexRoute
   '/conteudo/ia/': typeof AuthenticatedConteudoIaIndexRoute
   '/trafego/campanhas/': typeof AuthenticatedTrafegoCampanhasIndexRoute
@@ -565,6 +594,9 @@ export interface FileRoutesByTo {
   '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
   '/api/instagram/status': typeof ApiInstagramStatusRoute
   '/api/instagram/sync': typeof ApiInstagramSyncRoute
+  '/api/meta-ads/accounts': typeof ApiMetaAdsAccountsRoute
+  '/api/meta-ads/connect-url': typeof ApiMetaAdsConnectUrlRoute
+  '/api/meta-ads/sync': typeof ApiMetaAdsSyncRoute
   '/api/reports/send-email': typeof ApiReportsSendEmailRoute
   '/clientes': typeof AuthenticatedClientesIndexRoute
   '/financeiro': typeof AuthenticatedFinanceiroIndexRoute
@@ -582,6 +614,7 @@ export interface FileRoutesByTo {
   '/relatorios/mensal/$reportId': typeof AuthenticatedRelatoriosMensalReportIdRoute
   '/trafego/campanhas/$campaignId': typeof AuthenticatedTrafegoCampanhasCampaignIdRoute
   '/api/integrations/instagram/callback': typeof ApiIntegrationsInstagramCallbackRoute
+  '/api/integrations/meta-ads/callback': typeof ApiIntegrationsMetaAdsCallbackRoute
   '/configuracoes/cursos': typeof AuthenticatedConfiguracoesCursosIndexRoute
   '/conteudo/ia': typeof AuthenticatedConteudoIaIndexRoute
   '/trafego/campanhas': typeof AuthenticatedTrafegoCampanhasIndexRoute
@@ -634,6 +667,9 @@ export interface FileRoutesById {
   '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
   '/api/instagram/status': typeof ApiInstagramStatusRoute
   '/api/instagram/sync': typeof ApiInstagramSyncRoute
+  '/api/meta-ads/accounts': typeof ApiMetaAdsAccountsRoute
+  '/api/meta-ads/connect-url': typeof ApiMetaAdsConnectUrlRoute
+  '/api/meta-ads/sync': typeof ApiMetaAdsSyncRoute
   '/api/reports/send-email': typeof ApiReportsSendEmailRoute
   '/_authenticated/clientes/': typeof AuthenticatedClientesIndexRoute
   '/_authenticated/financeiro/': typeof AuthenticatedFinanceiroIndexRoute
@@ -651,6 +687,7 @@ export interface FileRoutesById {
   '/_authenticated/relatorios/mensal_/$reportId': typeof AuthenticatedRelatoriosMensalReportIdRoute
   '/_authenticated/trafego/campanhas/$campaignId': typeof AuthenticatedTrafegoCampanhasCampaignIdRoute
   '/api/integrations/instagram/callback': typeof ApiIntegrationsInstagramCallbackRoute
+  '/api/integrations/meta-ads/callback': typeof ApiIntegrationsMetaAdsCallbackRoute
   '/_authenticated/configuracoes/cursos/': typeof AuthenticatedConfiguracoesCursosIndexRoute
   '/_authenticated/conteudo/ia/': typeof AuthenticatedConteudoIaIndexRoute
   '/_authenticated/trafego/campanhas/': typeof AuthenticatedTrafegoCampanhasIndexRoute
@@ -703,6 +740,9 @@ export interface FileRouteTypes {
     | '/api/instagram/connect-url'
     | '/api/instagram/status'
     | '/api/instagram/sync'
+    | '/api/meta-ads/accounts'
+    | '/api/meta-ads/connect-url'
+    | '/api/meta-ads/sync'
     | '/api/reports/send-email'
     | '/clientes/'
     | '/financeiro/'
@@ -720,6 +760,7 @@ export interface FileRouteTypes {
     | '/relatorios/mensal/$reportId'
     | '/trafego/campanhas/$campaignId'
     | '/api/integrations/instagram/callback'
+    | '/api/integrations/meta-ads/callback'
     | '/configuracoes/cursos/'
     | '/conteudo/ia/'
     | '/trafego/campanhas/'
@@ -769,6 +810,9 @@ export interface FileRouteTypes {
     | '/api/instagram/connect-url'
     | '/api/instagram/status'
     | '/api/instagram/sync'
+    | '/api/meta-ads/accounts'
+    | '/api/meta-ads/connect-url'
+    | '/api/meta-ads/sync'
     | '/api/reports/send-email'
     | '/clientes'
     | '/financeiro'
@@ -786,6 +830,7 @@ export interface FileRouteTypes {
     | '/relatorios/mensal/$reportId'
     | '/trafego/campanhas/$campaignId'
     | '/api/integrations/instagram/callback'
+    | '/api/integrations/meta-ads/callback'
     | '/configuracoes/cursos'
     | '/conteudo/ia'
     | '/trafego/campanhas'
@@ -837,6 +882,9 @@ export interface FileRouteTypes {
     | '/api/instagram/connect-url'
     | '/api/instagram/status'
     | '/api/instagram/sync'
+    | '/api/meta-ads/accounts'
+    | '/api/meta-ads/connect-url'
+    | '/api/meta-ads/sync'
     | '/api/reports/send-email'
     | '/_authenticated/clientes/'
     | '/_authenticated/financeiro/'
@@ -854,6 +902,7 @@ export interface FileRouteTypes {
     | '/_authenticated/relatorios/mensal_/$reportId'
     | '/_authenticated/trafego/campanhas/$campaignId'
     | '/api/integrations/instagram/callback'
+    | '/api/integrations/meta-ads/callback'
     | '/_authenticated/configuracoes/cursos/'
     | '/_authenticated/conteudo/ia/'
     | '/_authenticated/trafego/campanhas/'
@@ -875,8 +924,12 @@ export interface RootRouteChildren {
   ApiInstagramConnectUrlRoute: typeof ApiInstagramConnectUrlRoute
   ApiInstagramStatusRoute: typeof ApiInstagramStatusRoute
   ApiInstagramSyncRoute: typeof ApiInstagramSyncRoute
+  ApiMetaAdsAccountsRoute: typeof ApiMetaAdsAccountsRoute
+  ApiMetaAdsConnectUrlRoute: typeof ApiMetaAdsConnectUrlRoute
+  ApiMetaAdsSyncRoute: typeof ApiMetaAdsSyncRoute
   ApiReportsSendEmailRoute: typeof ApiReportsSendEmailRoute
   ApiIntegrationsInstagramCallbackRoute: typeof ApiIntegrationsInstagramCallbackRoute
+  ApiIntegrationsMetaAdsCallbackRoute: typeof ApiIntegrationsMetaAdsCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -998,6 +1051,27 @@ declare module '@tanstack/react-router' {
       path: '/api/reports/send-email'
       fullPath: '/api/reports/send-email'
       preLoaderRoute: typeof ApiReportsSendEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/meta-ads/sync': {
+      id: '/api/meta-ads/sync'
+      path: '/api/meta-ads/sync'
+      fullPath: '/api/meta-ads/sync'
+      preLoaderRoute: typeof ApiMetaAdsSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/meta-ads/connect-url': {
+      id: '/api/meta-ads/connect-url'
+      path: '/api/meta-ads/connect-url'
+      fullPath: '/api/meta-ads/connect-url'
+      preLoaderRoute: typeof ApiMetaAdsConnectUrlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/meta-ads/accounts': {
+      id: '/api/meta-ads/accounts'
+      path: '/api/meta-ads/accounts'
+      fullPath: '/api/meta-ads/accounts'
+      preLoaderRoute: typeof ApiMetaAdsAccountsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/instagram/sync': {
@@ -1280,6 +1354,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedConfiguracoesCursosIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/integrations/meta-ads/callback': {
+      id: '/api/integrations/meta-ads/callback'
+      path: '/api/integrations/meta-ads/callback'
+      fullPath: '/api/integrations/meta-ads/callback'
+      preLoaderRoute: typeof ApiIntegrationsMetaAdsCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/integrations/instagram/callback': {
       id: '/api/integrations/instagram/callback'
       path: '/api/integrations/instagram/callback'
@@ -1499,8 +1580,12 @@ const rootRouteChildren: RootRouteChildren = {
   ApiInstagramConnectUrlRoute: ApiInstagramConnectUrlRoute,
   ApiInstagramStatusRoute: ApiInstagramStatusRoute,
   ApiInstagramSyncRoute: ApiInstagramSyncRoute,
+  ApiMetaAdsAccountsRoute: ApiMetaAdsAccountsRoute,
+  ApiMetaAdsConnectUrlRoute: ApiMetaAdsConnectUrlRoute,
+  ApiMetaAdsSyncRoute: ApiMetaAdsSyncRoute,
   ApiReportsSendEmailRoute: ApiReportsSendEmailRoute,
   ApiIntegrationsInstagramCallbackRoute: ApiIntegrationsInstagramCallbackRoute,
+  ApiIntegrationsMetaAdsCallbackRoute: ApiIntegrationsMetaAdsCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

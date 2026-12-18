@@ -26,6 +26,7 @@ import {
 import { KpiGrid } from "@/components/traffic/kpi-grid";
 import { CampaignDialog } from "@/components/traffic/campaign-dialog";
 import { TrafficLocked } from "@/components/traffic/traffic-locked";
+import { MetaAdsPanel } from "@/components/traffic/meta-ads-panel";
 import { GrowthAreaChart } from "@/components/dashboard/charts";
 import { ListSkeleton, PageSkeleton } from "@/components/skeletons";
 
@@ -149,8 +150,15 @@ function TrafficDashboard() {
         )}
       </div>
 
+      {isStaff && (
+        <div className="mt-6">
+          <MetaAdsPanel clientId={clientFilter === "all" ? undefined : clientFilter} />
+        </div>
+      )}
+
+      <h2 className="mt-8 text-sm font-semibold">Campanhas cadastradas à mão</h2>
       <KpiGrid
-        className="mt-6"
+        className="mt-3"
         items={[
           { label: "Investimento", value: money(totals.spend) },
           { label: "Cliques", value: num(totals.clicks) },
