@@ -1,3 +1,5 @@
+import { BrandTheme, useBrand } from "@/hooks/use-brand";
+import { logoDark, logoLight } from "@/lib/brand";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AlertCircle, Loader2 } from "lucide-react";
@@ -50,6 +52,7 @@ function AuthPage() {
   const { next } = Route.useSearch();
   const { user, loading, error: authError, hasRole } = useAuth();
   const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
+  const brand = useBrand();
 
   useEffect(() => {
     if (!loading && user) {
@@ -65,16 +68,17 @@ function AuthPage() {
 
   return (
     <div className="relative grid min-h-screen lg:grid-cols-2">
+      <BrandTheme brand={brand} />
       {/* Brand panel */}
       <div className="relative hidden overflow-hidden bg-gradient-brand lg:flex lg:flex-col lg:justify-between lg:p-12">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,theme(colors.white/15),transparent_60%)]" />
         {/* Logomarca branca direto sobre o roxo, sem a caixa branca. */}
         <img
-          src="/rsm-logo-white.png"
-          alt="RSM — Estratégia e Performance"
+          src={logoDark(brand)}
+          alt={brand.logo_dark_url ? brand.agency_name : "RSM — Estratégia e Performance"}
           width={720}
           height={410}
-          className="relative h-auto w-52 object-contain"
+          className="relative h-auto max-h-32 w-52 object-contain object-left"
         />
         <div className="relative space-y-4 text-white">
           <h1 className="text-4xl font-semibold leading-tight tracking-tight">
@@ -84,7 +88,7 @@ function AuthPage() {
             Centralize clientes, equipe e operações em uma única plataforma — moderna, rápida e construída para escalar.
           </p>
         </div>
-        <div className="relative text-xs text-white/60">© {new Date().getFullYear()} RSM Marketing</div>
+        <div className="relative text-xs text-white/60">© {new Date().getFullYear()} {brand.agency_name}</div>
       </div>
 
       {/* Form panel */}
@@ -92,11 +96,11 @@ function AuthPage() {
         <div className="w-full max-w-sm">
           <div className="mb-8 lg:hidden">
             <img
-              src="/rsm-logo.png"
-              alt="RSM — Estratégia e Performance"
+              src={logoLight(brand)}
+              alt={brand.logo_light_url ? brand.agency_name : "RSM — Estratégia e Performance"}
               width={360}
               height={245}
-              className="h-auto w-44 object-contain"
+              className="h-auto max-h-28 w-44 object-contain object-left"
             />
           </div>
 

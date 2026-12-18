@@ -55,6 +55,7 @@ import { Route as AuthenticatedConfiguracoesRegistroRouteImport } from './routes
 import { Route as AuthenticatedConfiguracoesPermissoesRouteImport } from './routes/_authenticated/configuracoes.permissoes'
 import { Route as AuthenticatedConfiguracoesPerfilRouteImport } from './routes/_authenticated/configuracoes.perfil'
 import { Route as AuthenticatedConfiguracoesMarketplaceRouteImport } from './routes/_authenticated/configuracoes.marketplace'
+import { Route as AuthenticatedConfiguracoesMarcaRouteImport } from './routes/_authenticated/configuracoes.marca'
 import { Route as AuthenticatedConfiguracoesFormasDePagamentoRouteImport } from './routes/_authenticated/configuracoes.formas-de-pagamento'
 import { Route as AuthenticatedConfiguracoesFinanceiroRouteImport } from './routes/_authenticated/configuracoes.financeiro'
 import { Route as AuthenticatedConfiguracoesEquipeRouteImport } from './routes/_authenticated/configuracoes.equipe'
@@ -331,6 +332,12 @@ const AuthenticatedConfiguracoesMarketplaceRoute =
     path: '/configuracoes/marketplace',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedConfiguracoesMarcaRoute =
+  AuthenticatedConfiguracoesMarcaRouteImport.update({
+    id: '/configuracoes/marca',
+    path: '/configuracoes/marca',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedConfiguracoesFormasDePagamentoRoute =
   AuthenticatedConfiguracoesFormasDePagamentoRouteImport.update({
     id: '/configuracoes/formas-de-pagamento',
@@ -462,6 +469,7 @@ export interface FileRoutesByFullPath {
   '/configuracoes/equipe': typeof AuthenticatedConfiguracoesEquipeRoute
   '/configuracoes/financeiro': typeof AuthenticatedConfiguracoesFinanceiroRoute
   '/configuracoes/formas-de-pagamento': typeof AuthenticatedConfiguracoesFormasDePagamentoRoute
+  '/configuracoes/marca': typeof AuthenticatedConfiguracoesMarcaRoute
   '/configuracoes/marketplace': typeof AuthenticatedConfiguracoesMarketplaceRoute
   '/configuracoes/perfil': typeof AuthenticatedConfiguracoesPerfilRoute
   '/configuracoes/permissoes': typeof AuthenticatedConfiguracoesPermissoesRoute
@@ -528,6 +536,7 @@ export interface FileRoutesByTo {
   '/configuracoes/equipe': typeof AuthenticatedConfiguracoesEquipeRoute
   '/configuracoes/financeiro': typeof AuthenticatedConfiguracoesFinanceiroRoute
   '/configuracoes/formas-de-pagamento': typeof AuthenticatedConfiguracoesFormasDePagamentoRoute
+  '/configuracoes/marca': typeof AuthenticatedConfiguracoesMarcaRoute
   '/configuracoes/marketplace': typeof AuthenticatedConfiguracoesMarketplaceRoute
   '/configuracoes/perfil': typeof AuthenticatedConfiguracoesPerfilRoute
   '/configuracoes/permissoes': typeof AuthenticatedConfiguracoesPermissoesRoute
@@ -595,6 +604,7 @@ export interface FileRoutesById {
   '/_authenticated/configuracoes/equipe': typeof AuthenticatedConfiguracoesEquipeRoute
   '/_authenticated/configuracoes/financeiro': typeof AuthenticatedConfiguracoesFinanceiroRoute
   '/_authenticated/configuracoes/formas-de-pagamento': typeof AuthenticatedConfiguracoesFormasDePagamentoRoute
+  '/_authenticated/configuracoes/marca': typeof AuthenticatedConfiguracoesMarcaRoute
   '/_authenticated/configuracoes/marketplace': typeof AuthenticatedConfiguracoesMarketplaceRoute
   '/_authenticated/configuracoes/perfil': typeof AuthenticatedConfiguracoesPerfilRoute
   '/_authenticated/configuracoes/permissoes': typeof AuthenticatedConfiguracoesPermissoesRoute
@@ -663,6 +673,7 @@ export interface FileRouteTypes {
     | '/configuracoes/equipe'
     | '/configuracoes/financeiro'
     | '/configuracoes/formas-de-pagamento'
+    | '/configuracoes/marca'
     | '/configuracoes/marketplace'
     | '/configuracoes/perfil'
     | '/configuracoes/permissoes'
@@ -729,6 +740,7 @@ export interface FileRouteTypes {
     | '/configuracoes/equipe'
     | '/configuracoes/financeiro'
     | '/configuracoes/formas-de-pagamento'
+    | '/configuracoes/marca'
     | '/configuracoes/marketplace'
     | '/configuracoes/perfil'
     | '/configuracoes/permissoes'
@@ -795,6 +807,7 @@ export interface FileRouteTypes {
     | '/_authenticated/configuracoes/equipe'
     | '/_authenticated/configuracoes/financeiro'
     | '/_authenticated/configuracoes/formas-de-pagamento'
+    | '/_authenticated/configuracoes/marca'
     | '/_authenticated/configuracoes/marketplace'
     | '/_authenticated/configuracoes/perfil'
     | '/_authenticated/configuracoes/permissoes'
@@ -1190,6 +1203,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedConfiguracoesMarketplaceRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/configuracoes/marca': {
+      id: '/_authenticated/configuracoes/marca'
+      path: '/configuracoes/marca'
+      fullPath: '/configuracoes/marca'
+      preLoaderRoute: typeof AuthenticatedConfiguracoesMarcaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/configuracoes/formas-de-pagamento': {
       id: '/_authenticated/configuracoes/formas-de-pagamento'
       path: '/configuracoes/formas-de-pagamento'
@@ -1354,6 +1374,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedConfiguracoesEquipeRoute: typeof AuthenticatedConfiguracoesEquipeRoute
   AuthenticatedConfiguracoesFinanceiroRoute: typeof AuthenticatedConfiguracoesFinanceiroRoute
   AuthenticatedConfiguracoesFormasDePagamentoRoute: typeof AuthenticatedConfiguracoesFormasDePagamentoRoute
+  AuthenticatedConfiguracoesMarcaRoute: typeof AuthenticatedConfiguracoesMarcaRoute
   AuthenticatedConfiguracoesMarketplaceRoute: typeof AuthenticatedConfiguracoesMarketplaceRoute
   AuthenticatedConfiguracoesPerfilRoute: typeof AuthenticatedConfiguracoesPerfilRoute
   AuthenticatedConfiguracoesPermissoesRoute: typeof AuthenticatedConfiguracoesPermissoesRoute
@@ -1405,6 +1426,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedConfiguracoesFinanceiroRoute,
   AuthenticatedConfiguracoesFormasDePagamentoRoute:
     AuthenticatedConfiguracoesFormasDePagamentoRoute,
+  AuthenticatedConfiguracoesMarcaRoute: AuthenticatedConfiguracoesMarcaRoute,
   AuthenticatedConfiguracoesMarketplaceRoute:
     AuthenticatedConfiguracoesMarketplaceRoute,
   AuthenticatedConfiguracoesPerfilRoute: AuthenticatedConfiguracoesPerfilRoute,

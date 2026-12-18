@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { approvalEmailHtml, sendResendEmail, supabaseAs } from "@/lib/approval-email.server";
+import { brandClientOrigin, getBrandSettings } from "@/lib/brand.server";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -45,13 +46,15 @@ export const Route = createFileRoute("/api/approval/send-email")({
         if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return json({ error: "Cliente sem e-mail no cadastro." }, 400);
 
         const origin = new URL(request.url).origin;
-        if (!link.startsWith(`${origin}/review/`) && !link.startsWith("https://app.rsmmarketing.com.br/review/")) {
+        const brand = await getBrandSettings();
+        const allowed = [origin, "https://app.rsmmarketing.com.br", brandClientOrigin(brand, origin)];
+        if (!allowed.some((o) => link.startsWith(`${o}/review/`))) {
           return json({ error: "Link inválido." }, 400);
         }
         const r = await sendResendEmail({
           to,
           subject: body.subject?.slice(0, 150) || "Conteúdos prontos para sua aprovação 💜✨",
-          html: approvalEmailHtml(message, link, client.name),
+          html: approvalEmailHtml(message, link, client.name, brand),
           text: message,
         });
         if (!r.ok) {

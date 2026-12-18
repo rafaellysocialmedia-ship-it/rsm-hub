@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { approvalEmailHtml, sendResendEmail, supabaseAs } from "@/lib/approval-email.server";
+import { brandClientOrigin, getBrandSettings } from "@/lib/brand.server";
 import { addBusinessDays, deadlineLabel, DEFAULT_REMINDER_MESSAGE, fillMessage, greetingName, monthName } from "@/lib/approval-message";
 
 type Due = {
@@ -33,7 +34,8 @@ export const Route = createFileRoute("/api/approval/reminders")({
         const sb = supabaseAs();
         const { data, error } = await sb.rpc("due_client_reminders", { _key: key });
         if (error) return new Response("Forbidden", { status: 403 });
-        const origin = "https://app.rsmmarketing.com.br";
+        const brand = await getBrandSettings();
+        const origin = brandClientOrigin(brand, "https://app.rsmmarketing.com.br");
         let sent = 0;
         for (const d of (data as unknown as Due[]) ?? []) {
           const link = `${origin}/review/${d.token}`;
@@ -47,7 +49,7 @@ export const Route = createFileRoute("/api/approval/reminders")({
           const r = await sendResendEmail({
             to: d.email,
             subject: `Lembrete: conteúdos de ${monthName(d.month)} aguardando sua aprovação 💜✨`,
-            html: approvalEmailHtml(message, link, d.client_name),
+            html: approvalEmailHtml(message, link, d.client_name, brand),
             text: message,
           });
           if (r.ok) {

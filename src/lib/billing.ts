@@ -1,3 +1,4 @@
+import { currentClientOrigin } from "@/lib/brand";
 /**
  * Cobrança recorrente (Lote 13): textos dos lembretes, etapas da cobrança e link de pagamento.
  * Vale no navegador e no servidor (e-mails automáticos).
@@ -42,7 +43,7 @@ const ddmm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
 export function payUrl(
   token: string,
-  origin = typeof window !== "undefined" ? window.location.origin : "https://app.rsmmarketing.com.br",
+  origin = currentClientOrigin(),
 ) {
   return `${origin}/pagar/${token}`;
 }

@@ -1,3 +1,5 @@
+import { BrandTheme, useBrand } from "@/hooks/use-brand";
+import { whatsappNumber } from "@/lib/approval-message";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Clock, Loader2, MessageSquareWarning, ShieldAlert } from "lucide-react";
@@ -549,8 +551,10 @@ function PostCard({
 }
 
 function Shell({ children, client }: { children: React.ReactNode; client?: ReviewData["client"] }) {
+  const brand = useBrand();
   return (
     <div className="min-h-dvh bg-background">
+      <BrandTheme brand={brand} />
       <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
         <div className="mx-auto flex max-w-xl items-center gap-3 px-4 py-3">
           {client ? (
@@ -558,11 +562,19 @@ function Shell({ children, client }: { children: React.ReactNode; client?: Revie
           ) : null}
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">{client?.name ?? "Aprovação de conteúdo"}</p>
-            <p className="text-xs text-muted-foreground">RSM Marketing · aprovação de conteúdos</p>
+            <p className="text-xs text-muted-foreground">{brand.agency_name} · aprovação de conteúdos</p>
           </div>
         </div>
       </header>
       <main className="mx-auto max-w-xl px-4 py-5">{children}</main>
+      {brand.whatsapp_support && (
+        <p className="pb-8 text-center text-xs text-muted-foreground">
+          Dúvidas?{" "}
+          <a className="font-medium text-primary underline" href={`https://wa.me/${whatsappNumber(brand.whatsapp_support)}`} target="_blank" rel="noreferrer">
+            Falar com {brand.agency_name} no WhatsApp
+          </a>
+        </p>
+      )}
     </div>
   );
 }

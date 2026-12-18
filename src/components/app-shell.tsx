@@ -1,3 +1,4 @@
+import { BrandTheme, useBrand } from "@/hooks/use-brand";
 import { PostWorkspaceProvider } from "./posts/post-workspace";
 import { QuickActionsProvider } from "./navigation/quick-actions";
 import { useEffect, useState, type ReactNode } from "react";
@@ -14,6 +15,8 @@ import { ViewAsBanner } from "./view-as";
 export function AppShell({ children }: { children: ReactNode }) {
   const { hasRole, user } = useAuth();
   const staff = hasRole("administrator") || hasRole("team");
+  // Guarda a marca da agência (links do cliente e portal usam).
+  useBrand();
   const prefs = useNavigationPreferences();
   const [open, setOpen] = useState(true);
   useEffect(() => {
@@ -48,6 +51,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       <PostWorkspaceProvider key={user?.id}>
         <QuickActionsProvider>
           <ViewAsBanner />
+          {/* Portal do cliente com a marca da agência; a equipe fica com a identidade RSM. */}
+          {!staff && hasRole("client") && <BrandTheme />}
           <div className="rsm-app-dense flex min-h-screen w-full bg-background text-foreground">
             <AppSidebar />
             <SidebarInset className="flex min-w-0 flex-1 flex-col bg-transparent">

@@ -1,3 +1,4 @@
+import { reviewUrl } from "@/lib/approval-message";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -33,7 +34,7 @@ export function ReviewLinks({ post }: { post: Post }) {
       return data as { token: string };
     },
     onSuccess: (data) => {
-      setUrl(`${window.location.origin}/review/${data.token}`);
+      setUrl(reviewUrl(data.token));
       void qc.invalidateQueries({ queryKey: ["approval-links", post.id] });
       toast.success("Link criado");
     },

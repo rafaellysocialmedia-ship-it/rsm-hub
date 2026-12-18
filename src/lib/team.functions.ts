@@ -83,7 +83,7 @@ export const inviteMember = createServerFn({ method: "POST" })
       inviter: inviterProfile?.name?.trim() || inviterProfile?.email || "A administradora",
       roleLabel: isAdmin ? "Administrador" : roleRow?.label ?? data.roleKey,
       link: link.properties.action_link,
-      logoUrl: `${appUrl}/rsm-logo-white.png`,
+      brand: await (await import("@/lib/brand.server")).getBrandSettings(),
       clients: data.seeAllClients ? ["todos os clientes"] : (clientRows ?? []).map((c) => c.trade_name || c.name),
     });
     const sent = await sendResendEmail({ to: email, subject: mail.subject, html: mail.html, text: mail.text });

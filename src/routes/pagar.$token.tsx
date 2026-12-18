@@ -1,3 +1,4 @@
+import { BrandTheme, useBrand } from "@/hooks/use-brand";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -42,11 +43,13 @@ type PublicCharge = {
   merchant_city: string;
 };
 
-const BRAND = "#42145D";
-const ACCENT = "#9100E6";
+// Cores da marca da agência (Configurações › Marca), aplicadas pelo BrandTheme.
+const BRAND = "var(--brand)";
+const ACCENT = "var(--brand-accent)";
 const dateBR = (iso: string | null) => (iso ? iso.slice(0, 10).split("-").reverse().join("/") : "");
 
 function PayPage() {
+  const brand = useBrand();
   const { token } = Route.useParams();
   const q = useQuery({
     queryKey: ["public-charge", token],
@@ -59,10 +62,11 @@ function PayPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#f5f1f8] px-4 py-8 font-[Poppins,Arial,sans-serif] text-[#1f1b2d]" translate="no">
+    <div className="min-h-screen bg-[#f5f1f8] px-4 py-8 font-sans text-[#1f1b2d]" translate="no">
+      <BrandTheme brand={brand} />
       <div className="mx-auto max-w-md">
         <p className="mb-4 text-center text-sm font-semibold tracking-wide" style={{ color: BRAND }}>
-          RSM Marketing
+          {brand.agency_name}
         </p>
         {q.isLoading ? (
           <div className="flex justify-center py-20">
@@ -91,6 +95,7 @@ function Card({ children }: { children: React.ReactNode }) {
 }
 
 function ChargeView({ token, charge }: { token: string; charge: PublicCharge }) {
+  const brandHex = useBrand().color_base;
   const month = monthName((charge.competence ?? charge.due_date).slice(0, 7) + "-01");
   const paid = charge.status === "paid";
   const checking = !paid && charge.stage === "to_check";
@@ -113,8 +118,8 @@ function ChargeView({ token, charge }: { token: string; charge: PublicCharge }) 
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!payload) return;
-    void QRCode.toDataURL(payload, { margin: 1, width: 520, color: { dark: BRAND, light: "#ffffff" } }).then(setQr);
-  }, [payload]);
+    void QRCode.toDataURL(payload, { margin: 1, width: 520, color: { dark: brandHex, light: "#ffffff" } }).then(setQr);
+  }, [payload, brandHex]);
 
   const copy = async () => {
     try {
@@ -150,7 +155,7 @@ function ChargeView({ token, charge }: { token: string; charge: PublicCharge }) 
             <p className="text-2xl font-bold tabular-nums" style={{ color: BRAND }}>
               {dateBR(charge.due_date)}
             </p>
-            {charge.status === "overdue" && <p className="text-xs font-semibold text-[#9100E6]">Vencida</p>}
+            {charge.status === "overdue" && <p className="text-xs font-semibold text-[var(--brand-accent)]">Vencida</p>}
           </div>
         </div>
       </Card>

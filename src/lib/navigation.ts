@@ -169,6 +169,13 @@ export const navigation: NavItem[] = [
     area: "configuracoes",
   },
   {
+    label: "Marca",
+    href: "/configuracoes/marca",
+    module: "management.permissions",
+    area: "configuracoes",
+    admin: true,
+  },
+  {
     label: "Equipe",
     href: "/configuracoes/equipe",
     module: "management.team",

@@ -37,9 +37,35 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
   });
 }
 
+const CLIENT_PATHS = /^\/(review|relatorio|pagar)\/|^\/portal(\/|$)/;
+
+/**
+ * Lote 17: com o domínio do portal ligado em Configurações › Marca, os links do
+ * cliente abertos no endereço do app vão para o domínio do portal (links antigos
+ * continuam funcionando).
+ */
+async function portalRedirect(request: Request) {
+  if (request.method !== "GET") return null;
+  const url = new URL(request.url);
+  if (url.hostname !== "app.rsmmarketing.com.br" || !CLIENT_PATHS.test(url.pathname)) return null;
+  try {
+    const { getBrandSettings } = await import("@/lib/brand.server");
+    const { cleanDomain } = await import("@/lib/brand");
+    const brand = await getBrandSettings();
+    const domain = cleanDomain(brand.portal_domain);
+    if (!brand.portal_domain_active || !domain || domain === url.hostname) return null;
+    // 302 (não 301): se o domínio for desligado, o navegador não guarda o desvio.
+    return Response.redirect(`https://${domain}${url.pathname}${url.search}`, 302);
+  } catch {
+    return null;
+  }
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const redirect = await portalRedirect(request);
+      if (redirect) return redirect;
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);

@@ -13,10 +13,19 @@ import {
   type ReportTopPost,
 } from "@/lib/client-report";
 import { cn } from "@/lib/utils";
+import { DEFAULT_BRAND, fontStack, type Brand } from "@/lib/brand";
 
-/** Cores da marca (Lote 12): base #42145D, destaque #9100E6, fonte Poppins. */
-const BASE = "#42145D";
-const ACCENT = "#9100E6";
+/** Cores da marca: vêm de Configurações › Marca (Lote 17). Padrão: #42145D, #9100E6, Poppins. */
+const BASE = "var(--report-base)";
+const ACCENT = "var(--report-accent)";
+
+/** Mistura duas cores hex (0 = a, 1 = b). */
+function mix(a: string, b: string, t: number) {
+  const pa = parseInt(a.slice(1), 16);
+  const pb = parseInt(b.slice(1), 16);
+  const ch = (s: number) => Math.round(((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t);
+  return `#${[16, 8, 0].map((s) => ch(s).toString(16).padStart(2, "0")).join("")}`;
+}
 
 export type ReportViewProps = {
   data: ReportData;
@@ -25,20 +34,32 @@ export type ReportViewProps = {
   hidden: string[];
   thumbs?: Record<string, string | null>;
   agency?: { name: string; logo_url: string | null };
+  /** Marca da agência; sem ela, a marca RSM. */
+  brand?: Brand;
   /** Na revisão, seções escondidas aparecem apagadas em vez de sumir. */
   showHidden?: boolean;
   /** Avisos de revisão (ex.: comentário vazio) só na tela da equipe. */
   staff?: boolean;
 };
 
-export function ReportView({ data, comment, nextStep, hidden, thumbs = {}, agency, showHidden = false, staff = false }: ReportViewProps) {
+export function ReportView({ data, comment, nextStep, hidden, thumbs = {}, agency, brand: brandProp, showHidden = false, staff = false }: ReportViewProps) {
+  const brand = brandProp ?? DEFAULT_BRAND;
+  const isDefault = brand.color_base === DEFAULT_BRAND.color_base && brand.color_accent === DEFAULT_BRAND.color_accent;
+  const vars = {
+    "--report-base": brand.color_base,
+    "--report-accent": brand.color_accent,
+    // Tom do meio do degradê da capa (o mesmo de antes quando a marca é a RSM).
+    "--report-mid": isDefault ? "#5B1C80" : mix(brand.color_base, brand.color_accent, 0.35),
+  } as React.CSSProperties;
+  const logo = brandProp?.logo_dark_url || agency?.logo_url || null;
+  const agencyName = brandProp?.agency_name ?? agency?.name ?? "RSM Marketing";
   const isHidden = (k: string) => hidden.includes(k);
   const wrap = (k: string, node: React.ReactNode) => {
     if (!isHidden(k)) return node;
     if (!showHidden) return null;
     return (
       <div className="relative opacity-40" aria-label="Seção escondida">
-        <span className="absolute right-3 top-3 z-10 rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-[#42145D] shadow">
+        <span className="absolute right-3 top-3 z-10 rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-[var(--report-base)] shadow">
           Escondida no envio
         </span>
         {node}
@@ -55,21 +76,21 @@ export function ReportView({ data, comment, nextStep, hidden, thumbs = {}, agenc
   return (
     <article
       className="mx-auto w-full max-w-[760px] space-y-4 bg-[#F7F3FB] pb-6 text-[#1F1530]"
-      style={{ fontFamily: "Poppins, ui-sans-serif, system-ui, sans-serif" }}
+      style={{ ...vars, fontFamily: fontStack(brand.font_family) }}
       data-report-root
     >
       {/* a) Capa */}
-      <header className="overflow-hidden rounded-b-3xl px-6 pb-8 pt-6 text-white sm:rounded-3xl" style={{ background: `linear-gradient(135deg, ${BASE} 0%, #5B1C80 60%, ${ACCENT} 130%)` }}>
+      <header className="overflow-hidden rounded-b-3xl px-6 pb-8 pt-6 text-white sm:rounded-3xl" style={{ background: `linear-gradient(135deg, ${BASE} 0%, var(--report-mid) 60%, ${ACCENT} 130%)` }}>
         <div className="flex items-center justify-between gap-3">
-          {agency?.logo_url ? (
-            <img src={agency.logo_url} alt={agency.name} className="h-8 w-auto object-contain" crossOrigin="anonymous" />
+          {logo ? (
+            <img src={logo} alt={agencyName} className="h-8 w-auto object-contain" crossOrigin="anonymous" />
           ) : (
-            <img src="/rsm-logo-white.png" alt={agency?.name ?? "RSM Marketing"} className="h-8 w-auto object-contain" />
+            <img src="/rsm-logo-white.png" alt={agencyName} className="h-8 w-auto object-contain" />
           )}
           <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-medium">Relatório mensal</span>
         </div>
         <div className="mt-8 flex items-center gap-4">
-          <ClientLogo path={data.client.logo} name={data.client.name} className="h-16 w-16 border-2 border-white/40 bg-white text-[#42145D]" />
+          <ClientLogo path={data.client.logo} name={data.client.name} className="h-16 w-16 border-2 border-white/40 bg-white text-[var(--report-base)]" />
           <div className="min-w-0">
             <h1 className="text-2xl font-semibold leading-tight sm:text-3xl">{data.client.name}</h1>
             <p className="mt-1 text-sm text-white/80">
@@ -161,7 +182,7 @@ export function ReportView({ data, comment, nextStep, hidden, thumbs = {}, agenc
           )}
 
         {/* e) Evolução de seguidores */}
-        {hasInstagram && wrap("followers", <FollowersSection data={data} />)}
+        {hasInstagram && wrap("followers", <FollowersSection data={data} accent={brand.color_accent} />)}
 
         {/* f) Melhor formato */}
         {hasInstagram &&
@@ -259,7 +280,7 @@ export function ReportView({ data, comment, nextStep, hidden, thumbs = {}, agenc
         )}
 
         <footer className="pt-2 text-center text-xs text-[#7A7090]">
-          RSM Marketing · relatório de {month}
+          {agencyName} · relatório de {month}
           {data.instagram.last_sync_at && hasInstagram
             ? ` · dados do Instagram de ${new Date(data.generated_at).toLocaleDateString("pt-BR")}`
             : ""}
@@ -281,7 +302,7 @@ function Section({ title, subtitle, badge, children }: { title: string; subtitle
           {title}
         </h2>
         {subtitle && <p className="text-xs text-[#7A7090]">{subtitle}</p>}
-        {badge && <span className="rounded-full border border-[#D9C9EA] bg-[#F4EDFA] px-2 py-0.5 text-[11px] font-medium text-[#42145D]">{badge}</span>}
+        {badge && <span className="rounded-full border border-[#D9C9EA] bg-[#F4EDFA] px-2 py-0.5 text-[11px] font-medium text-[var(--report-base)]">{badge}</span>}
       </div>
       {children}
     </section>
@@ -404,7 +425,7 @@ function TopPost({ post, rank, thumb }: { post: ReportTopPost; rank: number; thu
   );
 }
 
-function FollowersSection({ data }: { data: ReportData }) {
+function FollowersSection({ data, accent }: { data: ReportData; accent: string }) {
   const series = data.followers_series ?? [];
   if (series.length < 2) {
     const since = data.instagram.connected_at ? new Date(data.instagram.connected_at).toLocaleDateString("pt-BR") : null;
@@ -430,7 +451,7 @@ function FollowersSection({ data }: { data: ReportData }) {
             <XAxis dataKey="dia" tick={{ fontSize: 11, fill: "#7A7090" }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
             <YAxis domain={[Math.max(0, min - 5), max + 5]} tick={{ fontSize: 11, fill: "#7A7090" }} tickLine={false} axisLine={false} width={44} />
             <Tooltip formatter={(v: number) => [fmtInt(v), "Seguidores"]} />
-            <Line type="monotone" dataKey="seguidores" stroke={ACCENT} strokeWidth={2} dot={false} isAnimationActive={false} />
+            <Line type="monotone" dataKey="seguidores" stroke={accent} strokeWidth={2} dot={false} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>

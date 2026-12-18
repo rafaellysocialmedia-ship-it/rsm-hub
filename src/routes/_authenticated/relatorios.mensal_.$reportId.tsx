@@ -1,3 +1,4 @@
+import { useBrand } from "@/hooks/use-brand";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -52,6 +53,7 @@ function ReviewReportPage() {
       return Object.fromEntries((data ?? []).map((m) => [m.id, m.thumbnail_url]));
     },
   });
+  const brand = useBrand();
   const agency = useQuery({
     queryKey: ["workspace-settings-public"],
     queryFn: async () => {
@@ -174,6 +176,7 @@ function ReviewReportPage() {
             hidden={hidden}
             thumbs={thumbs.data ?? {}}
             agency={agency.data}
+            brand={brand}
             showHidden
             staff
           />

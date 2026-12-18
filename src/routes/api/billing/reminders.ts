@@ -3,6 +3,7 @@ import { sendResendEmail, supabaseAs } from "@/lib/approval-email.server";
 import { monthName } from "@/lib/approval-message";
 import { brl, fillBillingMessage, payUrl, REMINDER_SUBJECT, type ReminderKind } from "@/lib/billing";
 import { billingEmailHtml } from "@/lib/billing-email";
+import { brandClientOrigin, getBrandSettings } from "@/lib/brand.server";
 
 type Due = {
   charge_id: string;
@@ -35,7 +36,8 @@ export const Route = createFileRoute("/api/billing/reminders")({
         const sb = supabaseAs();
         const { data, error } = await sb.rpc("due_billing_reminders", { _key: key });
         if (error) return new Response("Forbidden", { status: 403 });
-        const origin = "https://app.rsmmarketing.com.br";
+        const brand = await getBrandSettings();
+        const origin = brandClientOrigin(brand, "https://app.rsmmarketing.com.br");
         let sent = 0;
         for (const d of (data as unknown as Due[]) ?? []) {
           const link = payUrl(d.token, origin);
@@ -56,6 +58,7 @@ export const Route = createFileRoute("/api/billing/reminders")({
               clientName: d.client_name,
               amount: brl(d.amount),
               dueDate: d.due_date.split("-").reverse().join("/"),
+              brand,
             }),
             text: message,
           });

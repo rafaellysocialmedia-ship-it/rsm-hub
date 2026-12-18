@@ -1,3 +1,4 @@
+import { currentClientOrigin } from "@/lib/brand";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, PartyPopper, Send } from "lucide-react";
@@ -107,7 +108,7 @@ export function OnboardingChecklistCard({
         phone={client.whatsapp || client.phone}
         initialText={fillLifecycleMessage(settings.data?.welcome_message ?? DEFAULT_WELCOME, {
           nome: client.responsible || client.name,
-          link: `${typeof window !== "undefined" ? window.location.origin : "https://app.rsmmarketing.com.br"}/portal`,
+          link: `${currentClientOrigin()}/portal`,
         })}
         onSent={() => save.mutate({ welcome_sent_at: new Date().toISOString() })}
       />

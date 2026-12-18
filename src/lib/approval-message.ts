@@ -1,6 +1,7 @@
 /**
  * Mensagens de envio para aprovação (Lote 8): e-mail e WhatsApp.
  */
+import { currentClientOrigin } from "@/lib/brand";
 
 export const DEFAULT_APPROVAL_MESSAGE =
   "Oi, {nome}! Os conteúdos de {mes} estão prontos para sua aprovação 💜✨\n" +
@@ -89,7 +90,7 @@ export function whatsappUrl(phone: string | null | undefined, text: string) {
   return `${base}?text=${encodeURIComponent(text)}`;
 }
 
-export function reviewUrl(token: string, origin = typeof window !== "undefined" ? window.location.origin : "https://app.rsmmarketing.com.br") {
+export function reviewUrl(token: string, origin = currentClientOrigin()) {
   return `${origin}/review/${token}`;
 }
 

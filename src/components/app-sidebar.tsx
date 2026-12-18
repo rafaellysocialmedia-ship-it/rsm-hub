@@ -1,3 +1,4 @@
+import { useBrand } from "@/hooks/use-brand";
 import { InlineSkeleton } from "@/components/skeletons";
 import { useEffect, useState } from "react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
@@ -55,6 +56,7 @@ const AREA_ICONS: Record<string, typeof LayoutDashboard> = {
 export function AppSidebar() {
   const { user, hasRole, loading: authLoading } = useAuth();
   const staff = hasRole("administrator") || hasRole("team");
+  const brand = useBrand();
   const { can, loading } = usePermissions();
   const location = useRouterState({ select: (s) => s.location });
   const router = useRouter();
@@ -160,21 +162,39 @@ export function AppSidebar() {
           <button
             type="button"
             onClick={() => go(staff ? "/inicio" : "/portal?tab=home")}
-            aria-label="Ir ao início do RSM Marketing"
-            title="RSM Marketing"
+            aria-label={`Ir ao início do ${staff ? "RSM Marketing" : brand.agency_name}`}
+            title={staff ? "RSM Marketing" : brand.agency_name}
             className={`flex min-w-0 items-center justify-center rounded-lg p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${collapsed ? "w-full" : "flex-1"}`}
           >
-            <img
-              src="/rsm-symbol.png"
-              alt="RSM — Estratégia e Performance"
-              width={128}
-              height={74}
-              className={
-                collapsed
-                  ? "h-7 w-12 object-contain dark:brightness-0 dark:invert"
-                  : "h-14 w-full max-w-[142px] object-contain dark:brightness-0 dark:invert"
-              }
-            />
+            {!staff && brand.logo_light_url ? (
+              // Portal do cliente com logo próprio da agência (claro e escuro).
+              <>
+                <img
+                  src={brand.logo_light_url}
+                  alt={brand.agency_name}
+                  className={`${collapsed ? "h-7 w-12" : "h-14 w-full max-w-[142px]"} object-contain ${brand.logo_dark_url ? "dark:hidden" : ""}`}
+                />
+                {brand.logo_dark_url && (
+                  <img
+                    src={brand.logo_dark_url}
+                    alt={brand.agency_name}
+                    className={`${collapsed ? "h-7 w-12" : "h-14 w-full max-w-[142px]"} hidden object-contain dark:block`}
+                  />
+                )}
+              </>
+            ) : (
+              <img
+                src="/rsm-symbol.png"
+                alt="RSM — Estratégia e Performance"
+                width={128}
+                height={74}
+                className={
+                  collapsed
+                    ? "h-7 w-12 object-contain dark:brightness-0 dark:invert"
+                    : "h-14 w-full max-w-[142px] object-contain dark:brightness-0 dark:invert"
+                }
+              />
+            )}
           </button>
           <SidebarMenuButton
             className="size-10 shrink-0"

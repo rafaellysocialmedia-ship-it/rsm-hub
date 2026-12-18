@@ -1,3 +1,4 @@
+import { useBrand } from "@/hooks/use-brand";
 import { TopbarTimeActions } from "@/components/time/quick-log";
 import { areaForPath, portalNavigation } from "@/lib/navigation";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
@@ -104,6 +105,7 @@ export function Topbar() {
   const loc = useRouterState({ select: (s) => s.location });
   const { hasRole } = useAuth();
   const staff = hasRole("administrator") || hasRole("team");
+  const brand = useBrand();
   const tab = String((loc.search as Record<string, unknown>).tab ?? "home");
   const label = staff
     ? areaForPath(loc.pathname)?.label
@@ -112,7 +114,7 @@ export function Topbar() {
   return (
     <header className="sticky top-0 z-30 flex h-12 items-center gap-3 border-b border-border/70 bg-background px-4">
       <SidebarTrigger aria-label="Abrir menu de navegação" className="h-9 w-9 md:hidden" />
-      <span className="truncate text-sm font-medium">{label ?? "RSM Marketing"}</span>
+      <span className="truncate text-sm font-medium">{label ?? (staff ? "RSM Marketing" : brand.agency_name)}</span>
       <div className="ml-auto flex items-center gap-2">
         <TopbarTimeActions />
         <NotificationsMenu />

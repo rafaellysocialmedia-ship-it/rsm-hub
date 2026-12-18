@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { emailBrand, getBrandSettings, brandFrom } from "@/lib/brand.server";
 
 /** URL e chave pública do Supabase no servidor (com o valor do build como reserva). */
 export function supabaseEnv() {
@@ -17,29 +18,14 @@ export function supabaseAs(token?: string) {
   });
 }
 
-const escapeHtml = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
-/** E-mail simples e legível no celular: a mensagem, um botão grande e o link por extenso. */
-export function approvalEmailHtml(message: string, link: string, clientName: string) {
-  const body = escapeHtml(message)
-    .split("\n")
-    .map((line) => (line.trim() ? `<p style="margin:0 0 12px">${line.replace(escapeHtml(link), `<a href="${escapeHtml(link)}" style="color:#7c3aed">${escapeHtml(link)}</a>`)}</p>` : ""))
-    .join("");
-  return `<!doctype html><html lang="pt-BR"><body style="margin:0;background:#f6f4fb;font-family:Arial,Helvetica,sans-serif;color:#1f1b2d">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f4fb;padding:24px 12px"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:16px;padding:28px 24px">
-<tr><td style="font-size:13px;color:#6b6480;padding-bottom:16px">RSM Marketing · ${escapeHtml(clientName)}</td></tr>
-<tr><td style="font-size:16px;line-height:1.5">${body}</td></tr>
-<tr><td align="center" style="padding:12px 0 4px"><a href="${escapeHtml(link)}" style="display:inline-block;background:#7c3aed;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 28px;border-radius:12px">Ver e aprovar os conteúdos</a></td></tr>
-<tr><td style="font-size:12px;color:#8a83a0;padding-top:20px">O link vale por 7 dias e não precisa de senha. Se não foi para você, pode ignorar este e-mail.</td></tr>
-</table></td></tr></table></body></html>`;
-}
+export { approvalEmailHtml } from "@/lib/approval-email-html";
 
 export async function sendResendEmail(opts: { to: string; subject: string; html: string; text: string; replyTo?: string }) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return { ok: false as const, error: "missing_key" };
-  const from = process.env.RESEND_FROM || "RSM Marketing <aprovacao@rsmmarketing.com.br>";
+  // Remetente e resposta vêm da tela Configurações › Marca.
+  const brand = await getBrandSettings();
+  const from = brandFrom(brand);
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
@@ -48,8 +34,11 @@ export async function sendResendEmail(opts: { to: string; subject: string; html:
       to: [opts.to],
       subject: opts.subject,
       html: opts.html,
-      text: opts.text,
-      reply_to: opts.replyTo || process.env.RESEND_REPLY_TO || undefined,
+      text: (() => {
+        const extra = emailBrand(brand).footerText;
+        return extra && !opts.text.includes(extra) ? `${opts.text}\n\n${extra}` : opts.text;
+      })(),
+      reply_to: opts.replyTo || brand.email_reply_to || process.env.RESEND_REPLY_TO || undefined,
     }),
   });
   if (!res.ok) {

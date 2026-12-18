@@ -1,3 +1,4 @@
+import { currentClientOrigin } from "@/lib/brand";
 import { PageSkeleton } from "@/components/skeletons";
 import { ClientSwitcher } from "@/components/navigation/client-switcher";
 import { Deliveries } from "@/components/workspace/deliveries";
@@ -384,7 +385,7 @@ function ClientMasterPage() {
           )}
           <DropdownMenuItem
             onSelect={() => {
-              void navigator.clipboard.writeText(`${window.location.origin}/portal`).then(
+              void navigator.clipboard.writeText(`${currentClientOrigin()}/portal`).then(
                 () =>
                   toast.success(
                     "Link do portal copiado. O cliente deve entrar com seu próprio acesso.",

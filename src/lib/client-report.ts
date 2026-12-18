@@ -1,6 +1,7 @@
 /**
  * Relatório mensal automático (Lote 12): tipos, rótulos e a mensagem de envio.
  */
+import { currentClientOrigin } from "@/lib/brand";
 
 export type ReportTotals = {
   posts: number;
@@ -163,6 +164,6 @@ export function fillReportMessage(
     .replaceAll("{link}", vars.link);
 }
 
-export function reportUrl(token: string, origin = typeof window !== "undefined" ? window.location.origin : "https://app.rsmmarketing.com.br") {
+export function reportUrl(token: string, origin = currentClientOrigin()) {
   return `${origin}/relatorio/${token}`;
 }

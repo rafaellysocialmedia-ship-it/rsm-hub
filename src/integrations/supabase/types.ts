@@ -17,6 +17,66 @@ export type Database = {
   }
   public: {
     Tables: {
+      agency_brand: {
+        Row: {
+          id: number
+          agency_name: string
+          logo_light_url: string | null
+          logo_dark_url: string | null
+          favicon_url: string | null
+          color_base: string
+          color_accent: string
+          font_family: string
+          email_signature: string | null
+          whatsapp_support: string | null
+          email_from_name: string
+          email_from_address: string
+          email_reply_to: string | null
+          portal_domain: string | null
+          portal_domain_active: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          id?: number
+          agency_name?: string
+          logo_light_url?: string | null
+          logo_dark_url?: string | null
+          favicon_url?: string | null
+          color_base?: string
+          color_accent?: string
+          font_family?: string
+          email_signature?: string | null
+          whatsapp_support?: string | null
+          email_from_name?: string
+          email_from_address?: string
+          email_reply_to?: string | null
+          portal_domain?: string | null
+          portal_domain_active?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          id?: number
+          agency_name?: string
+          logo_light_url?: string | null
+          logo_dark_url?: string | null
+          favicon_url?: string | null
+          color_base?: string
+          color_accent?: string
+          font_family?: string
+          email_signature?: string | null
+          whatsapp_support?: string | null
+          email_from_name?: string
+          email_from_address?: string
+          email_reply_to?: string | null
+          portal_domain?: string | null
+          portal_domain_active?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       navigation_preferences: {Row:{user_id:string;sidebar_open:boolean;favorites:Json;calendar_density:string;calendar_filters_open:boolean};Insert:{user_id:string;sidebar_open?:boolean;favorites?:Json;calendar_density?:string;calendar_filters_open?:boolean};Update:{sidebar_open?:boolean;favorites?:Json;calendar_density?:string;calendar_filters_open?:boolean};Relationships:[]};
       approval_links: {Row:{id:string;kind:"post"|"month";client_id:string|null;month:string|null;post_id:string|null;revision:number|null;expires_at:string;revoked_at:string|null;created_at:string;created_by:string;token_hash:string};Insert:never;Update:{revoked_at?:string};Relationships:[]};
       approval_sends: {Row:{id:string;client_id:string;month:string;link_id:string|null;channel:"email"|"whatsapp";kind:"send"|"reminder";post_ids:string[];recipient:string|null;message:string|null;sent_by:string|null;sent_at:string;team_reminded_at:string|null;client_reminded_at:string|null};Insert:never;Update:never;Relationships:[]};
@@ -4247,6 +4307,7 @@ export type Database = {
       retention_overview: { Row: RetentionAccount; Relationships: [] }
     }
     Functions: {
+      public_brand: { Args: never; Returns: Json }
       can_create_calendar: { Args: Record<PropertyKey, never>; Returns: boolean };
       can_edit_calendar: { Args: Record<PropertyKey, never>; Returns: boolean };
       calendar_timezone: { Args: Record<PropertyKey, never>; Returns: string };

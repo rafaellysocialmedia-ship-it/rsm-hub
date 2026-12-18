@@ -1,3 +1,5 @@
+import { BrandTheme, useBrand } from "@/hooks/use-brand";
+import { fontStack } from "@/lib/brand";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -71,9 +73,12 @@ function PublicReportPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pdf, q.data?.state]);
 
+  const brand = useBrand();
+
   if (q.isLoading) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-[#F7F3FB] text-[#42145D]">
+      <div className="flex min-h-dvh items-center justify-center bg-[#F7F3FB] text-[var(--brand)]">
+        <BrandTheme brand={brand} />
         <Loader2 className="h-6 w-6 animate-spin" aria-label="Carregando relatório" />
       </div>
     );
@@ -81,10 +86,11 @@ function PublicReportPage() {
   if (q.error || !q.data || q.data.state !== "ok" || !q.data.report) {
     const expired = q.data?.state === "expired";
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-[#F7F3FB] p-6 text-center" style={{ fontFamily: "Poppins, sans-serif" }}>
+      <div className="flex min-h-dvh items-center justify-center bg-[#F7F3FB] p-6 text-center" style={{ fontFamily: fontStack(brand.font_family) }}>
+        <BrandTheme brand={brand} />
         <div className="max-w-sm space-y-3">
-          <ShieldAlert className="mx-auto h-10 w-10 text-[#9100E6]" aria-hidden />
-          <h1 className="text-xl font-semibold text-[#42145D]">{expired ? "Este link expirou" : "Link inválido"}</h1>
+          <ShieldAlert className="mx-auto h-10 w-10 text-[var(--brand-accent)]" aria-hidden />
+          <h1 className="text-xl font-semibold text-[var(--brand)]">{expired ? "Este link expirou" : "Link inválido"}</h1>
           <p className="text-sm text-[#5E5470]">
             {expired ? "Os links de relatório valem 90 dias. Peça um novo para a sua social media." : "Confira se o link foi copiado inteiro ou peça um novo para a sua social media."}
           </p>
@@ -95,10 +101,11 @@ function PublicReportPage() {
   const r = q.data.report;
   return (
     <div className="min-h-dvh bg-[#F7F3FB]" ref={rootRef}>
+      <BrandTheme brand={brand} />
       <div className="sm:py-6">
-        <ReportView data={r.data} comment={r.comment} nextStep={r.next_step} hidden={r.hidden ?? []} thumbs={q.data.thumbs} agency={q.data.agency} />
+        <ReportView data={r.data} comment={r.comment} nextStep={r.next_step} hidden={r.hidden ?? []} thumbs={q.data.thumbs} agency={q.data.agency} brand={brand} />
       </div>
-      <div className="sticky bottom-0 border-t border-[#E7DDF1] bg-white/95 p-3 backdrop-blur" style={{ fontFamily: "Poppins, sans-serif" }}>
+      <div className="sticky bottom-0 border-t border-[#E7DDF1] bg-white/95 p-3 backdrop-blur" style={{ fontFamily: fontStack(brand.font_family) }}>
         <div className="mx-auto flex max-w-[760px] items-center justify-between gap-3">
           <p className="text-xs text-[#7A7090]">
             Relatório de {reportMonthLabel(r.month)}
@@ -109,7 +116,7 @@ function PublicReportPage() {
             onClick={() => void download()}
             disabled={busy}
             className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-4 text-sm font-semibold text-white disabled:opacity-60"
-            style={{ background: "#9100E6" }}
+            style={{ background: brand.color_accent }}
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Download className="h-4 w-4" aria-hidden />}
             Baixar PDF
