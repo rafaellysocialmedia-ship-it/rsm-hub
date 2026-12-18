@@ -62,9 +62,34 @@ function NotFoundComponent() {
   );
 }
 
+/** Arquivo de uma versão anterior do app que não existe mais (atualização no meio do uso). */
+function isStaleChunkError(error: unknown) {
+  const msg = String((error as Error)?.message ?? error ?? "");
+  return /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(msg);
+}
+
+/** Recarrega a página uma vez (no máximo a cada 30 s) para pegar a versão nova. */
+function reloadOnce() {
+  if (typeof window === "undefined") return false;
+  const KEY = "rsm:reload-after-update";
+  try {
+    const last = Number(sessionStorage.getItem(KEY) ?? 0);
+    if (Date.now() - last < 30_000) return false;
+    sessionStorage.setItem(KEY, String(Date.now()));
+  } catch {
+    /* sem sessionStorage: recarrega mesmo assim */
+  }
+  window.location.reload();
+  return true;
+}
+
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
+  // Atualização do app no meio do uso: recarrega sozinho em vez de mostrar erro.
+  useEffect(() => {
+    if (isStaleChunkError(error)) reloadOnce();
+  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -150,20 +175,19 @@ function RootShell({ children }: { children: ReactNode }) {
  */
 function ReloadOnStaleAssets() {
   useEffect(() => {
-    const KEY = "rsm:reload-after-update";
     const onPreloadError = (event: Event) => {
       event.preventDefault();
-      try {
-        const last = Number(sessionStorage.getItem(KEY) ?? 0);
-        if (Date.now() - last < 30_000) return;
-        sessionStorage.setItem(KEY, String(Date.now()));
-      } catch {
-        /* sem sessionStorage: recarrega mesmo assim */
-      }
-      window.location.reload();
+      reloadOnce();
+    };
+    const onRejection = (event: PromiseRejectionEvent) => {
+      if (isStaleChunkError(event.reason)) reloadOnce();
     };
     window.addEventListener("vite:preloadError", onPreloadError);
-    return () => window.removeEventListener("vite:preloadError", onPreloadError);
+    window.addEventListener("unhandledrejection", onRejection);
+    return () => {
+      window.removeEventListener("vite:preloadError", onPreloadError);
+      window.removeEventListener("unhandledrejection", onRejection);
+    };
   }, []);
   return null;
 }
