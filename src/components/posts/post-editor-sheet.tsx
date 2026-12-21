@@ -87,7 +87,6 @@ import { PostInstagramMetrics } from "@/components/instagram/post-instagram-metr
 import { MarkPublishedDialog } from "@/components/instagram/mark-published-dialog";
 import { SendToClientButton } from "@/components/approval/send-to-client-dialog";
 import { InstagramPreview } from "./instagram-preview";
-import { AiCaptionPanel, textToHtml } from "./ai-caption-panel";
 import { useMinWidth } from "@/hooks/use-min-width";
 import { sanitizeHtml } from "@/lib/sanitize";
 
@@ -243,7 +242,6 @@ export function PostEditorSheet({
   // Prévia ao lado em telas largas; no celular e em telas estreitas, aba "Prévia".
   const wide = useMinWidth(1280);
   const [mobileTab, setMobileTab] = useState<"edit" | "preview">("edit");
-  const [aiOpen, setAiOpen] = useState(false);
   // ---- Files & comments queries (only when editing)
   const {
     data: files = [],
@@ -592,9 +590,8 @@ export function PostEditorSheet({
                 type="button"
                 size="sm"
                 variant="ghost"
-                title="Gerar legenda com IA ao lado do editor"
-                aria-pressed={aiOpen}
-                onClick={() => setAiOpen((v) => !v)}
+                title="Abrir o assistente de IA em outra aba do navegador"
+                onClick={() => window.open("/conteudo/ia", "_blank", "noopener")}
               >
                 <Sparkles className="mr-1.5 h-4 w-4 text-brand-accent" /> IA
               </Button>
@@ -710,7 +707,7 @@ export function PostEditorSheet({
         </div>
       )}
       <div className={cn("flex min-h-0", persistent ? "flex-1" : "h-[calc(100vh-9rem)]")}>
-      {(wide || mobileTab === "edit") && !(aiOpen && !wide) && (
+      {(wide || mobileTab === "edit") && (
       <ScrollArea className="min-h-0 min-w-0 flex-1">
         {isEdit && (
           <div className="flex flex-wrap items-center gap-2 px-6 pt-3">
@@ -1405,27 +1402,7 @@ export function PostEditorSheet({
         </fieldset>
       </ScrollArea>
       )}
-      {aiOpen && (
-        <AiCaptionPanel
-          wide={wide}
-          clientId={form.client_id}
-          theme={form.theme}
-          headline={form.headline}
-          format={form.format}
-          briefing={[form.objective && `Objetivo: ${form.objective}`, form.pillar && `Pilar: ${form.pillar}`, form.subheadline && `Subtítulo da arte: ${form.subheadline}`].filter(Boolean).join("\n")}
-          currentCaption={form.caption}
-          currentCta={form.cta}
-          disabled={readOnly || saveMutation.isPending}
-          onApply={(o) => {
-            update("caption", textToHtml(o.caption));
-            if (o.cta) update("cta", o.cta);
-            if (o.hashtags) update("hashtags", o.hashtags);
-            if (!wide) setAiOpen(false);
-          }}
-          onClose={() => setAiOpen(false)}
-        />
-      )}
-      {(wide || mobileTab === "preview") && !aiOpen && (
+      {(wide || mobileTab === "preview") && (
         <aside
           aria-label="Prévia no Instagram"
           className={cn(
