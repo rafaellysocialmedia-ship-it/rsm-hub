@@ -2,7 +2,9 @@ import { useBrand } from "@/hooks/use-brand";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, CheckCircle2, Copy, Download, ExternalLink, Loader2, RefreshCw, Save, Send } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Copy, Download, ExternalLink, Loader2, RefreshCw, Save, Send, Sparkles } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { suggestReportComment } from "@/lib/ai-content.functions";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -85,6 +87,23 @@ function ReviewReportPage() {
   const [hidden, setHidden] = useState<string[]>([]);
   const [dirty, setDirty] = useState(false);
   const [sendOpen, setSendOpen] = useState(false);
+  const suggestFn = useServerFn(suggestReportComment);
+  const [suggesting, setSuggesting] = useState(false);
+  const suggest = async () => {
+    if ((comment.trim() || nextStep.trim()) && !window.confirm("Substituir o comentário e o próximo passo pela sugestão da IA? Você pode editar depois.")) return;
+    setSuggesting(true);
+    try {
+      const r = await suggestFn({ data: { reportId } });
+      setComment(r.comment);
+      if (r.nextStep) setNextStep(r.nextStep);
+      setDirty(true);
+      toast.success("Sugestão pronta. Revise antes de salvar.");
+    } catch (e) {
+      toast.error((e as Error).message || "Não foi possível sugerir agora.");
+    } finally {
+      setSuggesting(false);
+    }
+  };
   useEffect(() => {
     if (r && !dirty) {
       setComment(r.comment);
@@ -194,7 +213,15 @@ function ReviewReportPage() {
         <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start">
           <section className="space-y-3 rounded-xl border bg-card p-4">
             <div className="space-y-1.5">
-              <Label htmlFor="comentario">Comentário da sua social media *</Label>
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="comentario">Comentário da sua social media *</Label>
+                {!locked && (
+                  <Button type="button" size="sm" variant="ghost" disabled={suggesting} onClick={() => void suggest()}>
+                    {suggesting ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Sparkles className="mr-1 h-3.5 w-3.5 text-brand-accent" />}
+                    Sugerir comentário
+                  </Button>
+                )}
+              </div>
               <Textarea
                 id="comentario"
                 rows={6}
