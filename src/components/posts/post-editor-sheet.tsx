@@ -87,6 +87,7 @@ import { PostInstagramMetrics } from "@/components/instagram/post-instagram-metr
 import { MarkPublishedDialog } from "@/components/instagram/mark-published-dialog";
 import { SendToClientButton } from "@/components/approval/send-to-client-dialog";
 import { InstagramPreview } from "./instagram-preview";
+import { PostAutopublishStatus } from "./post-autopublish-status";
 import { useMinWidth } from "@/hooks/use-min-width";
 import { sanitizeHtml } from "@/lib/sanitize";
 
@@ -788,6 +789,9 @@ export function PostEditorSheet({
                   in_recording: stageOf(form.status).key === "producao" && !!form.in_recording,
                 }}
               />
+              {isEdit && post && (
+                <PostAutopublishStatus postId={post.id} clientId={form.client_id} status={baseline.current.status ?? undefined} />
+              )}
               {stageOf(form.status).key === "producao" && form.status !== "changes_requested" && (
                 <label className="ml-auto flex min-h-8 items-center gap-2 text-xs text-muted-foreground">
                   <Switch

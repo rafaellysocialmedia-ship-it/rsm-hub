@@ -31,6 +31,7 @@ import { Route as ApiMetaAdsConnectUrlRouteImport } from './routes/api/meta-ads/
 import { Route as ApiMetaAdsAccountsRouteImport } from './routes/api/meta-ads/accounts'
 import { Route as ApiInstagramSyncRouteImport } from './routes/api/instagram/sync'
 import { Route as ApiInstagramStatusRouteImport } from './routes/api/instagram/status'
+import { Route as ApiInstagramPublishDueRouteImport } from './routes/api/instagram/publish-due'
 import { Route as ApiInstagramConnectUrlRouteImport } from './routes/api/instagram/connect-url'
 import { Route as ApiClientsSendMessageRouteImport } from './routes/api/clients/send-message'
 import { Route as ApiBillingRemindersRouteImport } from './routes/api/billing/reminders'
@@ -194,6 +195,11 @@ const ApiInstagramSyncRoute = ApiInstagramSyncRouteImport.update({
 const ApiInstagramStatusRoute = ApiInstagramStatusRouteImport.update({
   id: '/api/instagram/status',
   path: '/api/instagram/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInstagramPublishDueRoute = ApiInstagramPublishDueRouteImport.update({
+  id: '/api/instagram/publish-due',
+  path: '/api/instagram/publish-due',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiInstagramConnectUrlRoute = ApiInstagramConnectUrlRouteImport.update({
@@ -522,6 +528,7 @@ export interface FileRoutesByFullPath {
   '/api/billing/reminders': typeof ApiBillingRemindersRoute
   '/api/clients/send-message': typeof ApiClientsSendMessageRoute
   '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
+  '/api/instagram/publish-due': typeof ApiInstagramPublishDueRoute
   '/api/instagram/status': typeof ApiInstagramStatusRoute
   '/api/instagram/sync': typeof ApiInstagramSyncRoute
   '/api/meta-ads/accounts': typeof ApiMetaAdsAccountsRoute
@@ -592,6 +599,7 @@ export interface FileRoutesByTo {
   '/api/billing/reminders': typeof ApiBillingRemindersRoute
   '/api/clients/send-message': typeof ApiClientsSendMessageRoute
   '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
+  '/api/instagram/publish-due': typeof ApiInstagramPublishDueRoute
   '/api/instagram/status': typeof ApiInstagramStatusRoute
   '/api/instagram/sync': typeof ApiInstagramSyncRoute
   '/api/meta-ads/accounts': typeof ApiMetaAdsAccountsRoute
@@ -665,6 +673,7 @@ export interface FileRoutesById {
   '/api/billing/reminders': typeof ApiBillingRemindersRoute
   '/api/clients/send-message': typeof ApiClientsSendMessageRoute
   '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
+  '/api/instagram/publish-due': typeof ApiInstagramPublishDueRoute
   '/api/instagram/status': typeof ApiInstagramStatusRoute
   '/api/instagram/sync': typeof ApiInstagramSyncRoute
   '/api/meta-ads/accounts': typeof ApiMetaAdsAccountsRoute
@@ -738,6 +747,7 @@ export interface FileRouteTypes {
     | '/api/billing/reminders'
     | '/api/clients/send-message'
     | '/api/instagram/connect-url'
+    | '/api/instagram/publish-due'
     | '/api/instagram/status'
     | '/api/instagram/sync'
     | '/api/meta-ads/accounts'
@@ -808,6 +818,7 @@ export interface FileRouteTypes {
     | '/api/billing/reminders'
     | '/api/clients/send-message'
     | '/api/instagram/connect-url'
+    | '/api/instagram/publish-due'
     | '/api/instagram/status'
     | '/api/instagram/sync'
     | '/api/meta-ads/accounts'
@@ -880,6 +891,7 @@ export interface FileRouteTypes {
     | '/api/billing/reminders'
     | '/api/clients/send-message'
     | '/api/instagram/connect-url'
+    | '/api/instagram/publish-due'
     | '/api/instagram/status'
     | '/api/instagram/sync'
     | '/api/meta-ads/accounts'
@@ -922,6 +934,7 @@ export interface RootRouteChildren {
   ApiBillingRemindersRoute: typeof ApiBillingRemindersRoute
   ApiClientsSendMessageRoute: typeof ApiClientsSendMessageRoute
   ApiInstagramConnectUrlRoute: typeof ApiInstagramConnectUrlRoute
+  ApiInstagramPublishDueRoute: typeof ApiInstagramPublishDueRoute
   ApiInstagramStatusRoute: typeof ApiInstagramStatusRoute
   ApiInstagramSyncRoute: typeof ApiInstagramSyncRoute
   ApiMetaAdsAccountsRoute: typeof ApiMetaAdsAccountsRoute
@@ -1086,6 +1099,13 @@ declare module '@tanstack/react-router' {
       path: '/api/instagram/status'
       fullPath: '/api/instagram/status'
       preLoaderRoute: typeof ApiInstagramStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/instagram/publish-due': {
+      id: '/api/instagram/publish-due'
+      path: '/api/instagram/publish-due'
+      fullPath: '/api/instagram/publish-due'
+      preLoaderRoute: typeof ApiInstagramPublishDueRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/instagram/connect-url': {
@@ -1578,6 +1598,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiBillingRemindersRoute: ApiBillingRemindersRoute,
   ApiClientsSendMessageRoute: ApiClientsSendMessageRoute,
   ApiInstagramConnectUrlRoute: ApiInstagramConnectUrlRoute,
+  ApiInstagramPublishDueRoute: ApiInstagramPublishDueRoute,
   ApiInstagramStatusRoute: ApiInstagramStatusRoute,
   ApiInstagramSyncRoute: ApiInstagramSyncRoute,
   ApiMetaAdsAccountsRoute: ApiMetaAdsAccountsRoute,

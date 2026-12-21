@@ -18,6 +18,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { LinkReview } from "./link-review";
+import { AutopublishSection } from "./autopublish-section";
 
 const fmt = (v?: string | null) =>
   v ? new Date(v).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—";
@@ -84,11 +85,11 @@ export function InstagramConnectionCard({
   }, [igResult, shown]);
 
   const connect = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (publish?: boolean) => {
       const res = await fetch("/api/instagram/connect-url", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token ?? ""}` },
-        body: JSON.stringify({ clientId }),
+        body: JSON.stringify({ clientId, publish: publish === true }),
       });
       const body = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (!res.ok || !body.url) throw new Error(body.error || "Não foi possível abrir o login do Instagram.");
@@ -153,7 +154,7 @@ export function InstagramConnectionCard({
               A conexão com @{c.username} caiu{c.last_error ? `: ${c.last_error}` : ""}. As métricas pararam de atualizar.
             </span>
             {staff && (
-              <Button size="sm" className="min-h-10" onClick={() => connect.mutate()} disabled={connect.isPending}>
+              <Button size="sm" className="min-h-10" onClick={() => connect.mutate(false)} disabled={connect.isPending}>
                 Reconectar Instagram
               </Button>
             )}
@@ -196,7 +197,7 @@ export function InstagramConnectionCard({
                   {sync.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
                   Atualizar agora
                 </Button>
-                <Button variant="outline" className="min-h-10" onClick={() => connect.mutate()} disabled={connect.isPending}>
+                <Button variant="outline" className="min-h-10" onClick={() => connect.mutate(false)} disabled={connect.isPending}>
                   Reconectar
                 </Button>
                 <AlertDialog>
@@ -223,7 +224,7 @@ export function InstagramConnectionCard({
           </div>
         ) : (
           staff && (
-            <Button className="min-h-11" onClick={() => connect.mutate()} disabled={connect.isPending || status.data === false}>
+            <Button className="min-h-11" onClick={() => connect.mutate(false)} disabled={connect.isPending || status.data === false}>
               {connect.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Instagram className="mr-2 h-4 w-4" />}
               Conectar Instagram
             </Button>
@@ -257,6 +258,14 @@ export function InstagramConnectionCard({
           </div>
         )}
 
+        {staff && c && (
+          <AutopublishSection
+            clientId={clientId}
+            connected={!!active}
+            onReconnectWithPublish={() => connect.mutate(true)}
+            reconnecting={connect.isPending}
+          />
+        )}
         {c && <LinkReview clientId={clientId} />}
       </CardContent>
     </Card>

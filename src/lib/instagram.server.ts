@@ -6,6 +6,8 @@
 export const IG_GRAPH = "https://graph.instagram.com";
 export const IG_VERSION = "v25.0";
 export const IG_SCOPES = ["instagram_business_basic", "instagram_business_manage_insights"];
+/** Pedida só ao conectar um cliente com publicação automática ligada (Lote 21). */
+export const IG_PUBLISH_SCOPE = "instagram_business_content_publish";
 
 export function igEnv() {
   return {
@@ -22,12 +24,12 @@ export function igConfigured() {
 // Mesmo endereço já cadastrado no app "RSM Marketing" da Meta.
 export const redirectUri = (origin: string) => `${origin}/api/integrations/instagram/callback`;
 
-export function authorizeUrl(origin: string, state: string) {
+export function authorizeUrl(origin: string, state: string, publish = false) {
   const p = new URLSearchParams({
     client_id: igEnv().appId,
     redirect_uri: redirectUri(origin),
     response_type: "code",
-    scope: IG_SCOPES.join(","),
+    scope: (publish ? [...IG_SCOPES, IG_PUBLISH_SCOPE] : IG_SCOPES).join(","),
     state,
     enable_fb_login: "0",
     force_authentication: "1",
@@ -86,7 +88,7 @@ export class Budget {
   }
 }
 
-async function igFetch<T>(url: string, budget?: Budget, init?: RequestInit): Promise<T> {
+export async function igFetch<T>(url: string, budget?: Budget, init?: RequestInit): Promise<T> {
   budget?.take();
   const res = await fetch(url, init);
   const body = (await res.json().catch(() => ({}))) as {
