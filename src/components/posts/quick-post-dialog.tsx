@@ -161,6 +161,18 @@ export function QuickPostDialog({ open, onOpenChange, initial, onOpenFullEditor 
         else version = (saved as unknown as Post).updated_at;
       }
 
+      // anexar mídia volta o post para edição; o agendamento vem por último
+      let finalStatus = post.status as string;
+      if (schedule && files.length > 0) {
+        const { data: saved, error: e3 } = await supabase.rpc("save_calendar_post", {
+          _post_id: post.id,
+          _expected_updated_at: version,
+          _patch: { status: "scheduled" },
+        });
+        if (e3) throw new Error(`Post criado, mas não foi possível agendar: ${e3.message}. Abra o post e agende.`);
+        finalStatus = (saved as unknown as Post).status;
+      }
+
       let logged = false;
       if (logTime && minutes > 0 && user) {
         const conf = FORMAT_MINUTES[format];
@@ -176,10 +188,10 @@ export function QuickPostDialog({ open, onOpenChange, initial, onOpenFullEditor 
         });
         logged = !te;
       }
-      return { post, failed, logged };
+      return { post, failed, logged, finalStatus };
     },
-    onSuccess: ({ failed, logged }) => {
-      const parts = [schedule ? "Post agendado" : "Post salvo em Produção"];
+    onSuccess: ({ failed, logged, finalStatus }) => {
+      const parts = [finalStatus === "scheduled" ? "Post agendado" : schedule ? "Post salvo (confira o status)" : "Post salvo em Produção"];
       if (logged) parts.push(`${fmtMinutes(minutes)} registradas`);
       toast.success(parts.join(" · "));
       if (failed.length) toast.error(`Não foi possível anexar: ${failed.join(", ")}. Anexe pelo editor.`);
