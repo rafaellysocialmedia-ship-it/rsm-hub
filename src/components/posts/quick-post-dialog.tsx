@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarCheck, Clock, ImagePlus, Loader2, Maximize2, X } from "lucide-react";
+import { CalendarCheck, CheckCircle2, Clock, History, ImagePlus, Loader2, Maximize2, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -100,6 +100,8 @@ export function QuickPostDialog({ open, onOpenChange, initial, onOpenFullEditor 
     setLogTime(true);
   }, [open, initial]);
 
+  // data passada = registro histórico de algo que já foi ao ar
+  const past = !!date && date < todayLocal();
   const selected = useMemo(() => clients.data?.find((c) => c.id === clientId), [clients.data, clientId]);
   // ao escolher o cliente, traz as redes do contrato
   useEffect(() => {
@@ -120,8 +122,10 @@ export function QuickPostDialog({ open, onOpenChange, initial, onOpenFullEditor 
       if (!clientId) throw new Error("Escolha o cliente.");
       if (!title.trim()) throw new Error("Dê um título ao post.");
       if (!networks.length) throw new Error("Marque ao menos uma rede.");
-      if (schedule && (!date || !time)) throw new Error("Informe dia e horário para agendar.");
-      const status = schedule ? "scheduled" : "production";
+      if ((schedule || past) && (!date || !time)) throw new Error(past ? "Informe dia e horário em que foi ao ar." : "Informe dia e horário para agendar.");
+      const target = past ? "published" : schedule ? "scheduled" : "production";
+      // com arte anexada, o status final vem por último (anexar volta o post para edição)
+      const status = files.length > 0 && target !== "production" ? "production" : target;
       const { data: post, error } = await supabase
         .from("posts")
         .insert({
@@ -163,13 +167,16 @@ export function QuickPostDialog({ open, onOpenChange, initial, onOpenFullEditor 
 
       // anexar mídia volta o post para edição; o agendamento vem por último
       let finalStatus = post.status as string;
-      if (schedule && files.length > 0) {
+      if (target !== "production" && files.length > 0) {
         const { data: saved, error: e3 } = await supabase.rpc("save_calendar_post", {
           _post_id: post.id,
           _expected_updated_at: version,
-          _patch: { status: "scheduled" },
+          _patch: { status: target },
         });
-        if (e3) throw new Error(`Post criado, mas não foi possível agendar: ${e3.message}. Abra o post e agende.`);
+        if (e3)
+          throw new Error(
+            `Post criado, mas não foi possível marcar como ${past ? "Publicado" : "Agendado"}: ${e3.message}. Abra o post e ajuste o status.`,
+          );
         finalStatus = (saved as unknown as Post).status;
       }
 
@@ -182,7 +189,7 @@ export function QuickPostDialog({ open, onOpenChange, initial, onOpenFullEditor 
           post_id: post.id,
           activity: conf?.activity ?? "design",
           minutes: Math.min(Math.round(minutes), 959),
-          entry_date: todayLocal(),
+          entry_date: past ? date : todayLocal(),
           source: "manual",
           note: `Registro automático · ${conf?.label ?? format}`,
         });
@@ -191,7 +198,15 @@ export function QuickPostDialog({ open, onOpenChange, initial, onOpenFullEditor 
       return { post, failed, logged, finalStatus };
     },
     onSuccess: ({ failed, logged, finalStatus }) => {
-      const parts = [finalStatus === "scheduled" ? "Post agendado" : schedule ? "Post salvo (confira o status)" : "Post salvo em Produção"];
+      const parts = [
+        finalStatus === "published"
+          ? "Publicação registrada no histórico"
+          : finalStatus === "scheduled"
+            ? "Post agendado"
+            : schedule || past
+              ? "Post salvo (confira o status)"
+              : "Post salvo em Produção",
+      ];
       if (logged) parts.push(`${fmtMinutes(minutes)} registradas`);
       toast.success(parts.join(" · "));
       if (failed.length) toast.error(`Não foi possível anexar: ${failed.join(", ")}. Anexe pelo editor.`);
@@ -225,7 +240,9 @@ export function QuickPostDialog({ open, onOpenChange, initial, onOpenFullEditor 
       <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Nova publicação</DialogTitle>
-          <DialogDescription>Cliente, legenda, criativo e agendamento de uma vez.</DialogDescription>
+          <DialogDescription>
+            Cliente, legenda, criativo e agendamento de uma vez. Para registrar algo que já foi ao ar, escolha a data passada.
+          </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
@@ -293,7 +310,7 @@ export function QuickPostDialog({ open, onOpenChange, initial, onOpenFullEditor 
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="qp-data">Dia</Label>
-              <Input id="qp-data" type="date" value={date} min={todayLocal()} onChange={(e) => setDate(e.target.value)} />
+              <Input id="qp-data" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="qp-hora">Horário</Label>
@@ -350,13 +367,30 @@ export function QuickPostDialog({ open, onOpenChange, initial, onOpenFullEditor 
           </div>
 
           <div className="space-y-3 rounded-lg border p-3">
-            <label className="flex items-center justify-between gap-3 text-sm">
-              <span className="flex items-center gap-1.5 font-medium">
-                <CalendarCheck className="h-4 w-4 text-brand-accent" /> Já salvar como Agendado
-              </span>
-              <Switch checked={schedule} onCheckedChange={setSchedule} aria-label="Já salvar como Agendado" />
-            </label>
-            {!schedule && <p className="text-xs text-muted-foreground">Fica em Produção para terminar depois.</p>}
+            {past ? (
+              <div className="flex items-start gap-2 text-sm">
+                <History className="mt-0.5 h-4 w-4 shrink-0 text-brand-accent" />
+                <div>
+                  <p className="flex items-center gap-1.5 font-medium">
+                    Registro de publicação já feita <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Data no passado: salva direto como <strong>Publicado</strong>, na data em que foi ao ar, sem aprovação nem
+                    agendamento.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <>
+                <label className="flex items-center justify-between gap-3 text-sm">
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <CalendarCheck className="h-4 w-4 text-brand-accent" /> Já salvar como Agendado
+                  </span>
+                  <Switch checked={schedule} onCheckedChange={setSchedule} aria-label="Já salvar como Agendado" />
+                </label>
+                {!schedule && <p className="text-xs text-muted-foreground">Fica em Produção para terminar depois.</p>}
+              </>
+            )}
             <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
               <label className="flex items-center gap-1.5 font-medium">
                 <Switch checked={logTime} onCheckedChange={setLogTime} aria-label="Registrar tempo" />
@@ -385,7 +419,7 @@ export function QuickPostDialog({ open, onOpenChange, initial, onOpenFullEditor 
           </Button>
           <Button type="button" onClick={() => save.mutate()} disabled={save.isPending}>
             {save.isPending && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
-            {schedule ? "Agendar" : "Salvar"}
+            {past ? "Registrar como publicado" : schedule ? "Agendar" : "Salvar"}
           </Button>
         </DialogFooter>
       </DialogContent>

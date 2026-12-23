@@ -101,10 +101,9 @@ export function ClientCalendarPage({
   });
   const clientNames = new Map(clients.data?.map((c) => [c.id, c.name]));
   const clientColors = new Map(clients.data?.map((c) => [c.id, c.calendar_label_color]));
+  // datas passadas e posts já publicados podem ser movidos (histórico); só não os confirmados pelo Instagram
   const movable = (p: Post) =>
-    workspace.canEdit &&
-    p.status !== "published" &&
-    (!p.publication_source || p.publication_source === "manual");
+    workspace.canEdit && (!p.publication_source || p.publication_source === "manual");
   const move = async (p: Post, date: string, time = p.scheduled_time) => {
     setMoving(true);
     try {
@@ -311,9 +310,9 @@ export function ClientCalendarPage({
       {!modal && workspace.canEdit && p.publication_source && p.publication_source !== "manual" && (
         <p
           className="mt-1 text-[10px] text-muted-foreground"
-          title="Reagendamento gerenciado no provedor externo"
+          title="A data real veio do Instagram"
         >
-          Reagendamento no provedor externo
+          Data confirmada pelo Instagram
         </p>
       )}
     </article>
@@ -325,7 +324,6 @@ export function ClientCalendarPage({
       shiftCalendar(new Date(dragging.scheduled_date + "T12:00:00"), view, direction),
       "yyyy-MM-dd",
     );
-    if (date < today) return;
     if (await move(dragging, date)) {
       setCursorText(date);
       setSelectedDay(date);
@@ -344,7 +342,7 @@ export function ClientCalendarPage({
         aria-current={isToday ? "date" : undefined}
         className={`min-w-0 space-y-1 rounded-md border border-border/60 p-1.5 transition-colors ${view === "day" ? "min-h-40" : density === "compact" ? "min-h-[88px]" : density === "expanded" ? "min-h-48" : "min-h-28"} ${isToday ? "bg-brand-accent/10" : "bg-card"} ${selected ? "outline outline-2 -outline-offset-2 outline-brand-accent" : ""} ${destination === date ? "ring-2 ring-inset ring-brand-accent" : ""}`}
         onDragOver={(e) => {
-          if (dragging && date >= today && !moving) {
+          if (dragging && !moving) {
             e.preventDefault();
             e.dataTransfer.dropEffect = "move";
             setDestination(date);
@@ -355,7 +353,7 @@ export function ClientCalendarPage({
         }}
         onDrop={(e) => {
           e.preventDefault();
-          if (dragging && !moving && date >= today) void move(dragging, date);
+          if (dragging && !moving) void move(dragging, date);
         }}
       >
         <div className="flex flex-wrap items-center justify-between gap-1">
