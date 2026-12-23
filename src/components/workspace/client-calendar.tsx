@@ -383,7 +383,7 @@ export function ClientCalendarPage({
               className="size-6"
               aria-label={`Criar publicação em ${format(d, "dd/MM/yyyy")}`}
               onClick={() =>
-                workspace.createPost({
+                workspace.quickCreate({
                   scheduled_date: date,
                   client_id: clientId ?? defaultClientId ?? null,
                 })

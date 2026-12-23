@@ -377,7 +377,7 @@ export function PostsPage({ section }: { section: PostsSection }) {
   });
 
   const openNew = (init?: Partial<Post>) =>
-    workspace.createPost({
+    (init?.status ? workspace.createPost : workspace.quickCreate)({
       client_id: selectedClients(clientFilter).length === 1 ? clientFilter : null,
       ...init,
     });

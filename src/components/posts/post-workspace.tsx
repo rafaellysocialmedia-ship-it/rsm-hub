@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { PostEditorSheet, type EditorController } from "./post-editor-sheet";
+import { QuickPostDialog, useEligibleClients } from "./quick-post-dialog";
 import { ReviewDialog } from "@/components/approval/review-dialog";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -19,6 +20,8 @@ type Workspace = {
   canEdit: boolean;
   canCreate: boolean;
   createPost: (initial: Partial<Post>) => void;
+  /** Criação rápida (administração): cliente, legenda, criativo e agendamento de uma vez. Demais papéis: editor completo. */
+  quickCreate: (initial: Partial<Post>) => void;
   movePost: (post: Post, date: string, time?: string | null) => Promise<boolean>;
 };
 const Context = createContext<Workspace | null>(null);
@@ -28,7 +31,8 @@ export function usePostWorkspace() {
   return value;
 }
 export function PostWorkspaceProvider({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
+  const { user, hasRole } = useAuth();
+  const [quick, setQuick] = useState<Partial<Post> | null>(null);
   const qc = useQueryClient();
   const [post, setPost] = useState<Post | null>(null);
   const [draft, setDraft] = useState<{ value: Partial<Post>; id: number } | null>(null);
@@ -79,6 +83,14 @@ export function PostWorkspaceProvider({ children }: { children: ReactNode }) {
     if (controller.current) controller.current.request(replace);
     else replace();
   };
+  const quickCreate = (initial: Partial<Post>) => {
+    if (!canCreate) {
+      toast.error("Sem permissão para criar publicações.");
+      return;
+    }
+    if (hasRole("administrator")) setQuick(initial);
+    else createPost(initial);
+  };
   const clients = useQuery({
     queryKey: ["editor-clients", user?.id],
     enabled: canEdit || canCreate,
@@ -88,6 +100,9 @@ export function PostWorkspaceProvider({ children }: { children: ReactNode }) {
       return data as Client[];
     },
   });
+  // novas publicações: só clientes ativos, sem congelamento e sem contrato encerrado
+  const eligible = useEligibleClients(canCreate);
+  const eligibleIds = new Set((eligible.data ?? []).map((c) => c.id));
   const openPost = (next: Post) => {
     if (permission.isPending) {
       toast.info("Verificando permissão…");
@@ -193,12 +208,23 @@ export function PostWorkspaceProvider({ children }: { children: ReactNode }) {
     if (opener.current?.isConnected) opener.current.focus();
   };
   return (
-    <Context.Provider value={{ openPost, canEdit, canCreate, createPost, movePost }}>
+    <Context.Provider value={{ openPost, canEdit, canCreate, createPost, quickCreate, movePost }}>
       <div
         className="min-w-0 w-full"
       >
         {children}
       </div>
+      <QuickPostDialog
+        open={!!quick}
+        initial={quick ?? undefined}
+        onOpenChange={(o) => {
+          if (!o) setQuick(null);
+        }}
+        onOpenFullEditor={(init) => {
+          setQuick(null);
+          createPost(init);
+        }}
+      />
       {active && (
         <PostEditorSheet
           key={`${user?.id}:${post?.id ?? draft?.id}`}
@@ -209,7 +235,11 @@ export function PostWorkspaceProvider({ children }: { children: ReactNode }) {
             setPost(saved);
             setDraft(null);
           }}
-          clients={clients.data ?? []}
+          clients={
+            draft && !post && eligible.data
+              ? (clients.data ?? []).filter((c) => eligibleIds.has(c.id))
+              : (clients.data ?? [])
+          }
           onOpenChange={(v) => {
             if (!v) close();
           }}
