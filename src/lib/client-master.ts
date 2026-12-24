@@ -57,7 +57,7 @@ export const ACCOUNT_CATALOG: { category: string; platforms: string[] }[] = [
       "Google Analytics 4",
       "Google Tag Manager",
       "Google Search Console",
-      "Google Drive",
+      // "Google Drive" saiu daqui: a pasta do cliente fica no cartão "Pasta no Drive" (aba Arquivos).
     ],
   },
   {

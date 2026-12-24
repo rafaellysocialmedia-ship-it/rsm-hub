@@ -79,6 +79,7 @@ import { TeamTab } from "@/components/management/team-tab";
 import { usePermissions } from "@/hooks/use-permissions";
 import type { AccessArea } from "@/lib/access";
 import { DocumentsTab } from "@/components/management/documents-tab";
+import { DriveFolderCard } from "@/components/clients/drive-folder-card";
 import { AccountsTab } from "@/components/management/accounts-tab";
 import { IntegrationsTab } from "@/components/management/integrations-tab";
 import { DigitalAssetsTab } from "@/components/management/digital-assets-tab";
@@ -619,6 +620,7 @@ function ClientMasterPage() {
           />
         </TabsContent>
         <TabsContent value="files" className="mt-0 space-y-4">
+          <DriveFolderCard clientId={client.id} canEdit={canEditClient} />
           <AccountFiles clientId={client.id} />
           <DocumentsTab clientId={client.id} />
         </TabsContent>
