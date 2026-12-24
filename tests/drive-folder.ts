@@ -47,3 +47,13 @@ for (const id of [
 ]) ok(`https://drive.google.com/drive/folders/${id}`, `https://drive.google.com/drive/folders/${id}`);
 
 console.log("drive-folder: ok");
+
+import { cleanFolderName, creativeMonths, monthFolderName } from "../src/lib/drive-folder.ts";
+assert.deepEqual(creativeMonths(new Date("2026-12-24T05:00:00Z")), { year: 2026, months: [12] });
+assert.deepEqual(creativeMonths(new Date("2027-01-01T02:59:00Z")), { year: 2026, months: [12] }); // ainda 31/12 em Fortaleza
+assert.deepEqual(creativeMonths(new Date("2027-01-01T03:00:00Z")).months.length, 12);
+assert.deepEqual(creativeMonths(new Date("2027-07-10T12:00:00Z")), { year: 2027, months: [7, 8, 9, 10, 11, 12] });
+assert.equal(monthFolderName(12), "12. DEZEMBRO");
+assert.equal(monthFolderName(3), "03. MARÇO");
+assert.equal(cleanFolderName("  Amélia   Rosa / Escritório "), "Amélia Rosa - Escritório");
+console.log("drive-folder (pastas): ok");

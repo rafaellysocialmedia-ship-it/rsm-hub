@@ -38,3 +38,19 @@ export function checkDriveFolderUrl(raw: string): DriveFolderCheck {
   const clean = `https://drive.google.com/drive/folders/${folderId}${key ? `?resourcekey=${encodeURIComponent(key)}` : ""}`;
   return { ok: true, url: clean, folderId };
 }
+
+/** Meses de 04. CRIATIVOS: do mês atual (horário de Fortaleza) até dezembro. */
+export function creativeMonths(now = new Date()) {
+  const local = new Date(now.getTime() - 3 * 3600_000);
+  const year = local.getUTCFullYear();
+  const first = local.getUTCMonth() + 1;
+  return { year, months: Array.from({ length: 13 - first }, (_, i) => first + i) };
+}
+
+const MONTH_NAMES = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO"];
+export const monthFolderName = (m: number) => `${String(m).padStart(2, "0")}. ${MONTH_NAMES[m - 1]}`;
+
+/** Nome da pasta do cliente: sem barras e sem espaços sobrando. */
+export function cleanFolderName(raw: string) {
+  return raw.replace(/[\\/]/g, "-").replace(/\s+/g, " ").trim().slice(0, 120);
+}

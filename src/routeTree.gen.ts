@@ -33,6 +33,7 @@ import { Route as ApiInstagramSyncRouteImport } from './routes/api/instagram/syn
 import { Route as ApiInstagramStatusRouteImport } from './routes/api/instagram/status'
 import { Route as ApiInstagramPublishDueRouteImport } from './routes/api/instagram/publish-due'
 import { Route as ApiInstagramConnectUrlRouteImport } from './routes/api/instagram/connect-url'
+import { Route as ApiDriveCreateClientFolderRouteImport } from './routes/api/drive/create-client-folder'
 import { Route as ApiClientsSendMessageRouteImport } from './routes/api/clients/send-message'
 import { Route as ApiBillingRemindersRouteImport } from './routes/api/billing/reminders'
 import { Route as ApiApprovalSendEmailRouteImport } from './routes/api/approval/send-email'
@@ -212,6 +213,12 @@ const ApiInstagramConnectUrlRoute = ApiInstagramConnectUrlRouteImport.update({
   path: '/api/instagram/connect-url',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDriveCreateClientFolderRoute =
+  ApiDriveCreateClientFolderRouteImport.update({
+    id: '/api/drive/create-client-folder',
+    path: '/api/drive/create-client-folder',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiClientsSendMessageRoute = ApiClientsSendMessageRouteImport.update({
   id: '/api/clients/send-message',
   path: '/api/clients/send-message',
@@ -557,6 +564,7 @@ export interface FileRoutesByFullPath {
   '/api/approval/send-email': typeof ApiApprovalSendEmailRoute
   '/api/billing/reminders': typeof ApiBillingRemindersRoute
   '/api/clients/send-message': typeof ApiClientsSendMessageRoute
+  '/api/drive/create-client-folder': typeof ApiDriveCreateClientFolderRoute
   '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
   '/api/instagram/publish-due': typeof ApiInstagramPublishDueRoute
   '/api/instagram/status': typeof ApiInstagramStatusRoute
@@ -633,6 +641,7 @@ export interface FileRoutesByTo {
   '/api/approval/send-email': typeof ApiApprovalSendEmailRoute
   '/api/billing/reminders': typeof ApiBillingRemindersRoute
   '/api/clients/send-message': typeof ApiClientsSendMessageRoute
+  '/api/drive/create-client-folder': typeof ApiDriveCreateClientFolderRoute
   '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
   '/api/instagram/publish-due': typeof ApiInstagramPublishDueRoute
   '/api/instagram/status': typeof ApiInstagramStatusRoute
@@ -712,6 +721,7 @@ export interface FileRoutesById {
   '/api/approval/send-email': typeof ApiApprovalSendEmailRoute
   '/api/billing/reminders': typeof ApiBillingRemindersRoute
   '/api/clients/send-message': typeof ApiClientsSendMessageRoute
+  '/api/drive/create-client-folder': typeof ApiDriveCreateClientFolderRoute
   '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
   '/api/instagram/publish-due': typeof ApiInstagramPublishDueRoute
   '/api/instagram/status': typeof ApiInstagramStatusRoute
@@ -791,6 +801,7 @@ export interface FileRouteTypes {
     | '/api/approval/send-email'
     | '/api/billing/reminders'
     | '/api/clients/send-message'
+    | '/api/drive/create-client-folder'
     | '/api/instagram/connect-url'
     | '/api/instagram/publish-due'
     | '/api/instagram/status'
@@ -867,6 +878,7 @@ export interface FileRouteTypes {
     | '/api/approval/send-email'
     | '/api/billing/reminders'
     | '/api/clients/send-message'
+    | '/api/drive/create-client-folder'
     | '/api/instagram/connect-url'
     | '/api/instagram/publish-due'
     | '/api/instagram/status'
@@ -945,6 +957,7 @@ export interface FileRouteTypes {
     | '/api/approval/send-email'
     | '/api/billing/reminders'
     | '/api/clients/send-message'
+    | '/api/drive/create-client-folder'
     | '/api/instagram/connect-url'
     | '/api/instagram/publish-due'
     | '/api/instagram/status'
@@ -993,6 +1006,7 @@ export interface RootRouteChildren {
   ApiApprovalSendEmailRoute: typeof ApiApprovalSendEmailRoute
   ApiBillingRemindersRoute: typeof ApiBillingRemindersRoute
   ApiClientsSendMessageRoute: typeof ApiClientsSendMessageRoute
+  ApiDriveCreateClientFolderRoute: typeof ApiDriveCreateClientFolderRoute
   ApiInstagramConnectUrlRoute: typeof ApiInstagramConnectUrlRoute
   ApiInstagramPublishDueRoute: typeof ApiInstagramPublishDueRoute
   ApiInstagramStatusRoute: typeof ApiInstagramStatusRoute
@@ -1178,6 +1192,13 @@ declare module '@tanstack/react-router' {
       path: '/api/instagram/connect-url'
       fullPath: '/api/instagram/connect-url'
       preLoaderRoute: typeof ApiInstagramConnectUrlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/drive/create-client-folder': {
+      id: '/api/drive/create-client-folder'
+      path: '/api/drive/create-client-folder'
+      fullPath: '/api/drive/create-client-folder'
+      preLoaderRoute: typeof ApiDriveCreateClientFolderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/clients/send-message': {
@@ -1697,6 +1718,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiApprovalSendEmailRoute: ApiApprovalSendEmailRoute,
   ApiBillingRemindersRoute: ApiBillingRemindersRoute,
   ApiClientsSendMessageRoute: ApiClientsSendMessageRoute,
+  ApiDriveCreateClientFolderRoute: ApiDriveCreateClientFolderRoute,
   ApiInstagramConnectUrlRoute: ApiInstagramConnectUrlRoute,
   ApiInstagramPublishDueRoute: ApiInstagramPublishDueRoute,
   ApiInstagramStatusRoute: ApiInstagramStatusRoute,
