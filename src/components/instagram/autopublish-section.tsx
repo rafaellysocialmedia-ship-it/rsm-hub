@@ -73,9 +73,13 @@ export function AutopublishSection({
       </div>
       {!admin && <p className="text-xs text-muted-foreground">Só a administração liga ou desliga.</p>}
       {!connected && !on && <p className="text-xs text-muted-foreground">Conecte o Instagram do cliente para poder ligar.</p>}
-      {on && (
+      {connected && (
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <span>A conta precisa ter dado a permissão “publicar conteúdo”. Se conectou antes, reconecte uma vez:</span>
+          <span>
+            {on
+              ? "A conta precisa ter dado a permissão “publicar conteúdo”. Se conectou antes, reconecte uma vez:"
+              : "Antes de ligar, reconecte uma vez para a conta dar a permissão “publicar conteúdo”:"}
+          </span>
           <Button size="sm" variant="outline" disabled={reconnecting} onClick={onReconnectWithPublish}>
             {reconnecting && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
             Reconectar com permissão de publicar
