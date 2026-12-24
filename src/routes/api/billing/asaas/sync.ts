@@ -11,6 +11,10 @@ type UpdateItem = { charge_id: string; payment_id: string; amount: number; due_d
 type CancelItem = { charge_id: string; payment_id: string };
 type Work = { enabled: boolean; create?: CreateItem[]; update?: UpdateItem[]; cancel?: CancelItem[] };
 
+// O Asaas não aceita vencimento no passado: cobrança vencida vai com vencimento hoje (a data original fica no app).
+const todayBR = () => new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10);
+const asaasDue = (d: string) => (d < todayBR() ? todayBR() : d);
+
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
 const rpc = (fn: string, args: Record<string, unknown>) => supabaseAdmin.rpc(fn as never, args as never);
 
@@ -52,7 +56,7 @@ export const Route = createFileRoute("/api/billing/asaas/sync")({
               customer = await createCustomer({ name: it.name, cnpj: it.cnpj, email: it.email, phone: it.phone, clientId: it.client_id });
               await rpc("asaas_save_customer", { _client_id: it.client_id, _customer_id: customer });
             }
-            const p = await createPayment({ customer, value: Number(it.amount), dueDate: it.due_date, description: it.description, chargeId: it.charge_id });
+            const p = await createPayment({ customer, value: Number(it.amount), dueDate: asaasDue(it.due_date), description: it.description, chargeId: it.charge_id });
             await rpc("asaas_link_charge", {
               _charge_id: it.charge_id, _payment_id: p.id, _invoice_url: p.invoiceUrl ?? null,
               _amount: Number(it.amount), _due: it.due_date, _status: p.status ?? "PENDING",
@@ -66,7 +70,7 @@ export const Route = createFileRoute("/api/billing/asaas/sync")({
         }
         for (const it of work.update ?? []) {
           try {
-            await updatePayment(it.payment_id, { value: Number(it.amount), dueDate: it.due_date, description: it.description });
+            await updatePayment(it.payment_id, { value: Number(it.amount), dueDate: asaasDue(it.due_date), description: it.description });
             await rpc("asaas_mark_remote", { _charge_id: it.charge_id, _amount: Number(it.amount), _due: it.due_date, _cancelled: false, _error: null });
             out.updated++;
           } catch (e) {
