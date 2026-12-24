@@ -5,6 +5,14 @@ const root = process.cwd();
 const output = join(root, ".output");
 const dist = join(root, "dist");
 
+// Registros do Worker sempre ligados (Cloudflare › Observabilidade). Sem isso, cada
+// publicação desligava o que tivesse sido ligado pelo painel.
+const observability = { logs: { enabled: true, invocation_logs: true } };
+const outWranglerPath = join(output, "server", "wrangler.json");
+const outWrangler = JSON.parse(await readFile(outWranglerPath, "utf8"));
+outWrangler.observability = observability;
+await writeFile(outWranglerPath, `${JSON.stringify(outWrangler, null, 2)}\n`);
+
 await rm(dist, { recursive: true, force: true });
 await mkdir(join(dist, "server"), { recursive: true });
 await cp(join(output, "server"), join(dist, "server"), { recursive: true });

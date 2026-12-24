@@ -4,6 +4,7 @@ import { Budget, decryptToken, igConfigured, IgError } from "@/lib/instagram.ser
 import {
   buildCaption,
   containerStatus,
+  containerStatusDetail,
   createCarouselParent,
   createContainer,
   friendlyIgError,
@@ -57,7 +58,7 @@ export const Route = createFileRoute("/api/instagram/publish-due")({
 
         for (const it of items) {
           try {
-            if (!it.approved) throw new Error("O post está Agendado, mas não tem aprovação do cliente para esta versão.");
+            if (!it.approved) throw new Error("O post está Agendado, mas esta versão não foi aprovada pelo cliente nem agendada por uma administradora.");
             if (!it.connection_ok || !it.token_enc || !it.ig_user_id)
               throw new Error("O Instagram do cliente não está conectado (ou a conexão expirou). Reconecte na ficha do cliente.");
             const token = await decryptToken(it.token_enc);
@@ -94,9 +95,25 @@ export const Route = createFileRoute("/api/instagram/publish-due")({
               await supabaseAdmin.rpc("ig_publish_wait" as never, { _post_id: it.post_id, _container_id: containerId } as never);
             }
             // vídeo: espera o Instagram terminar de processar (segue na próxima rodada se ainda não terminou)
-            const st = await containerStatus(containerId, token, budget);
-            if (st === "ERROR" || st === "EXPIRED") throw new Error("O Instagram não conseguiu processar a mídia do post.");
+            const det = await containerStatusDetail(containerId, token, budget);
+            const st = det.code;
+            console.log("ig publish: container", it.post_id, containerId, st, det.text, det.hasCode ? "" : "(sem status_code)");
+            if (st === "ERROR" || st === "EXPIRED")
+              throw new Error(`O Instagram não conseguiu processar a mídia do post.${det.text ? ` (${det.text})` : ""}`);
             if (st !== "FINISHED") {
+              // Não espera para sempre: foto deve ficar pronta em segundos, vídeo em alguns minutos.
+              const { data: job } = await supabaseAdmin
+                .from("post_autopublish" as never)
+                .select("started_at")
+                .eq("post_id", it.post_id)
+                .maybeSingle();
+              const started = (job as { started_at: string | null } | null)?.started_at;
+              const limitMin = it.files.some((f) => (f.mime ?? "").startsWith("video/")) ? 60 : 20;
+              if (started && Date.now() - new Date(started).getTime() > limitMin * 60_000) {
+                throw new Error(
+                  `O Instagram não terminou de preparar a mídia em ${limitMin} minutos (status: ${st}${det.text ? `, ${det.text}` : ""}). Use "Tentar de novo".`,
+                );
+              }
               await supabaseAdmin.rpc("ig_publish_wait" as never, { _post_id: it.post_id, _container_id: containerId } as never);
               results.push({ post_id: it.post_id, result: "processing" });
               continue;

@@ -1,11 +1,18 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, CheckCircle2, Instagram, Loader2, RefreshCw, Unplug } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Instagram, Loader2, MoreHorizontal, RefreshCw, RotateCcw, Unplug } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,7 +22,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { LinkReview } from "./link-review";
 import { AutopublishSection } from "./autopublish-section";
@@ -78,6 +84,7 @@ export function InstagramConnectionCard({
   });
 
   const [shown, setShown] = useState(false);
+  const [confirmDisconnect, setConfirmDisconnect] = useState(false);
   useEffect(() => {
     if (shown || !igResult) return;
     setShown(true);
@@ -85,11 +92,12 @@ export function InstagramConnectionCard({
   }, [igResult, shown]);
 
   const connect = useMutation({
-    mutationFn: async (publish?: boolean) => {
+    // Sempre pede também a permissão de publicar: assim existe um só "Conectar/Reconectar".
+    mutationFn: async () => {
       const res = await fetch("/api/instagram/connect-url", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token ?? ""}` },
-        body: JSON.stringify({ clientId, publish: publish === true }),
+        body: JSON.stringify({ clientId, publish: true }),
       });
       const body = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (!res.ok || !body.url) throw new Error(body.error || "Não foi possível abrir o login do Instagram.");
@@ -154,7 +162,7 @@ export function InstagramConnectionCard({
               A conexão com @{c.username} caiu{c.last_error ? `: ${c.last_error}` : ""}. As métricas pararam de atualizar.
             </span>
             {staff && (
-              <Button size="sm" className="min-h-10" onClick={() => connect.mutate(false)} disabled={connect.isPending}>
+              <Button size="sm" className="min-h-10" onClick={() => connect.mutate()} disabled={connect.isPending}>
                 Reconectar Instagram
               </Button>
             )}
@@ -162,69 +170,102 @@ export function InstagramConnectionCard({
         )}
 
         {c && c.status !== "disconnected" ? (
-          <div className="flex flex-wrap items-center gap-4 rounded-lg border p-3">
-            {c.profile_picture_url ? (
-              <img src={c.profile_picture_url} alt="" className="h-12 w-12 rounded-full object-cover" />
-            ) : (
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
-                <Instagram className="h-5 w-5" aria-hidden />
-              </div>
-            )}
-            <div className="min-w-0 flex-1 text-sm">
-              <p className="flex items-center gap-2 font-semibold">
-                @{c.username}
-                {active && <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-label="Conectado" />}
-              </p>
-              <p className="text-muted-foreground">
-                {ACCOUNT_TYPE[c.account_type ?? ""] ?? c.account_type ?? "Conta profissional"} ·{" "}
-                {(c.followers_count ?? 0).toLocaleString("pt-BR")} seguidores
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Última atualização: {fmt(c.last_sync_at)} · Conexão renovada em {fmt(c.token_refreshed_at)} · vale até{" "}
-                {c.token_expires_at ? new Date(c.token_expires_at).toLocaleDateString("pt-BR") : "—"} (renova sozinha)
-              </p>
-              {counts.data && (
-                <p className="text-xs text-muted-foreground">
-                  {counts.data.total} posts importados · {counts.data.linked} ligados a posts do RSM ·{" "}
-                  {counts.data.suggested} para confirmar · {counts.data.external} publicados fora do RSM
-                  {!c.backfill_done && active && " · importando os últimos 90 dias…"}
+          <div className="space-y-3 rounded-lg border p-3">
+            <div className="flex items-center gap-3">
+              {c.profile_picture_url ? (
+                <img src={c.profile_picture_url} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" />
+              ) : (
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-muted">
+                  <Instagram className="h-5 w-5" aria-hidden />
+                </div>
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                  @{c.username}
+                  {active && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> Conectado
+                    </span>
+                  )}
                 </p>
+                <p className="text-sm text-muted-foreground">
+                  {ACCOUNT_TYPE[c.account_type ?? ""] ?? c.account_type ?? "Conta profissional"} ·{" "}
+                  {(c.followers_count ?? 0).toLocaleString("pt-BR")} seguidores
+                </p>
+              </div>
+              {staff && active && (
+                <div className="flex shrink-0 items-center gap-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="min-h-9"
+                    onClick={() => sync.mutate()}
+                    disabled={sync.isPending}
+                    title="Busca agora as métricas novas no Instagram"
+                  >
+                    {sync.isPending ? <Loader2 className="h-4 w-4 animate-spin sm:mr-2" /> : <RefreshCw className="h-4 w-4 sm:mr-2" />}
+                    <span className="hidden sm:inline">Atualizar métricas</span>
+                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" className="h-9 w-9" aria-label="Mais opções da conexão">
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-64">
+                      <DropdownMenuItem onSelect={() => connect.mutate()} disabled={connect.isPending}>
+                        <RotateCcw className="mr-2 h-4 w-4" />
+                        <div>
+                          <p>Reconectar conta</p>
+                          <p className="text-xs text-muted-foreground">Renova o acesso e as permissões</p>
+                        </div>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setConfirmDisconnect(true)}>
+                        <Unplug className="mr-2 h-4 w-4" />
+                        Desconectar Instagram
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
               )}
             </div>
-            {staff && active && (
-              <div className="flex flex-wrap gap-2">
-                <Button variant="outline" className="min-h-10" onClick={() => sync.mutate()} disabled={sync.isPending}>
-                  {sync.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
-                  Atualizar agora
-                </Button>
-                <Button variant="outline" className="min-h-10" onClick={() => connect.mutate(false)} disabled={connect.isPending}>
-                  Reconectar
-                </Button>
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="ghost" className="min-h-10 text-destructive">
-                      <Unplug className="mr-2 h-4 w-4" /> Desconectar
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Desconectar o Instagram de {clientName}?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        A importação para e o acesso é apagado do servidor. As métricas já importadas continuam no histórico.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Voltar</AlertDialogCancel>
-                      <AlertDialogAction onClick={() => disconnect.mutate()}>Desconectar Instagram</AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
+            {counts.data && (
+              <div className="flex flex-wrap gap-2 text-xs">
+                <span className="rounded-md bg-muted px-2 py-1">{counts.data.total} posts importados</span>
+                <span className="rounded-md bg-muted px-2 py-1">{counts.data.linked} ligados ao RSM</span>
+                {counts.data.suggested > 0 && (
+                  <span className="rounded-md bg-amber-500/10 px-2 py-1 text-amber-800 dark:text-amber-300">
+                    {counts.data.suggested} para confirmar
+                  </span>
+                )}
+                <span className="rounded-md bg-muted px-2 py-1">{counts.data.external} publicados fora do RSM</span>
+                {!c.backfill_done && active && <span className="rounded-md bg-muted px-2 py-1">importando os últimos 90 dias…</span>}
               </div>
             )}
+            <p className="text-xs text-muted-foreground">
+              Métricas atualizadas em {fmt(c.last_sync_at)} · acesso válido até{" "}
+              {c.token_expires_at ? new Date(c.token_expires_at).toLocaleDateString("pt-BR") : "—"} (renova sozinho)
+            </p>
+            <AlertDialog open={confirmDisconnect} onOpenChange={setConfirmDisconnect}>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Desconectar o Instagram de {clientName}?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    A importação de métricas e a publicação automática param, e o acesso é apagado do servidor. As métricas já
+                    importadas continuam no histórico.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Voltar</AlertDialogCancel>
+                  <AlertDialogAction onClick={() => disconnect.mutate()}>Desconectar Instagram</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
         ) : (
           staff && (
-            <Button className="min-h-11" onClick={() => connect.mutate(false)} disabled={connect.isPending || status.data === false}>
+            <Button className="min-h-11" onClick={() => connect.mutate()} disabled={connect.isPending || status.data === false}>
               {connect.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Instagram className="mr-2 h-4 w-4" />}
               Conectar Instagram
             </Button>
@@ -259,12 +300,7 @@ export function InstagramConnectionCard({
         )}
 
         {staff && c && (
-          <AutopublishSection
-            clientId={clientId}
-            connected={!!active}
-            onReconnectWithPublish={() => connect.mutate(true)}
-            reconnecting={connect.isPending}
-          />
+          <AutopublishSection clientId={clientId} connected={!!active} />
         )}
         {c && <LinkReview clientId={clientId} />}
       </CardContent>
