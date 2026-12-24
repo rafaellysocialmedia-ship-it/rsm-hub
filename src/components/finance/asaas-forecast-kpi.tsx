@@ -67,7 +67,8 @@ export function AsaasForecastKpi({ month, charges, enabled }: { month: MonthKey;
   for (const c of list) {
     const value = Number(c.amount);
     gross += value;
-    if (c.gateway !== "asaas") continue;
+    // Pagas fora do Asaas não têm taxa; as em aberto vão para o Asaas quando ele estiver ligado.
+    if (c.gateway !== "asaas" && c.status === "paid") continue;
     asaasCount += 1;
     if (free > 0) {
       free -= 1;
@@ -94,7 +95,7 @@ export function AsaasForecastKpi({ month, charges, enabled }: { month: MonthKey;
         <p className="text-2xl font-semibold tabular-nums">{brl(net)}</p>
         <p className="text-xs text-muted-foreground">
           {brl(gross)} em cobranças do mês − {brl(fees)} de taxas estimadas
-          {asaasCount < list.length ? ` · ${list.length - asaasCount} fora do Asaas, sem taxa` : ""}
+          {asaasCount < list.length ? ` · ${list.length - asaasCount} já paga${list.length - asaasCount === 1 ? "" : "s"} fora do Asaas, sem taxa` : ""}
         </p>
         <p className="text-[11px] text-muted-foreground/80">
           Taxa da sua conta: {ruleText}
