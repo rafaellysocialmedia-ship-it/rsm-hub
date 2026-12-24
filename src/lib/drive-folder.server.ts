@@ -13,17 +13,28 @@ export async function runDriveScript(input: { clientName: string; year: number; 
   if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) {
     return { ok: false, error: "bad_script_url" } as DriveScriptResult;
   }
-  // O Apps Script responde com um redirecionamento para o resultado; o fetch segue sozinho.
-  const res = await fetch(url, {
+  // O Apps Script responde ao POST com um redirecionamento (302) para o resultado,
+  // que precisa ser buscado com GET. Fazemos isso à mão para não depender do fetch.
+  const first = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify({ ...input, secret: process.env.DRIVE_SCRIPT_SECRET }),
-    redirect: "follow",
+    redirect: "manual",
   });
+  let res = first;
+  const location = first.headers.get("location");
+  if (first.status >= 300 && first.status < 400 && location) {
+    res = await fetch(location, { method: "GET", redirect: "follow" });
+  }
   const text = await res.text();
   try {
     return JSON.parse(text) as DriveScriptResult;
   } catch {
-    return { ok: false, error: "bad_response", detail: `HTTP ${res.status}` } as DriveScriptResult;
+    const login = /accounts\.google\.com|ServiceLogin|<title>[^<]*(Sign in|Fazer login)/i.test(text);
+    return {
+      ok: false,
+      error: login ? "needs_public_access" : "bad_response",
+      detail: `POST ${first.status} → ${res.status}${location ? " (redirecionado)" : ""}`,
+    } as DriveScriptResult;
   }
 }
