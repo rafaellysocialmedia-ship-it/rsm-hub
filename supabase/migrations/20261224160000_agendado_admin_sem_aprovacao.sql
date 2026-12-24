@@ -41,7 +41,8 @@ CREATE TRIGGER trg_record_admin_release
   AFTER INSERT OR UPDATE OF status ON public.posts
   FOR EACH ROW EXECUTE FUNCTION rsm_private.record_admin_release();
 
--- A rodada da publicação aceita a aprovação do cliente OU a liberação da administradora.
+-- A rodada da publicação aceita a aprovação do cliente OU a liberação da administradora,
+-- e considera todos os status que o calendário mostra como "Agendado" (aprovado, a agendar, agendado).
 CREATE OR REPLACE FUNCTION public.ig_publish_claim(_limit integer DEFAULT 5)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE out jsonb := '[]'::jsonb; r record; item jsonb;
@@ -64,7 +65,7 @@ BEGIN
       LEFT JOIN LATERAL (SELECT * FROM public.instagram_connections ic WHERE ic.client_id = p.client_id
                           ORDER BY (ic.status = 'active') DESC, ic.connected_at DESC LIMIT 1) c ON true
       LEFT JOIN rsm_private.instagram_tokens t ON t.connection_id = c.id
-     WHERE p.status = 'scheduled'
+     WHERE p.status IN ('approved', 'to_schedule', 'scheduled')  -- a coluna "Agendado" do calendário junta os três
        AND rsm_private.post_scheduled_at(p) <= now()
        AND (
          (j.post_id IS NULL AND rsm_private.post_scheduled_at(p) >= ca.enabled_at
