@@ -12,6 +12,7 @@ const MESSAGES: Record<string, string> = {
   invalid_period: "Período inválido.",
   bad_script_url: "O endereço do script no app está errado. Confira o DRIVE_SCRIPT_URL.",
   bad_response: "O script do Drive não respondeu como esperado. Confira se ele foi implantado como App da Web.",
+  needs_public_access: "O Google pediu login para abrir o script. Na implantação, \"Quem pode acessar\" precisa ser \"Qualquer pessoa\".",
   script_error: "O script do Drive deu erro ao criar as pastas.",
 };
 
@@ -63,7 +64,8 @@ export const Route = createFileRoute("/api/drive/create-client-folder")({
         }
         if (!result.ok) {
           console.error("drive script", result.error, "detail" in result ? result.detail : "");
-          return json({ error: MESSAGES[result.error] ?? "Não foi possível criar as pastas." }, 502);
+          const why = MESSAGES[result.error] ?? "Não foi possível criar as pastas.";
+          return json({ error: "detail" in result && result.detail ? `${why} (${result.detail})` : why }, 502);
         }
 
         const row = existing?.[0];
