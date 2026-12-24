@@ -9,6 +9,8 @@ CREATE TABLE IF NOT EXISTS public.billing_gateway_settings (
   provider text NOT NULL DEFAULT 'asaas' CHECK (provider IN ('asaas')),
   enabled boolean NOT NULL DEFAULT false,
   enabled_at timestamptz,
+  -- enquanto preenchido, só as cobranças deste cliente vão para o Asaas (fase de teste)
+  only_client_id uuid REFERENCES public.clients(id) ON DELETE SET NULL,
   updated_by uuid,
   updated_at timestamptz NOT NULL DEFAULT now()
 );
@@ -120,6 +122,7 @@ BEGIN
         JOIN public.clients c ON c.id = fc.client_id
         LEFT JOIN public.billing_gateway_customers gc ON gc.client_id = c.id
        WHERE fc.status IN ('pending','overdue') AND fc.billing_stage = 'released'
+         AND (s.only_client_id IS NULL OR fc.client_id = s.only_client_id)
          AND NOT EXISTS (SELECT 1 FROM public.billing_gateway_links l WHERE l.charge_id = fc.id)
          AND fc.due_date >= today - 30
        ORDER BY fc.due_date LIMIT _limit) x),
@@ -204,7 +207,8 @@ BEGIN
          WHERE id = fc.id;
         res := 'paid';
       END IF;
-    ELSIF _event IN ('PAYMENT_REFUNDED','PAYMENT_CHARGEBACK_REQUESTED','PAYMENT_DELETED') THEN
+    ELSIF _event IN ('PAYMENT_REFUNDED','PAYMENT_PARTIALLY_REFUNDED','PAYMENT_CHARGEBACK_REQUESTED',
+                     'PAYMENT_DELETED','PAYMENT_RECEIVED_IN_CASH_UNDONE') THEN
       res := 'needs_review';
     END IF;
     IF res IN ('paid','needs_review','cancelled_in_app') THEN
