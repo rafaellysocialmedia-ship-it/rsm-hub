@@ -132,8 +132,8 @@ export function DriveFolderCard({ clientId, canEdit }: { clientId: string; canEd
                   {folder.url.replace("https://", "")}
                 </span>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <Button asChild className="flex-1 sm:flex-none">
+              <div className="flex items-center gap-2">
+                <Button asChild className="min-w-0 flex-1 sm:flex-none">
                   <a href={folder.url} target="_blank" rel="noopener noreferrer">
                     <ExternalLink className="mr-2 size-4" aria-hidden />
                     Abrir no Drive
@@ -155,6 +155,7 @@ export function DriveFolderCard({ clientId, canEdit }: { clientId: string; canEd
                     <Button
                       variant="ghost"
                       size="icon"
+                      className="shrink-0"
                       aria-label="Remover link da pasta"
                       onClick={() => setConfirmRemove(true)}
                     >
