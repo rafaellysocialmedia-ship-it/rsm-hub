@@ -113,3 +113,32 @@ export async function ping() {
   await call<unknown>("/customers?limit=1");
   return true;
 }
+
+export type PixFeeRule = {
+  fixed: number | null;
+  percentage: number | null;
+  min: number | null;
+  max: number | null;
+  freePerMonth: number;
+  usedThisMonth: number;
+  promoUntil: string | null;
+};
+
+/** Taxa do Pix da conta (GET /myAccount/fees/), já com a taxa promocional quando estiver valendo. */
+export async function pixFeeRule(): Promise<PixFeeRule> {
+  const r = await call<{ payment?: { pix?: Record<string, unknown> } }>("/myAccount/fees/");
+  const p = (r.payment?.pix ?? {}) as Record<string, number | string | null | undefined>;
+  const num = (v: unknown) => (typeof v === "number" ? v : v == null || v === "" ? null : Number(v));
+  const promoUntil = typeof p.discountExpiration === "string" ? p.discountExpiration : null;
+  const promoOn = !!promoUntil && new Date(promoUntil).getTime() > Date.now();
+  const fixedPromo = num(p.fixedFeeValueWithDiscount);
+  return {
+    fixed: promoOn && fixedPromo != null ? fixedPromo : num(p.fixedFeeValue),
+    percentage: num(p.percentageFee),
+    min: num(p.minimumFeeValue),
+    max: num(p.maximumFeeValue),
+    freePerMonth: num(p.monthlyCreditsWithoutFee) ?? 0,
+    usedThisMonth: num(p.creditsReceivedOfCurrentMonth) ?? 0,
+    promoUntil: promoOn ? promoUntil : null,
+  };
+}

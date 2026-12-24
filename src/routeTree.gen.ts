@@ -76,6 +76,7 @@ import { Route as ApiBillingAsaasWebhookRouteImport } from './routes/api/billing
 import { Route as ApiBillingAsaasSyncRouteImport } from './routes/api/billing/asaas/sync'
 import { Route as ApiBillingAsaasStatusRouteImport } from './routes/api/billing/asaas/status'
 import { Route as ApiBillingAsaasPixRouteImport } from './routes/api/billing/asaas/pix'
+import { Route as ApiBillingAsaasFeesRouteImport } from './routes/api/billing/asaas/fees'
 import { Route as AuthenticatedTrafegoCampanhasCampaignIdRouteImport } from './routes/_authenticated/trafego.campanhas.$campaignId'
 import { Route as AuthenticatedRelatoriosMensalReportIdRouteImport } from './routes/_authenticated/relatorios.mensal_.$reportId'
 import { Route as AuthenticatedConteudoIaFerramentasRouteImport } from './routes/_authenticated/conteudo.ia.ferramentas'
@@ -459,6 +460,11 @@ const ApiBillingAsaasPixRoute = ApiBillingAsaasPixRouteImport.update({
   path: '/api/billing/asaas/pix',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBillingAsaasFeesRoute = ApiBillingAsaasFeesRouteImport.update({
+  id: '/api/billing/asaas/fees',
+  path: '/api/billing/asaas/fees',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedTrafegoCampanhasCampaignIdRoute =
   AuthenticatedTrafegoCampanhasCampaignIdRouteImport.update({
     id: '/trafego/campanhas/$campaignId',
@@ -574,6 +580,7 @@ export interface FileRoutesByFullPath {
   '/conteudo/ia/ferramentas': typeof AuthenticatedConteudoIaFerramentasRoute
   '/relatorios/mensal/$reportId': typeof AuthenticatedRelatoriosMensalReportIdRoute
   '/trafego/campanhas/$campaignId': typeof AuthenticatedTrafegoCampanhasCampaignIdRoute
+  '/api/billing/asaas/fees': typeof ApiBillingAsaasFeesRoute
   '/api/billing/asaas/pix': typeof ApiBillingAsaasPixRoute
   '/api/billing/asaas/status': typeof ApiBillingAsaasStatusRoute
   '/api/billing/asaas/sync': typeof ApiBillingAsaasSyncRoute
@@ -649,6 +656,7 @@ export interface FileRoutesByTo {
   '/conteudo/ia/ferramentas': typeof AuthenticatedConteudoIaFerramentasRoute
   '/relatorios/mensal/$reportId': typeof AuthenticatedRelatoriosMensalReportIdRoute
   '/trafego/campanhas/$campaignId': typeof AuthenticatedTrafegoCampanhasCampaignIdRoute
+  '/api/billing/asaas/fees': typeof ApiBillingAsaasFeesRoute
   '/api/billing/asaas/pix': typeof ApiBillingAsaasPixRoute
   '/api/billing/asaas/status': typeof ApiBillingAsaasStatusRoute
   '/api/billing/asaas/sync': typeof ApiBillingAsaasSyncRoute
@@ -727,6 +735,7 @@ export interface FileRoutesById {
   '/_authenticated/conteudo/ia/ferramentas': typeof AuthenticatedConteudoIaFerramentasRoute
   '/_authenticated/relatorios/mensal_/$reportId': typeof AuthenticatedRelatoriosMensalReportIdRoute
   '/_authenticated/trafego/campanhas/$campaignId': typeof AuthenticatedTrafegoCampanhasCampaignIdRoute
+  '/api/billing/asaas/fees': typeof ApiBillingAsaasFeesRoute
   '/api/billing/asaas/pix': typeof ApiBillingAsaasPixRoute
   '/api/billing/asaas/status': typeof ApiBillingAsaasStatusRoute
   '/api/billing/asaas/sync': typeof ApiBillingAsaasSyncRoute
@@ -805,6 +814,7 @@ export interface FileRouteTypes {
     | '/conteudo/ia/ferramentas'
     | '/relatorios/mensal/$reportId'
     | '/trafego/campanhas/$campaignId'
+    | '/api/billing/asaas/fees'
     | '/api/billing/asaas/pix'
     | '/api/billing/asaas/status'
     | '/api/billing/asaas/sync'
@@ -880,6 +890,7 @@ export interface FileRouteTypes {
     | '/conteudo/ia/ferramentas'
     | '/relatorios/mensal/$reportId'
     | '/trafego/campanhas/$campaignId'
+    | '/api/billing/asaas/fees'
     | '/api/billing/asaas/pix'
     | '/api/billing/asaas/status'
     | '/api/billing/asaas/sync'
@@ -957,6 +968,7 @@ export interface FileRouteTypes {
     | '/_authenticated/conteudo/ia/ferramentas'
     | '/_authenticated/relatorios/mensal_/$reportId'
     | '/_authenticated/trafego/campanhas/$campaignId'
+    | '/api/billing/asaas/fees'
     | '/api/billing/asaas/pix'
     | '/api/billing/asaas/status'
     | '/api/billing/asaas/sync'
@@ -989,6 +1001,7 @@ export interface RootRouteChildren {
   ApiMetaAdsConnectUrlRoute: typeof ApiMetaAdsConnectUrlRoute
   ApiMetaAdsSyncRoute: typeof ApiMetaAdsSyncRoute
   ApiReportsSendEmailRoute: typeof ApiReportsSendEmailRoute
+  ApiBillingAsaasFeesRoute: typeof ApiBillingAsaasFeesRoute
   ApiBillingAsaasPixRoute: typeof ApiBillingAsaasPixRoute
   ApiBillingAsaasStatusRoute: typeof ApiBillingAsaasStatusRoute
   ApiBillingAsaasSyncRoute: typeof ApiBillingAsaasSyncRoute
@@ -1468,6 +1481,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiBillingAsaasPixRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/billing/asaas/fees': {
+      id: '/api/billing/asaas/fees'
+      path: '/api/billing/asaas/fees'
+      fullPath: '/api/billing/asaas/fees'
+      preLoaderRoute: typeof ApiBillingAsaasFeesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/trafego/campanhas/$campaignId': {
       id: '/_authenticated/trafego/campanhas/$campaignId'
       path: '/trafego/campanhas/$campaignId'
@@ -1685,6 +1705,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMetaAdsConnectUrlRoute: ApiMetaAdsConnectUrlRoute,
   ApiMetaAdsSyncRoute: ApiMetaAdsSyncRoute,
   ApiReportsSendEmailRoute: ApiReportsSendEmailRoute,
+  ApiBillingAsaasFeesRoute: ApiBillingAsaasFeesRoute,
   ApiBillingAsaasPixRoute: ApiBillingAsaasPixRoute,
   ApiBillingAsaasStatusRoute: ApiBillingAsaasStatusRoute,
   ApiBillingAsaasSyncRoute: ApiBillingAsaasSyncRoute,

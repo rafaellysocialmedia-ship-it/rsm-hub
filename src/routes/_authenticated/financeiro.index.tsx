@@ -33,6 +33,7 @@ import { IncomeExpenseChart, RankingChart } from "@/components/finance/finance-c
 import { ChargeStatusBadge, chargeRowClass } from "@/components/finance/finance-status";
 import { PaymentDialog } from "@/components/finance/payment-dialog";
 import { RenegotiateDialog, UndoPaymentDialog } from "@/components/finance/charge-actions";
+import { AsaasForecastKpi } from "@/components/finance/asaas-forecast-kpi";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -484,6 +485,7 @@ function FinancePage() {
             delta={change(summary.profit, previous.profit)}
             vs={prevLabel}
           />
+          <AsaasForecastKpi month={month} charges={charges} enabled={hasRole("administrator")} />
           {summary.negotiationCount > 0 && (
             <Kpi
               icon={Handshake}
