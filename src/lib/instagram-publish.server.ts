@@ -96,6 +96,15 @@ export async function containerStatus(containerId: string, token: string, budget
   return (r.status_code ?? "IN_PROGRESS").toUpperCase();
 }
 
+/** Mesmo que containerStatus, mas devolve também o texto de status do Instagram (para diagnóstico). */
+export async function containerStatusDetail(containerId: string, token: string, budget: Budget) {
+  const r = await igFetch<{ status_code?: string; status?: string }>(
+    `${base}/${containerId}?${new URLSearchParams({ fields: "status_code,status", access_token: token })}`,
+    budget,
+  );
+  return { code: (r.status_code ?? "").toUpperCase() || "IN_PROGRESS", text: r.status ?? "", hasCode: !!r.status_code };
+}
+
 export async function publishContainer(igUserId: string, token: string, containerId: string, budget: Budget) {
   const r = await igFetch<Created>(`${base}/${igUserId}/media_publish`, budget, {
     method: "POST",
