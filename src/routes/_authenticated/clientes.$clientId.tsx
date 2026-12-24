@@ -620,7 +620,7 @@ function ClientMasterPage() {
           />
         </TabsContent>
         <TabsContent value="files" className="mt-0 space-y-4">
-          <DriveFolderCard clientId={client.id} canEdit={canEditClient} />
+          <DriveFolderCard clientId={client.id} clientName={client.name} canEdit={canEditClient} />
           <AccountFiles clientId={client.id} />
           <DocumentsTab clientId={client.id} />
         </TabsContent>
