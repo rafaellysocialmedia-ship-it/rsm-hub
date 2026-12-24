@@ -6,7 +6,7 @@
 import { IG_GRAPH, IG_VERSION, IgError, igFetch, type Budget } from "@/lib/instagram.server";
 
 export type PublishFile = { url: string; mime: string };
-export type PublishKind = "IMAGE" | "CAROUSEL" | "REELS";
+export type PublishKind = "IMAGE" | "CAROUSEL" | "REELS" | "STORY";
 
 const base = `${IG_GRAPH}/${IG_VERSION}`;
 const isVideo = (m: string) => m.startsWith("video/");
@@ -29,7 +29,15 @@ export function friendlyIgError(e: unknown): string {
 export function planPublish(format: string | null, files: PublishFile[]): PublishKind {
   const f = (format ?? "").toLowerCase();
   if (!files.length) throw new Error("O post não tem arte ou vídeo anexado.");
-  if (f.includes("stor")) throw new Error("Stories não são publicados automaticamente pela API do Instagram.");
+  if (f.includes("stor")) {
+    // Cada Story é uma tela: um arquivo por post (imagem JPEG ou vídeo).
+    if (files.length !== 1) throw new Error("Story precisa de exatamente 1 arquivo. Para várias telas, crie um post de Story para cada uma.");
+    const one = files[0];
+    if (isVideo(one.mime)) return "STORY";
+    if (!isImage(one.mime)) throw new Error("O Story precisa ser uma imagem JPEG ou um vídeo.");
+    if (!/jpe?g/i.test(one.mime)) throw new Error("O Instagram só aceita imagens JPEG na publicação automática. Exporte o Story em JPG e troque no post.");
+    return "STORY";
+  }
   if (f.includes("reel")) {
     if (files.length !== 1 || !isVideo(files[0].mime)) throw new Error("Reels precisa de exatamente 1 vídeo (MP4).");
     return "REELS";
@@ -64,6 +72,12 @@ export async function createContainer(
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
     });
   if (kind === "IMAGE") return { id: (await post({ image_url: files[0].url, caption })).id, hasVideo: false };
+  if (kind === "STORY") {
+    // Story não tem legenda na API: o texto fica só na arte.
+    const video = isVideo(files[0].mime);
+    const c = await post(video ? { media_type: "STORIES", video_url: files[0].url } : { media_type: "STORIES", image_url: files[0].url });
+    return { id: c.id, hasVideo: video };
+  }
   if (kind === "REELS")
     return { id: (await post({ media_type: "REELS", video_url: files[0].url, caption, share_to_feed: "true" })).id, hasVideo: true };
   const children: string[] = [];
