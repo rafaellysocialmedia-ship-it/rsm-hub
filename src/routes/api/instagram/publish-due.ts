@@ -57,7 +57,7 @@ export const Route = createFileRoute("/api/instagram/publish-due")({
 
         for (const it of items) {
           try {
-            if (!it.approved) throw new Error("O post está Agendado, mas não tem aprovação do cliente para esta versão.");
+            if (!it.approved) throw new Error("O post está Agendado, mas esta versão não foi aprovada pelo cliente nem agendada por uma administradora.");
             if (!it.connection_ok || !it.token_enc || !it.ig_user_id)
               throw new Error("O Instagram do cliente não está conectado (ou a conexão expirou). Reconecte na ficha do cliente.");
             const token = await decryptToken(it.token_enc);

@@ -59,8 +59,8 @@ export function AutopublishSection({
             <Send className="h-4 w-4 text-brand-accent" /> Publicação automática
           </p>
           <p className="text-xs text-muted-foreground">
-            Posts em <strong>Agendado</strong> e aprovados pelo cliente saem sozinhos no dia e horário marcados (foto JPEG,
-            carrossel ou Reels). Só ficam como Publicado depois que o Instagram confirma; se a Meta recusar, o post mostra
+            Posts em <strong>Agendado</strong> saem sozinhos no dia e horário marcados (foto JPEG, carrossel ou Reels)
+            quando foram aprovados pelo cliente ou quando uma administradora colocou em Agendado. Só ficam como Publicado depois que o Instagram confirma; se a Meta recusar, o post mostra
             "Falha ao publicar" com o motivo e você recebe um aviso.
           </p>
         </div>
