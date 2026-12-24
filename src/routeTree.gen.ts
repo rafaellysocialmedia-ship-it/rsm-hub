@@ -72,6 +72,10 @@ import { Route as AuthenticatedConteudoIaIndexRouteImport } from './routes/_auth
 import { Route as AuthenticatedConfiguracoesCursosIndexRouteImport } from './routes/_authenticated/configuracoes.cursos.index'
 import { Route as ApiIntegrationsMetaAdsCallbackRouteImport } from './routes/api/integrations/meta-ads/callback'
 import { Route as ApiIntegrationsInstagramCallbackRouteImport } from './routes/api/integrations/instagram/callback'
+import { Route as ApiBillingAsaasWebhookRouteImport } from './routes/api/billing/asaas/webhook'
+import { Route as ApiBillingAsaasSyncRouteImport } from './routes/api/billing/asaas/sync'
+import { Route as ApiBillingAsaasStatusRouteImport } from './routes/api/billing/asaas/status'
+import { Route as ApiBillingAsaasPixRouteImport } from './routes/api/billing/asaas/pix'
 import { Route as AuthenticatedTrafegoCampanhasCampaignIdRouteImport } from './routes/_authenticated/trafego.campanhas.$campaignId'
 import { Route as AuthenticatedRelatoriosMensalReportIdRouteImport } from './routes/_authenticated/relatorios.mensal_.$reportId'
 import { Route as AuthenticatedConteudoIaFerramentasRouteImport } from './routes/_authenticated/conteudo.ia.ferramentas'
@@ -435,6 +439,26 @@ const ApiIntegrationsInstagramCallbackRoute =
     path: '/api/integrations/instagram/callback',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiBillingAsaasWebhookRoute = ApiBillingAsaasWebhookRouteImport.update({
+  id: '/api/billing/asaas/webhook',
+  path: '/api/billing/asaas/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBillingAsaasSyncRoute = ApiBillingAsaasSyncRouteImport.update({
+  id: '/api/billing/asaas/sync',
+  path: '/api/billing/asaas/sync',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBillingAsaasStatusRoute = ApiBillingAsaasStatusRouteImport.update({
+  id: '/api/billing/asaas/status',
+  path: '/api/billing/asaas/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBillingAsaasPixRoute = ApiBillingAsaasPixRouteImport.update({
+  id: '/api/billing/asaas/pix',
+  path: '/api/billing/asaas/pix',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedTrafegoCampanhasCampaignIdRoute =
   AuthenticatedTrafegoCampanhasCampaignIdRouteImport.update({
     id: '/trafego/campanhas/$campaignId',
@@ -550,6 +574,10 @@ export interface FileRoutesByFullPath {
   '/conteudo/ia/ferramentas': typeof AuthenticatedConteudoIaFerramentasRoute
   '/relatorios/mensal/$reportId': typeof AuthenticatedRelatoriosMensalReportIdRoute
   '/trafego/campanhas/$campaignId': typeof AuthenticatedTrafegoCampanhasCampaignIdRoute
+  '/api/billing/asaas/pix': typeof ApiBillingAsaasPixRoute
+  '/api/billing/asaas/status': typeof ApiBillingAsaasStatusRoute
+  '/api/billing/asaas/sync': typeof ApiBillingAsaasSyncRoute
+  '/api/billing/asaas/webhook': typeof ApiBillingAsaasWebhookRoute
   '/api/integrations/instagram/callback': typeof ApiIntegrationsInstagramCallbackRoute
   '/api/integrations/meta-ads/callback': typeof ApiIntegrationsMetaAdsCallbackRoute
   '/configuracoes/cursos/': typeof AuthenticatedConfiguracoesCursosIndexRoute
@@ -621,6 +649,10 @@ export interface FileRoutesByTo {
   '/conteudo/ia/ferramentas': typeof AuthenticatedConteudoIaFerramentasRoute
   '/relatorios/mensal/$reportId': typeof AuthenticatedRelatoriosMensalReportIdRoute
   '/trafego/campanhas/$campaignId': typeof AuthenticatedTrafegoCampanhasCampaignIdRoute
+  '/api/billing/asaas/pix': typeof ApiBillingAsaasPixRoute
+  '/api/billing/asaas/status': typeof ApiBillingAsaasStatusRoute
+  '/api/billing/asaas/sync': typeof ApiBillingAsaasSyncRoute
+  '/api/billing/asaas/webhook': typeof ApiBillingAsaasWebhookRoute
   '/api/integrations/instagram/callback': typeof ApiIntegrationsInstagramCallbackRoute
   '/api/integrations/meta-ads/callback': typeof ApiIntegrationsMetaAdsCallbackRoute
   '/configuracoes/cursos': typeof AuthenticatedConfiguracoesCursosIndexRoute
@@ -695,6 +727,10 @@ export interface FileRoutesById {
   '/_authenticated/conteudo/ia/ferramentas': typeof AuthenticatedConteudoIaFerramentasRoute
   '/_authenticated/relatorios/mensal_/$reportId': typeof AuthenticatedRelatoriosMensalReportIdRoute
   '/_authenticated/trafego/campanhas/$campaignId': typeof AuthenticatedTrafegoCampanhasCampaignIdRoute
+  '/api/billing/asaas/pix': typeof ApiBillingAsaasPixRoute
+  '/api/billing/asaas/status': typeof ApiBillingAsaasStatusRoute
+  '/api/billing/asaas/sync': typeof ApiBillingAsaasSyncRoute
+  '/api/billing/asaas/webhook': typeof ApiBillingAsaasWebhookRoute
   '/api/integrations/instagram/callback': typeof ApiIntegrationsInstagramCallbackRoute
   '/api/integrations/meta-ads/callback': typeof ApiIntegrationsMetaAdsCallbackRoute
   '/_authenticated/configuracoes/cursos/': typeof AuthenticatedConfiguracoesCursosIndexRoute
@@ -769,6 +805,10 @@ export interface FileRouteTypes {
     | '/conteudo/ia/ferramentas'
     | '/relatorios/mensal/$reportId'
     | '/trafego/campanhas/$campaignId'
+    | '/api/billing/asaas/pix'
+    | '/api/billing/asaas/status'
+    | '/api/billing/asaas/sync'
+    | '/api/billing/asaas/webhook'
     | '/api/integrations/instagram/callback'
     | '/api/integrations/meta-ads/callback'
     | '/configuracoes/cursos/'
@@ -840,6 +880,10 @@ export interface FileRouteTypes {
     | '/conteudo/ia/ferramentas'
     | '/relatorios/mensal/$reportId'
     | '/trafego/campanhas/$campaignId'
+    | '/api/billing/asaas/pix'
+    | '/api/billing/asaas/status'
+    | '/api/billing/asaas/sync'
+    | '/api/billing/asaas/webhook'
     | '/api/integrations/instagram/callback'
     | '/api/integrations/meta-ads/callback'
     | '/configuracoes/cursos'
@@ -913,6 +957,10 @@ export interface FileRouteTypes {
     | '/_authenticated/conteudo/ia/ferramentas'
     | '/_authenticated/relatorios/mensal_/$reportId'
     | '/_authenticated/trafego/campanhas/$campaignId'
+    | '/api/billing/asaas/pix'
+    | '/api/billing/asaas/status'
+    | '/api/billing/asaas/sync'
+    | '/api/billing/asaas/webhook'
     | '/api/integrations/instagram/callback'
     | '/api/integrations/meta-ads/callback'
     | '/_authenticated/configuracoes/cursos/'
@@ -941,6 +989,10 @@ export interface RootRouteChildren {
   ApiMetaAdsConnectUrlRoute: typeof ApiMetaAdsConnectUrlRoute
   ApiMetaAdsSyncRoute: typeof ApiMetaAdsSyncRoute
   ApiReportsSendEmailRoute: typeof ApiReportsSendEmailRoute
+  ApiBillingAsaasPixRoute: typeof ApiBillingAsaasPixRoute
+  ApiBillingAsaasStatusRoute: typeof ApiBillingAsaasStatusRoute
+  ApiBillingAsaasSyncRoute: typeof ApiBillingAsaasSyncRoute
+  ApiBillingAsaasWebhookRoute: typeof ApiBillingAsaasWebhookRoute
   ApiIntegrationsInstagramCallbackRoute: typeof ApiIntegrationsInstagramCallbackRoute
   ApiIntegrationsMetaAdsCallbackRoute: typeof ApiIntegrationsMetaAdsCallbackRoute
 }
@@ -1388,6 +1440,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiIntegrationsInstagramCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/billing/asaas/webhook': {
+      id: '/api/billing/asaas/webhook'
+      path: '/api/billing/asaas/webhook'
+      fullPath: '/api/billing/asaas/webhook'
+      preLoaderRoute: typeof ApiBillingAsaasWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/billing/asaas/sync': {
+      id: '/api/billing/asaas/sync'
+      path: '/api/billing/asaas/sync'
+      fullPath: '/api/billing/asaas/sync'
+      preLoaderRoute: typeof ApiBillingAsaasSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/billing/asaas/status': {
+      id: '/api/billing/asaas/status'
+      path: '/api/billing/asaas/status'
+      fullPath: '/api/billing/asaas/status'
+      preLoaderRoute: typeof ApiBillingAsaasStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/billing/asaas/pix': {
+      id: '/api/billing/asaas/pix'
+      path: '/api/billing/asaas/pix'
+      fullPath: '/api/billing/asaas/pix'
+      preLoaderRoute: typeof ApiBillingAsaasPixRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/trafego/campanhas/$campaignId': {
       id: '/_authenticated/trafego/campanhas/$campaignId'
       path: '/trafego/campanhas/$campaignId'
@@ -1605,6 +1685,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMetaAdsConnectUrlRoute: ApiMetaAdsConnectUrlRoute,
   ApiMetaAdsSyncRoute: ApiMetaAdsSyncRoute,
   ApiReportsSendEmailRoute: ApiReportsSendEmailRoute,
+  ApiBillingAsaasPixRoute: ApiBillingAsaasPixRoute,
+  ApiBillingAsaasStatusRoute: ApiBillingAsaasStatusRoute,
+  ApiBillingAsaasSyncRoute: ApiBillingAsaasSyncRoute,
+  ApiBillingAsaasWebhookRoute: ApiBillingAsaasWebhookRoute,
   ApiIntegrationsInstagramCallbackRoute: ApiIntegrationsInstagramCallbackRoute,
   ApiIntegrationsMetaAdsCallbackRoute: ApiIntegrationsMetaAdsCallbackRoute,
 }

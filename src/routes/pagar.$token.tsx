@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import QRCode from "qrcode";
-import { CheckCircle2, Copy, FileCheck2, Loader2, ShieldAlert, Upload } from "lucide-react";
+import { CheckCircle2, Copy, CreditCard, FileCheck2, Loader2, ShieldAlert, Upload } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { brl } from "@/lib/billing";
@@ -180,6 +180,9 @@ function ChargeView({ token, charge }: { token: string; charge: PublicCharge }) 
           </div>
         </Card>
       ) : (
+        charge.gateway === "asaas" ? (
+          <AsaasPay token={token} />
+        ) : (
         <>
           <Card>
             <h2 className="text-base font-semibold">Pague com Pix</h2>
@@ -211,6 +214,7 @@ function ChargeView({ token, charge }: { token: string; charge: PublicCharge }) 
           </Card>
           <ReportPaid token={token} amount={Number(charge.amount)} />
         </>
+        )
       )}
     </div>
   );
@@ -301,5 +305,83 @@ function ReportPaid({ token, amount }: { token: string; amount: number }) {
         Enviar comprovante
       </button>
     </Card>
+  );
+}
+
+type AsaasPix = { available: boolean; image?: string | null; payload?: string | null; invoiceUrl?: string | null };
+
+/** Cobrança pelo Asaas: Pix com valor e baixa automática, ou cartão na página segura do Asaas. */
+function AsaasPay({ token }: { token: string }) {
+  const qc = useQueryClient();
+  const [copied, setCopied] = useState(false);
+  const pix = useQuery({
+    queryKey: ["asaas-pix", token],
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const r = await fetch(`/api/billing/asaas/pix?token=${encodeURIComponent(token)}`);
+      if (!r.ok) throw new Error("Não foi possível carregar o Pix.");
+      return (await r.json()) as AsaasPix;
+    },
+  });
+  // confere a cada 15 s se o pagamento já caiu (a baixa vem do Asaas)
+  useEffect(() => {
+    const t = window.setInterval(() => void qc.invalidateQueries({ queryKey: ["public-charge", token] }), 15_000);
+    return () => window.clearInterval(t);
+  }, [qc, token]);
+  const p = pix.data;
+  const copy = async () => {
+    if (!p?.payload) return;
+    try {
+      await navigator.clipboard.writeText(p.payload);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      /* o código continua visível para copiar à mão */
+    }
+  };
+  return (
+    <>
+      <Card>
+        <h2 className="text-base font-semibold">Pague com Pix</h2>
+        {pix.isPending ? (
+          <p className="mt-3 flex items-center gap-2 text-sm text-[#6b6480]"><Loader2 className="size-4 animate-spin" /> Gerando o Pix…</p>
+        ) : p?.payload ? (
+          <>
+            <p className="mt-1 text-sm text-[#6b6480]">
+              Abra o app do seu banco, escolha Pix › Ler QR Code, ou use o copia e cola. O valor já vem preenchido e a confirmação é automática.
+            </p>
+            {p.image && <img src={p.image} alt="QR Code Pix da mensalidade" className="mx-auto mt-4 w-60 rounded-lg" />}
+            <button
+              type="button"
+              onClick={copy}
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold text-white"
+              style={{ background: ACCENT }}
+            >
+              {copied ? <CheckCircle2 className="size-4" /> : <Copy className="size-4" />}
+              {copied ? "Código copiado" : "Copiar Pix copia e cola"}
+            </button>
+            <p className="mt-3 break-all rounded-lg bg-[#f5f1f8] p-3 font-mono text-[11px] leading-snug text-[#6b6480]">{p.payload}</p>
+          </>
+        ) : (
+          <p className="mt-1 text-sm text-[#6b6480]">O Pix não carregou agora. Use o botão abaixo para pagar pela página segura.</p>
+        )}
+      </Card>
+      {p?.invoiceUrl && (
+        <Card>
+          <h2 className="text-base font-semibold">Prefere cartão de crédito?</h2>
+          <p className="mt-1 text-sm text-[#6b6480]">Você paga numa página segura do Asaas, nosso parceiro de pagamentos.</p>
+          <a
+            href={p.invoiceUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border py-3 text-sm font-semibold"
+            style={{ borderColor: BRAND, color: BRAND }}
+          >
+            <CreditCard className="size-4" /> Pagar com cartão
+          </a>
+        </Card>
+      )}
+      <p className="text-center text-xs text-[#8a83a0]">Assim que o pagamento for confirmado, esta página mostra a confirmação.</p>
+    </>
   );
 }

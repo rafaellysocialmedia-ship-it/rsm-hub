@@ -3,6 +3,7 @@ import { CreditCard, FileText, ShieldCheck, Users2 } from "lucide-react";
 
 import { useFinanceAccess, usePaymentMethods } from "@/hooks/use-finance";
 import { BillingSettingsCard, PlansCard } from "@/components/finance/billing-settings";
+import { AsaasSettingsCard } from "@/components/finance/asaas-settings-card";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -38,7 +39,6 @@ const ROADMAP = [
   "Folha e pagamentos",
   "Fluxo de Caixa e Centros de Custo",
   "Relatórios financeiros e DRE",
-  "Integração Asaas (baixa automática do Pix, boleto e cartão)",
   "Emissão de nota fiscal",
 ];
 
@@ -76,6 +76,7 @@ function FinanceSettingsPage() {
         </p>
       </header>
 
+      <AsaasSettingsCard />
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader className="pb-3">
