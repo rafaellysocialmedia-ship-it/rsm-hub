@@ -61,9 +61,26 @@ async function portalRedirect(request: Request) {
   }
 }
 
+/**
+ * Arquivo de /assets/ que chegou até aqui não existe nesta versão (por exemplo, pedido
+ * no meio de uma publicação). Sem isso, a resposta era a página do app (HTML) com
+ * "guardar por 1 ano", e o navegador ficava travado em "Carregando…" até limpar o cache.
+ * Um 404 sem cache faz o navegador buscar de novo no próximo carregamento.
+ */
+function missingAsset(request: Request) {
+  const { pathname } = new URL(request.url);
+  if (!pathname.startsWith("/assets/")) return null;
+  return new Response("Arquivo não encontrado", {
+    status: 404,
+    headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+  });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const missing = missingAsset(request);
+      if (missing) return missing;
       const redirect = await portalRedirect(request);
       if (redirect) return redirect;
       const handler = await getServerEntry();
