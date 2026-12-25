@@ -16,7 +16,8 @@ function PrivacyPage() {
       <section>
         <h2>1. Quem é responsável pelos dados</h2>
         <p>
-          Rafaelly Social Media, responsável pelo RSM Hub (app.rsmmarketing.com.br). Contato para assuntos de privacidade:{" "}
+          Rafaelly Social Media, CNPJ 60.148.703/0001-93, responsável pelo RSM Hub (app.rsmmarketing.com.br). Contato para
+          assuntos de privacidade:{" "}
           <a href={`mailto:${LEGAL_CONTACT_EMAIL}`}>{LEGAL_CONTACT_EMAIL}</a>.
         </p>
       </section>
