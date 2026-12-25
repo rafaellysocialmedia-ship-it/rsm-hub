@@ -35,6 +35,8 @@ import { Route as ApiInstagramSyncRouteImport } from './routes/api/instagram/syn
 import { Route as ApiInstagramStatusRouteImport } from './routes/api/instagram/status'
 import { Route as ApiInstagramPublishDueRouteImport } from './routes/api/instagram/publish-due'
 import { Route as ApiInstagramConnectUrlRouteImport } from './routes/api/instagram/connect-url'
+import { Route as ApiFacebookPagesRouteImport } from './routes/api/facebook/pages'
+import { Route as ApiFacebookConnectUrlRouteImport } from './routes/api/facebook/connect-url'
 import { Route as ApiDriveCreateClientFolderRouteImport } from './routes/api/drive/create-client-folder'
 import { Route as ApiClientsSendMessageRouteImport } from './routes/api/clients/send-message'
 import { Route as ApiBillingRemindersRouteImport } from './routes/api/billing/reminders'
@@ -75,6 +77,7 @@ import { Route as AuthenticatedConteudoIaIndexRouteImport } from './routes/_auth
 import { Route as AuthenticatedConfiguracoesCursosIndexRouteImport } from './routes/_authenticated/configuracoes.cursos.index'
 import { Route as ApiIntegrationsMetaAdsCallbackRouteImport } from './routes/api/integrations/meta-ads/callback'
 import { Route as ApiIntegrationsInstagramCallbackRouteImport } from './routes/api/integrations/instagram/callback'
+import { Route as ApiIntegrationsFacebookCallbackRouteImport } from './routes/api/integrations/facebook/callback'
 import { Route as ApiBillingAsaasWebhookRouteImport } from './routes/api/billing/asaas/webhook'
 import { Route as ApiBillingAsaasSyncRouteImport } from './routes/api/billing/asaas/sync'
 import { Route as ApiBillingAsaasStatusRouteImport } from './routes/api/billing/asaas/status'
@@ -223,6 +226,16 @@ const ApiInstagramPublishDueRoute = ApiInstagramPublishDueRouteImport.update({
 const ApiInstagramConnectUrlRoute = ApiInstagramConnectUrlRouteImport.update({
   id: '/api/instagram/connect-url',
   path: '/api/instagram/connect-url',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFacebookPagesRoute = ApiFacebookPagesRouteImport.update({
+  id: '/api/facebook/pages',
+  path: '/api/facebook/pages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFacebookConnectUrlRoute = ApiFacebookConnectUrlRouteImport.update({
+  id: '/api/facebook/connect-url',
+  path: '/api/facebook/connect-url',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiDriveCreateClientFolderRoute =
@@ -459,6 +472,12 @@ const ApiIntegrationsInstagramCallbackRoute =
     path: '/api/integrations/instagram/callback',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiIntegrationsFacebookCallbackRoute =
+  ApiIntegrationsFacebookCallbackRouteImport.update({
+    id: '/api/integrations/facebook/callback',
+    path: '/api/integrations/facebook/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiBillingAsaasWebhookRoute = ApiBillingAsaasWebhookRouteImport.update({
   id: '/api/billing/asaas/webhook',
   path: '/api/billing/asaas/webhook',
@@ -579,6 +598,8 @@ export interface FileRoutesByFullPath {
   '/api/billing/reminders': typeof ApiBillingRemindersRoute
   '/api/clients/send-message': typeof ApiClientsSendMessageRoute
   '/api/drive/create-client-folder': typeof ApiDriveCreateClientFolderRoute
+  '/api/facebook/connect-url': typeof ApiFacebookConnectUrlRoute
+  '/api/facebook/pages': typeof ApiFacebookPagesRoute
   '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
   '/api/instagram/publish-due': typeof ApiInstagramPublishDueRoute
   '/api/instagram/status': typeof ApiInstagramStatusRoute
@@ -607,6 +628,7 @@ export interface FileRoutesByFullPath {
   '/api/billing/asaas/status': typeof ApiBillingAsaasStatusRoute
   '/api/billing/asaas/sync': typeof ApiBillingAsaasSyncRoute
   '/api/billing/asaas/webhook': typeof ApiBillingAsaasWebhookRoute
+  '/api/integrations/facebook/callback': typeof ApiIntegrationsFacebookCallbackRoute
   '/api/integrations/instagram/callback': typeof ApiIntegrationsInstagramCallbackRoute
   '/api/integrations/meta-ads/callback': typeof ApiIntegrationsMetaAdsCallbackRoute
   '/configuracoes/cursos/': typeof AuthenticatedConfiguracoesCursosIndexRoute
@@ -658,6 +680,8 @@ export interface FileRoutesByTo {
   '/api/billing/reminders': typeof ApiBillingRemindersRoute
   '/api/clients/send-message': typeof ApiClientsSendMessageRoute
   '/api/drive/create-client-folder': typeof ApiDriveCreateClientFolderRoute
+  '/api/facebook/connect-url': typeof ApiFacebookConnectUrlRoute
+  '/api/facebook/pages': typeof ApiFacebookPagesRoute
   '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
   '/api/instagram/publish-due': typeof ApiInstagramPublishDueRoute
   '/api/instagram/status': typeof ApiInstagramStatusRoute
@@ -686,6 +710,7 @@ export interface FileRoutesByTo {
   '/api/billing/asaas/status': typeof ApiBillingAsaasStatusRoute
   '/api/billing/asaas/sync': typeof ApiBillingAsaasSyncRoute
   '/api/billing/asaas/webhook': typeof ApiBillingAsaasWebhookRoute
+  '/api/integrations/facebook/callback': typeof ApiIntegrationsFacebookCallbackRoute
   '/api/integrations/instagram/callback': typeof ApiIntegrationsInstagramCallbackRoute
   '/api/integrations/meta-ads/callback': typeof ApiIntegrationsMetaAdsCallbackRoute
   '/configuracoes/cursos': typeof AuthenticatedConfiguracoesCursosIndexRoute
@@ -740,6 +765,8 @@ export interface FileRoutesById {
   '/api/billing/reminders': typeof ApiBillingRemindersRoute
   '/api/clients/send-message': typeof ApiClientsSendMessageRoute
   '/api/drive/create-client-folder': typeof ApiDriveCreateClientFolderRoute
+  '/api/facebook/connect-url': typeof ApiFacebookConnectUrlRoute
+  '/api/facebook/pages': typeof ApiFacebookPagesRoute
   '/api/instagram/connect-url': typeof ApiInstagramConnectUrlRoute
   '/api/instagram/publish-due': typeof ApiInstagramPublishDueRoute
   '/api/instagram/status': typeof ApiInstagramStatusRoute
@@ -768,6 +795,7 @@ export interface FileRoutesById {
   '/api/billing/asaas/status': typeof ApiBillingAsaasStatusRoute
   '/api/billing/asaas/sync': typeof ApiBillingAsaasSyncRoute
   '/api/billing/asaas/webhook': typeof ApiBillingAsaasWebhookRoute
+  '/api/integrations/facebook/callback': typeof ApiIntegrationsFacebookCallbackRoute
   '/api/integrations/instagram/callback': typeof ApiIntegrationsInstagramCallbackRoute
   '/api/integrations/meta-ads/callback': typeof ApiIntegrationsMetaAdsCallbackRoute
   '/_authenticated/configuracoes/cursos/': typeof AuthenticatedConfiguracoesCursosIndexRoute
@@ -822,6 +850,8 @@ export interface FileRouteTypes {
     | '/api/billing/reminders'
     | '/api/clients/send-message'
     | '/api/drive/create-client-folder'
+    | '/api/facebook/connect-url'
+    | '/api/facebook/pages'
     | '/api/instagram/connect-url'
     | '/api/instagram/publish-due'
     | '/api/instagram/status'
@@ -850,6 +880,7 @@ export interface FileRouteTypes {
     | '/api/billing/asaas/status'
     | '/api/billing/asaas/sync'
     | '/api/billing/asaas/webhook'
+    | '/api/integrations/facebook/callback'
     | '/api/integrations/instagram/callback'
     | '/api/integrations/meta-ads/callback'
     | '/configuracoes/cursos/'
@@ -901,6 +932,8 @@ export interface FileRouteTypes {
     | '/api/billing/reminders'
     | '/api/clients/send-message'
     | '/api/drive/create-client-folder'
+    | '/api/facebook/connect-url'
+    | '/api/facebook/pages'
     | '/api/instagram/connect-url'
     | '/api/instagram/publish-due'
     | '/api/instagram/status'
@@ -929,6 +962,7 @@ export interface FileRouteTypes {
     | '/api/billing/asaas/status'
     | '/api/billing/asaas/sync'
     | '/api/billing/asaas/webhook'
+    | '/api/integrations/facebook/callback'
     | '/api/integrations/instagram/callback'
     | '/api/integrations/meta-ads/callback'
     | '/configuracoes/cursos'
@@ -982,6 +1016,8 @@ export interface FileRouteTypes {
     | '/api/billing/reminders'
     | '/api/clients/send-message'
     | '/api/drive/create-client-folder'
+    | '/api/facebook/connect-url'
+    | '/api/facebook/pages'
     | '/api/instagram/connect-url'
     | '/api/instagram/publish-due'
     | '/api/instagram/status'
@@ -1010,6 +1046,7 @@ export interface FileRouteTypes {
     | '/api/billing/asaas/status'
     | '/api/billing/asaas/sync'
     | '/api/billing/asaas/webhook'
+    | '/api/integrations/facebook/callback'
     | '/api/integrations/instagram/callback'
     | '/api/integrations/meta-ads/callback'
     | '/_authenticated/configuracoes/cursos/'
@@ -1033,6 +1070,8 @@ export interface RootRouteChildren {
   ApiBillingRemindersRoute: typeof ApiBillingRemindersRoute
   ApiClientsSendMessageRoute: typeof ApiClientsSendMessageRoute
   ApiDriveCreateClientFolderRoute: typeof ApiDriveCreateClientFolderRoute
+  ApiFacebookConnectUrlRoute: typeof ApiFacebookConnectUrlRoute
+  ApiFacebookPagesRoute: typeof ApiFacebookPagesRoute
   ApiInstagramConnectUrlRoute: typeof ApiInstagramConnectUrlRoute
   ApiInstagramPublishDueRoute: typeof ApiInstagramPublishDueRoute
   ApiInstagramStatusRoute: typeof ApiInstagramStatusRoute
@@ -1046,6 +1085,7 @@ export interface RootRouteChildren {
   ApiBillingAsaasStatusRoute: typeof ApiBillingAsaasStatusRoute
   ApiBillingAsaasSyncRoute: typeof ApiBillingAsaasSyncRoute
   ApiBillingAsaasWebhookRoute: typeof ApiBillingAsaasWebhookRoute
+  ApiIntegrationsFacebookCallbackRoute: typeof ApiIntegrationsFacebookCallbackRoute
   ApiIntegrationsInstagramCallbackRoute: typeof ApiIntegrationsInstagramCallbackRoute
   ApiIntegrationsMetaAdsCallbackRoute: typeof ApiIntegrationsMetaAdsCallbackRoute
 }
@@ -1232,6 +1272,20 @@ declare module '@tanstack/react-router' {
       path: '/api/instagram/connect-url'
       fullPath: '/api/instagram/connect-url'
       preLoaderRoute: typeof ApiInstagramConnectUrlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/facebook/pages': {
+      id: '/api/facebook/pages'
+      path: '/api/facebook/pages'
+      fullPath: '/api/facebook/pages'
+      preLoaderRoute: typeof ApiFacebookPagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/facebook/connect-url': {
+      id: '/api/facebook/connect-url'
+      path: '/api/facebook/connect-url'
+      fullPath: '/api/facebook/connect-url'
+      preLoaderRoute: typeof ApiFacebookConnectUrlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/drive/create-client-folder': {
@@ -1514,6 +1568,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiIntegrationsInstagramCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/integrations/facebook/callback': {
+      id: '/api/integrations/facebook/callback'
+      path: '/api/integrations/facebook/callback'
+      fullPath: '/api/integrations/facebook/callback'
+      preLoaderRoute: typeof ApiIntegrationsFacebookCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/billing/asaas/webhook': {
       id: '/api/billing/asaas/webhook'
       path: '/api/billing/asaas/webhook'
@@ -1761,6 +1822,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiBillingRemindersRoute: ApiBillingRemindersRoute,
   ApiClientsSendMessageRoute: ApiClientsSendMessageRoute,
   ApiDriveCreateClientFolderRoute: ApiDriveCreateClientFolderRoute,
+  ApiFacebookConnectUrlRoute: ApiFacebookConnectUrlRoute,
+  ApiFacebookPagesRoute: ApiFacebookPagesRoute,
   ApiInstagramConnectUrlRoute: ApiInstagramConnectUrlRoute,
   ApiInstagramPublishDueRoute: ApiInstagramPublishDueRoute,
   ApiInstagramStatusRoute: ApiInstagramStatusRoute,
@@ -1774,6 +1837,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiBillingAsaasStatusRoute: ApiBillingAsaasStatusRoute,
   ApiBillingAsaasSyncRoute: ApiBillingAsaasSyncRoute,
   ApiBillingAsaasWebhookRoute: ApiBillingAsaasWebhookRoute,
+  ApiIntegrationsFacebookCallbackRoute: ApiIntegrationsFacebookCallbackRoute,
   ApiIntegrationsInstagramCallbackRoute: ApiIntegrationsInstagramCallbackRoute,
   ApiIntegrationsMetaAdsCallbackRoute: ApiIntegrationsMetaAdsCallbackRoute,
 }
