@@ -10,10 +10,10 @@ export type ReminderKind = "before" | "due" | "after";
 
 export const DEFAULT_REMINDERS: Record<ReminderKind, string> = {
   before:
-    "Oi, {nome}! Passando para lembrar que a mensalidade de {mes} ({valor}) vence dia {data} 💜✨ Pix aqui: {link}. Obrigada!",
-  due: "Oi, {nome}! Hoje é o vencimento da mensalidade de {mes} ({valor}). Segue o link para pagamento: {link} 💜✨ Obrigada!",
+    "Oi, {nome}! Passando para lembrar que a mensalidade de {mes} ({valor}) vence dia {data} 💜✨ Pix aqui: {link}. Após o vencimento, há multa de 2% e juros de 1% ao mês. Obrigada!",
+  due: "Oi, {nome}! Hoje é o vencimento da mensalidade de {mes} ({valor}). Segue o link para pagamento: {link} 💜✨ A partir de amanhã, há multa de 2% e juros de 1% ao mês. Obrigada!",
   after:
-    "Oi, {nome}! Não identifiquei o pagamento da mensalidade de {mes} ainda. Consegue verificar até amanhã? Link: {link}. Se já pagou, me manda o comprovante que eu dou baixa 💜✨ Obrigada!",
+    "Oi, {nome}! Não identifiquei o pagamento da mensalidade de {mes} ainda. Consegue verificar até amanhã? Link: {link}. O valor já conta com multa de 2% e juros de 1% ao mês, calculados automaticamente. Se já pagou, me manda o comprovante que eu dou baixa 💜✨ Obrigada!",
 };
 
 export const REMINDER_LABEL: Record<string, string> = {

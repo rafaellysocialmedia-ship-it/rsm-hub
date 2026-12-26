@@ -40,6 +40,7 @@ const schema = z.object({
   responsible: z.string().trim().max(120).optional().or(z.literal("")),
   phone: z.string().trim().max(30).optional().or(z.literal("")),
   whatsapp: z.string().trim().max(30).optional().or(z.literal("")),
+  notify_channel: z.enum(["email", "whatsapp", "both"]),
   email: z.string().trim().email("Email inválido").optional().or(z.literal("")),
   segment: z.string().trim().max(80).optional().or(z.literal("")),
   calendar_label_color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Escolha uma cor hexadecimal válida").optional().or(z.literal("")),
@@ -63,6 +64,7 @@ const empty: FormValues = {
   responsible: "",
   phone: "",
   whatsapp: "",
+  notify_channel: "email",
   email: "",
   segment: "",
   calendar_label_color: "",
@@ -110,6 +112,7 @@ export function ClientFormDialog({
               responsible: client.responsible ?? "",
               phone: client.phone ?? "",
               whatsapp: client.whatsapp ?? "",
+              notify_channel: ((client as unknown as { notify_channel?: string }).notify_channel ?? "email") as FormValues["notify_channel"],
               email: client.email ?? "",
               segment: client.segment ?? "",
                calendar_label_color: client.calendar_label_color ?? "",
@@ -347,6 +350,21 @@ export function ClientFormDialog({
             </Field>
             <Field label="Telefone fixo">
               <Input {...form.register("phone")} placeholder="(85) 0000-0000" />
+            </Field>
+            <Field label="Avisos automáticos por" hint="Cobranças e avisos do RSM. WhatsApp usa o número acima.">
+              <Select
+                value={form.watch("notify_channel")}
+                onValueChange={(v) => form.setValue("notify_channel", v as FormValues["notify_channel"], { shouldDirty: true })}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="email">Só e-mail</SelectItem>
+                  <SelectItem value="whatsapp">Só WhatsApp</SelectItem>
+                  <SelectItem value="both">E-mail e WhatsApp</SelectItem>
+                </SelectContent>
+              </Select>
             </Field>
           </FormSection>
 

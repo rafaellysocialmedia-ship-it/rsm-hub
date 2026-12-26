@@ -4,6 +4,8 @@ import { CreditCard, FileText, ShieldCheck, Users2 } from "lucide-react";
 import { useFinanceAccess, usePaymentMethods } from "@/hooks/use-finance";
 import { BillingSettingsCard, PlansCard } from "@/components/finance/billing-settings";
 import { AsaasSettingsCard } from "@/components/finance/asaas-settings-card";
+import { WhatsAppSettingsCard } from "@/components/finance/whatsapp-settings-card";
+import { useAuth } from "@/hooks/use-auth";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -44,6 +46,7 @@ const ROADMAP = [
 
 function FinanceSettingsPage() {
   const access = useFinanceAccess();
+  const { hasRole } = useAuth();
   const { data: methods = [] } = usePaymentMethods();
   const defaultMethod = methods.find((m) => m.is_default);
 
@@ -143,6 +146,7 @@ function FinanceSettingsPage() {
       </div>
 
       <BillingSettingsCard canEdit={access.canConfigure || access.canEdit} />
+      <WhatsAppSettingsCard canEdit={access.canConfigure || access.canEdit} isAdmin={hasRole("administrator")} />
       <PlansCard canEdit={access.canConfigure || access.canEdit} />
 
       <Card>

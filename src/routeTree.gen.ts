@@ -27,6 +27,7 @@ import { Route as AuthenticatedPortalIndexRouteImport } from './routes/_authenti
 import { Route as AuthenticatedInicioIndexRouteImport } from './routes/_authenticated/inicio.index'
 import { Route as AuthenticatedFinanceiroIndexRouteImport } from './routes/_authenticated/financeiro.index'
 import { Route as AuthenticatedClientesIndexRouteImport } from './routes/_authenticated/clientes.index'
+import { Route as ApiWhatsappStatusRouteImport } from './routes/api/whatsapp/status'
 import { Route as ApiReportsSendEmailRouteImport } from './routes/api/reports/send-email'
 import { Route as ApiMetaAdsSyncRouteImport } from './routes/api/meta-ads/sync'
 import { Route as ApiMetaAdsConnectUrlRouteImport } from './routes/api/meta-ads/connect-url'
@@ -188,6 +189,11 @@ const AuthenticatedClientesIndexRoute =
     path: '/clientes/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiWhatsappStatusRoute = ApiWhatsappStatusRouteImport.update({
+  id: '/api/whatsapp/status',
+  path: '/api/whatsapp/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiReportsSendEmailRoute = ApiReportsSendEmailRouteImport.update({
   id: '/api/reports/send-email',
   path: '/api/reports/send-email',
@@ -608,6 +614,7 @@ export interface FileRoutesByFullPath {
   '/api/meta-ads/connect-url': typeof ApiMetaAdsConnectUrlRoute
   '/api/meta-ads/sync': typeof ApiMetaAdsSyncRoute
   '/api/reports/send-email': typeof ApiReportsSendEmailRoute
+  '/api/whatsapp/status': typeof ApiWhatsappStatusRoute
   '/clientes/': typeof AuthenticatedClientesIndexRoute
   '/financeiro/': typeof AuthenticatedFinanceiroIndexRoute
   '/inicio/': typeof AuthenticatedInicioIndexRoute
@@ -690,6 +697,7 @@ export interface FileRoutesByTo {
   '/api/meta-ads/connect-url': typeof ApiMetaAdsConnectUrlRoute
   '/api/meta-ads/sync': typeof ApiMetaAdsSyncRoute
   '/api/reports/send-email': typeof ApiReportsSendEmailRoute
+  '/api/whatsapp/status': typeof ApiWhatsappStatusRoute
   '/clientes': typeof AuthenticatedClientesIndexRoute
   '/financeiro': typeof AuthenticatedFinanceiroIndexRoute
   '/inicio': typeof AuthenticatedInicioIndexRoute
@@ -775,6 +783,7 @@ export interface FileRoutesById {
   '/api/meta-ads/connect-url': typeof ApiMetaAdsConnectUrlRoute
   '/api/meta-ads/sync': typeof ApiMetaAdsSyncRoute
   '/api/reports/send-email': typeof ApiReportsSendEmailRoute
+  '/api/whatsapp/status': typeof ApiWhatsappStatusRoute
   '/_authenticated/clientes/': typeof AuthenticatedClientesIndexRoute
   '/_authenticated/financeiro/': typeof AuthenticatedFinanceiroIndexRoute
   '/_authenticated/inicio/': typeof AuthenticatedInicioIndexRoute
@@ -860,6 +869,7 @@ export interface FileRouteTypes {
     | '/api/meta-ads/connect-url'
     | '/api/meta-ads/sync'
     | '/api/reports/send-email'
+    | '/api/whatsapp/status'
     | '/clientes/'
     | '/financeiro/'
     | '/inicio/'
@@ -942,6 +952,7 @@ export interface FileRouteTypes {
     | '/api/meta-ads/connect-url'
     | '/api/meta-ads/sync'
     | '/api/reports/send-email'
+    | '/api/whatsapp/status'
     | '/clientes'
     | '/financeiro'
     | '/inicio'
@@ -1026,6 +1037,7 @@ export interface FileRouteTypes {
     | '/api/meta-ads/connect-url'
     | '/api/meta-ads/sync'
     | '/api/reports/send-email'
+    | '/api/whatsapp/status'
     | '/_authenticated/clientes/'
     | '/_authenticated/financeiro/'
     | '/_authenticated/inicio/'
@@ -1080,6 +1092,7 @@ export interface RootRouteChildren {
   ApiMetaAdsConnectUrlRoute: typeof ApiMetaAdsConnectUrlRoute
   ApiMetaAdsSyncRoute: typeof ApiMetaAdsSyncRoute
   ApiReportsSendEmailRoute: typeof ApiReportsSendEmailRoute
+  ApiWhatsappStatusRoute: typeof ApiWhatsappStatusRoute
   ApiBillingAsaasFeesRoute: typeof ApiBillingAsaasFeesRoute
   ApiBillingAsaasPixRoute: typeof ApiBillingAsaasPixRoute
   ApiBillingAsaasStatusRoute: typeof ApiBillingAsaasStatusRoute
@@ -1217,6 +1230,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/clientes/'
       preLoaderRoute: typeof AuthenticatedClientesIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/whatsapp/status': {
+      id: '/api/whatsapp/status'
+      path: '/api/whatsapp/status'
+      fullPath: '/api/whatsapp/status'
+      preLoaderRoute: typeof ApiWhatsappStatusRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/reports/send-email': {
       id: '/api/reports/send-email'
@@ -1832,6 +1852,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMetaAdsConnectUrlRoute: ApiMetaAdsConnectUrlRoute,
   ApiMetaAdsSyncRoute: ApiMetaAdsSyncRoute,
   ApiReportsSendEmailRoute: ApiReportsSendEmailRoute,
+  ApiWhatsappStatusRoute: ApiWhatsappStatusRoute,
   ApiBillingAsaasFeesRoute: ApiBillingAsaasFeesRoute,
   ApiBillingAsaasPixRoute: ApiBillingAsaasPixRoute,
   ApiBillingAsaasStatusRoute: ApiBillingAsaasStatusRoute,
