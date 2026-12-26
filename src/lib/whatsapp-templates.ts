@@ -7,7 +7,9 @@ export type WaTemplateName =
   | "rsm_cobranca_dia"
   | "rsm_cobranca_depois"
   | "rsm_posts_aprovacao"
-  | "rsm_relatorio_pronto";
+  | "rsm_relatorio_pronto"
+  | "rsm_reuniao_convite"
+  | "rsm_reuniao_lembrete";
 
 export const WA_LANGUAGE = "pt_BR";
 
@@ -42,7 +44,22 @@ export const WA_TEMPLATES: Record<WaTemplateName, { label: string; body: string;
     params: ["nome", "mês", "link"],
     example: ["Ana", "dezembro", "https://app.rsmmarketing.com.br/relatorio/exemplo"],
   },
+  rsm_reuniao_convite: {
+    label: "Reunião: convite para agendar",
+    body: "Oi, {{1}}! Está chegando a hora da nossa reunião de acompanhamento do seu perfil 💜✨ Escolha o melhor horário para você por aqui: {{2}}. Consegue marcar até {{3}}? Obrigada!",
+    params: ["nome", "link de agendamento", "prazo"],
+    example: ["Ana", "https://calendar.app.google/fxtS5bwHeVpLXyrh7", "sexta-feira"],
+  },
+  rsm_reuniao_lembrete: {
+    label: "Reunião: lembrete do dia anterior",
+    body: "Oi, {{1}}! Passando para lembrar da nossa reunião de acompanhamento amanhã, {{2}}, às {{3}} 💜✨ Link para entrar: {{4}}. Até lá! Obrigada!",
+    params: ["nome", "data", "hora", "link da reunião"],
+    example: ["Ana", "15/01", "10h", "https://meet.google.com/exemplo"],
+  },
 };
+
+/** Link de agendamento padrão (Google Agenda da Rafa); dá para trocar em Configurações › Financeiro › WhatsApp. */
+export const DEFAULT_BOOKING_URL = "https://calendar.app.google/fxtS5bwHeVpLXyrh7";
 
 export const BILLING_TEMPLATE = {
   before: "rsm_cobranca_antes",

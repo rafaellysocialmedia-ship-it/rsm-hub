@@ -50,7 +50,8 @@ export const Route = createFileRoute("/api/billing/reminders")({
         const brand = await getBrandSettings();
         const origin = brandClientOrigin(brand, "https://app.rsmmarketing.com.br");
         const whatsapp = await sendWhatsAppReminders(sb, key, origin);
-        if (!process.env.RESEND_API_KEY) return json({ sent: 0, skipped: "missing_key", whatsapp });
+        const meetings = await sendMeetingReminders(sb, key);
+        if (!process.env.RESEND_API_KEY) return json({ sent: 0, skipped: "missing_key", whatsapp, meetings });
         const { data, error } = await sb.rpc("due_billing_reminders", { _key: key });
         if (error) return new Response("Forbidden", { status: 403 });
         let sent = 0;
@@ -84,7 +85,7 @@ export const Route = createFileRoute("/api/billing/reminders")({
             console.error("[billing-reminder]", d.charge_id, r.error);
           }
         }
-        return json({ sent, whatsapp });
+        return json({ sent, whatsapp, meetings });
       },
     },
   },
@@ -117,6 +118,43 @@ async function sendWhatsAppReminders(sb: ReturnType<typeof supabaseAs>, key: str
     } catch (e) {
       console.error("[billing-whatsapp]", d.charge_id, friendlyWaError(e));
       failed.push(`${d.client_name}: ${friendlyWaError(e)}`);
+    }
+  }
+  return { sent, failed };
+}
+
+type MeetingDue = {
+  meeting_id: string;
+  client_name: string;
+  responsible: string | null;
+  phone: string;
+  meeting_date: string;
+  meeting_time: string;
+  meeting_url: string;
+};
+
+/** Lembrete do dia anterior das reuniões agendadas (com link), pelo WhatsApp do RSM. */
+async function sendMeetingReminders(sb: ReturnType<typeof supabaseAs>, key: string) {
+  if (!waConfigured()) return { sent: 0, skipped: "not_configured" };
+  const { data, error } = await sb.rpc("due_meeting_whatsapp" as never, { _key: key } as never);
+  if (error) return { sent: 0, error: error.message };
+  let sent = 0;
+  const failed: string[] = [];
+  for (const m of (data as unknown as MeetingDue[]) ?? []) {
+    const to = waNumber(m.phone);
+    if (!to) {
+      failed.push(`${m.client_name}: número de WhatsApp inválido`);
+      continue;
+    }
+    const [h, min] = m.meeting_time.split(":");
+    const hora = min && min !== "00" ? `${Number(h)}h${min}` : `${Number(h)}h`;
+    const dia = `${m.meeting_date.slice(8, 10)}/${m.meeting_date.slice(5, 7)}`;
+    try {
+      await sendTemplate(to, "rsm_reuniao_lembrete", [greetingName(m.responsible || m.client_name), dia, hora, m.meeting_url]);
+      await sb.rpc("log_meeting_whatsapp" as never, { _key: key, _meeting_id: m.meeting_id, _recipient: to } as never);
+      sent++;
+    } catch (e) {
+      failed.push(`${m.client_name}: ${friendlyWaError(e)}`);
     }
   }
   return { sent, failed };

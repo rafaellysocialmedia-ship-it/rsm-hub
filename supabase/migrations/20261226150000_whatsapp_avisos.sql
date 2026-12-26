@@ -104,3 +104,71 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION public.log_billing_whatsapp(text, uuid, text, text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.log_billing_whatsapp(text, uuid, text, text) TO anon, authenticated;
+
+-- 5. Reuniões: link de agendamento e lembrete do dia anterior.
+CREATE TABLE IF NOT EXISTS public.whatsapp_settings (
+  id smallint PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  booking_url text,
+  meeting_reminders_enabled boolean NOT NULL DEFAULT false,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+INSERT INTO public.whatsapp_settings(id, booking_url) VALUES (1, 'https://calendar.app.google/fxtS5bwHeVpLXyrh7')
+ON CONFLICT (id) DO NOTHING;
+ALTER TABLE public.whatsapp_settings ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.whatsapp_settings FROM anon;
+GRANT SELECT, UPDATE ON public.whatsapp_settings TO authenticated;
+DROP POLICY IF EXISTS wa_settings_read ON public.whatsapp_settings;
+CREATE POLICY wa_settings_read ON public.whatsapp_settings FOR SELECT TO authenticated
+  USING (public.has_role(auth.uid(), 'administrator') OR public.has_role(auth.uid(), 'team'));
+DROP POLICY IF EXISTS wa_settings_admin ON public.whatsapp_settings;
+CREATE POLICY wa_settings_admin ON public.whatsapp_settings FOR UPDATE TO authenticated
+  USING (public.has_role(auth.uid(), 'administrator')) WITH CHECK (public.has_role(auth.uid(), 'administrator'));
+
+CREATE TABLE IF NOT EXISTS public.meeting_whatsapp_reminders (
+  meeting_id uuid PRIMARY KEY REFERENCES public.meetings(id) ON DELETE CASCADE,
+  recipient text,
+  sent_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.meeting_whatsapp_reminders ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.meeting_whatsapp_reminders FROM anon;
+GRANT SELECT ON public.meeting_whatsapp_reminders TO authenticated;
+DROP POLICY IF EXISTS meeting_wa_read ON public.meeting_whatsapp_reminders;
+CREATE POLICY meeting_wa_read ON public.meeting_whatsapp_reminders FOR SELECT TO authenticated
+  USING (public.has_role(auth.uid(), 'administrator') OR public.has_role(auth.uid(), 'team'));
+
+-- Reuniões de amanhã (agendadas, com link) de clientes que recebem pelo WhatsApp.
+CREATE OR REPLACE FUNCTION public.due_meeting_whatsapp(_key text, _today date DEFAULT NULL) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+DECLARE today date := coalesce(_today, (now() AT TIME ZONE 'America/Fortaleza')::date); out jsonb;
+BEGIN
+  IF _key IS NULL OR _key <> (SELECT value FROM rsm_private.app_settings WHERE key = 'reminder_key') THEN
+    RAISE EXCEPTION 'Chave inválida' USING ERRCODE = '42501';
+  END IF;
+  IF NOT coalesce((SELECT meeting_reminders_enabled FROM public.whatsapp_settings WHERE id = 1), false) THEN RETURN '[]'::jsonb; END IF;
+  SELECT coalesce(jsonb_agg(jsonb_build_object(
+      'meeting_id', m.id, 'client_name', cl.name, 'responsible', cl.responsible, 'phone', btrim(cl.whatsapp),
+      'meeting_date', m.meeting_date, 'meeting_time', m.meeting_time, 'meeting_url', m.meeting_url)), '[]'::jsonb)
+    INTO out
+  FROM public.meetings m
+  JOIN public.clients cl ON cl.id = m.client_id
+  WHERE m.meeting_date = today + 1 AND m.status = 'scheduled'
+    AND nullif(btrim(m.meeting_url), '') IS NOT NULL AND m.meeting_time IS NOT NULL
+    AND cl.status = 'active' AND NOT cl.churned AND NOT coalesce(cl.is_internal, false)
+    AND cl.notify_channel IN ('whatsapp', 'both') AND nullif(btrim(cl.whatsapp), '') IS NOT NULL
+    AND NOT EXISTS (SELECT 1 FROM public.meeting_whatsapp_reminders r WHERE r.meeting_id = m.id);
+  RETURN out;
+END $$;
+REVOKE ALL ON FUNCTION public.due_meeting_whatsapp(text, date) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.due_meeting_whatsapp(text, date) TO anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.log_meeting_whatsapp(_key text, _meeting_id uuid, _recipient text) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+BEGIN
+  IF _key IS NULL OR _key <> (SELECT value FROM rsm_private.app_settings WHERE key = 'reminder_key') THEN
+    RAISE EXCEPTION 'Chave inválida' USING ERRCODE = '42501';
+  END IF;
+  INSERT INTO public.meeting_whatsapp_reminders(meeting_id, recipient) VALUES (_meeting_id, left(_recipient, 200))
+  ON CONFLICT DO NOTHING;
+END $$;
+REVOKE ALL ON FUNCTION public.log_meeting_whatsapp(text, uuid, text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.log_meeting_whatsapp(text, uuid, text) TO anon, authenticated;

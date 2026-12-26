@@ -28,6 +28,7 @@ import { Route as AuthenticatedInicioIndexRouteImport } from './routes/_authenti
 import { Route as AuthenticatedFinanceiroIndexRouteImport } from './routes/_authenticated/financeiro.index'
 import { Route as AuthenticatedClientesIndexRouteImport } from './routes/_authenticated/clientes.index'
 import { Route as ApiWhatsappStatusRouteImport } from './routes/api/whatsapp/status'
+import { Route as ApiWhatsappMeetingInviteRouteImport } from './routes/api/whatsapp/meeting-invite'
 import { Route as ApiReportsSendEmailRouteImport } from './routes/api/reports/send-email'
 import { Route as ApiMetaAdsSyncRouteImport } from './routes/api/meta-ads/sync'
 import { Route as ApiMetaAdsConnectUrlRouteImport } from './routes/api/meta-ads/connect-url'
@@ -194,6 +195,12 @@ const ApiWhatsappStatusRoute = ApiWhatsappStatusRouteImport.update({
   path: '/api/whatsapp/status',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiWhatsappMeetingInviteRoute =
+  ApiWhatsappMeetingInviteRouteImport.update({
+    id: '/api/whatsapp/meeting-invite',
+    path: '/api/whatsapp/meeting-invite',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiReportsSendEmailRoute = ApiReportsSendEmailRouteImport.update({
   id: '/api/reports/send-email',
   path: '/api/reports/send-email',
@@ -614,6 +621,7 @@ export interface FileRoutesByFullPath {
   '/api/meta-ads/connect-url': typeof ApiMetaAdsConnectUrlRoute
   '/api/meta-ads/sync': typeof ApiMetaAdsSyncRoute
   '/api/reports/send-email': typeof ApiReportsSendEmailRoute
+  '/api/whatsapp/meeting-invite': typeof ApiWhatsappMeetingInviteRoute
   '/api/whatsapp/status': typeof ApiWhatsappStatusRoute
   '/clientes/': typeof AuthenticatedClientesIndexRoute
   '/financeiro/': typeof AuthenticatedFinanceiroIndexRoute
@@ -697,6 +705,7 @@ export interface FileRoutesByTo {
   '/api/meta-ads/connect-url': typeof ApiMetaAdsConnectUrlRoute
   '/api/meta-ads/sync': typeof ApiMetaAdsSyncRoute
   '/api/reports/send-email': typeof ApiReportsSendEmailRoute
+  '/api/whatsapp/meeting-invite': typeof ApiWhatsappMeetingInviteRoute
   '/api/whatsapp/status': typeof ApiWhatsappStatusRoute
   '/clientes': typeof AuthenticatedClientesIndexRoute
   '/financeiro': typeof AuthenticatedFinanceiroIndexRoute
@@ -783,6 +792,7 @@ export interface FileRoutesById {
   '/api/meta-ads/connect-url': typeof ApiMetaAdsConnectUrlRoute
   '/api/meta-ads/sync': typeof ApiMetaAdsSyncRoute
   '/api/reports/send-email': typeof ApiReportsSendEmailRoute
+  '/api/whatsapp/meeting-invite': typeof ApiWhatsappMeetingInviteRoute
   '/api/whatsapp/status': typeof ApiWhatsappStatusRoute
   '/_authenticated/clientes/': typeof AuthenticatedClientesIndexRoute
   '/_authenticated/financeiro/': typeof AuthenticatedFinanceiroIndexRoute
@@ -869,6 +879,7 @@ export interface FileRouteTypes {
     | '/api/meta-ads/connect-url'
     | '/api/meta-ads/sync'
     | '/api/reports/send-email'
+    | '/api/whatsapp/meeting-invite'
     | '/api/whatsapp/status'
     | '/clientes/'
     | '/financeiro/'
@@ -952,6 +963,7 @@ export interface FileRouteTypes {
     | '/api/meta-ads/connect-url'
     | '/api/meta-ads/sync'
     | '/api/reports/send-email'
+    | '/api/whatsapp/meeting-invite'
     | '/api/whatsapp/status'
     | '/clientes'
     | '/financeiro'
@@ -1037,6 +1049,7 @@ export interface FileRouteTypes {
     | '/api/meta-ads/connect-url'
     | '/api/meta-ads/sync'
     | '/api/reports/send-email'
+    | '/api/whatsapp/meeting-invite'
     | '/api/whatsapp/status'
     | '/_authenticated/clientes/'
     | '/_authenticated/financeiro/'
@@ -1092,6 +1105,7 @@ export interface RootRouteChildren {
   ApiMetaAdsConnectUrlRoute: typeof ApiMetaAdsConnectUrlRoute
   ApiMetaAdsSyncRoute: typeof ApiMetaAdsSyncRoute
   ApiReportsSendEmailRoute: typeof ApiReportsSendEmailRoute
+  ApiWhatsappMeetingInviteRoute: typeof ApiWhatsappMeetingInviteRoute
   ApiWhatsappStatusRoute: typeof ApiWhatsappStatusRoute
   ApiBillingAsaasFeesRoute: typeof ApiBillingAsaasFeesRoute
   ApiBillingAsaasPixRoute: typeof ApiBillingAsaasPixRoute
@@ -1236,6 +1250,13 @@ declare module '@tanstack/react-router' {
       path: '/api/whatsapp/status'
       fullPath: '/api/whatsapp/status'
       preLoaderRoute: typeof ApiWhatsappStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/whatsapp/meeting-invite': {
+      id: '/api/whatsapp/meeting-invite'
+      path: '/api/whatsapp/meeting-invite'
+      fullPath: '/api/whatsapp/meeting-invite'
+      preLoaderRoute: typeof ApiWhatsappMeetingInviteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/reports/send-email': {
@@ -1852,6 +1873,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMetaAdsConnectUrlRoute: ApiMetaAdsConnectUrlRoute,
   ApiMetaAdsSyncRoute: ApiMetaAdsSyncRoute,
   ApiReportsSendEmailRoute: ApiReportsSendEmailRoute,
+  ApiWhatsappMeetingInviteRoute: ApiWhatsappMeetingInviteRoute,
   ApiWhatsappStatusRoute: ApiWhatsappStatusRoute,
   ApiBillingAsaasFeesRoute: ApiBillingAsaasFeesRoute,
   ApiBillingAsaasPixRoute: ApiBillingAsaasPixRoute,

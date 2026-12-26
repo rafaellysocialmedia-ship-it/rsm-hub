@@ -1,6 +1,7 @@
 import { EmptyState } from "@/components/empty-state";
 import { CardsSkeleton, GridSkeleton, ListSkeleton } from "@/components/skeletons";
 import { useState } from "react";
+import { MeetingInviteButton } from "@/components/whatsapp/meeting-invite-button";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Activity, HeartPulse, ListChecks, MessageCircle, MessageSquare, Plus, RefreshCw, ShieldCheck, UserX } from "lucide-react";
@@ -311,6 +312,7 @@ export function RetentionWorkspace({ clientId }: { clientId?: string }) {
                         Agendar reunião
                       </Link>
                     </Button>
+                    <MeetingInviteButton clientId={a.client_id} clientName={a.name} />
                     <Button size="sm" variant="outline" asChild>
                       <Link
                         to="/clientes/$clientId"

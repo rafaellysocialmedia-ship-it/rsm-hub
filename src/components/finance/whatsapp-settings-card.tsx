@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useBillingSettings } from "@/hooks/use-finance";
-import { WA_TEMPLATES, type WaTemplateName } from "@/lib/whatsapp-templates";
+import { DEFAULT_BOOKING_URL, WA_TEMPLATES, type WaTemplateName } from "@/lib/whatsapp-templates";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -29,6 +29,8 @@ const STATUS_LABEL: Record<string, { label: string; tone: "ok" | "wait" | "bad" 
   PAUSED: { label: "Pausado", tone: "bad" },
   DISABLED: { label: "Desativado", tone: "bad" },
 };
+
+const byNameOf = (s?: Status) => new Map((s?.templates ?? []).map((t) => [t.name, t.status]));
 
 /** Configurações › Financeiro: WhatsApp oficial do RSM (situação, modelos, chave das cobranças e teste). */
 export function WhatsAppSettingsCard({ canEdit, isAdmin }: { canEdit: boolean; isAdmin: boolean }) {
@@ -64,6 +66,31 @@ export function WhatsAppSettingsCard({ canEdit, isAdmin }: { canEdit: boolean; i
     },
     onError: (e: Error) => toast.error(e.message),
   });
+
+  const waSettings = useQuery({
+    queryKey: ["whatsapp-settings"],
+    queryFn: async () => {
+      const { data } = await supabase.from("whatsapp_settings" as never).select("booking_url, meeting_reminders_enabled").eq("id", 1).maybeSingle();
+      return (data as { booking_url: string | null; meeting_reminders_enabled: boolean } | null) ?? null;
+    },
+  });
+  const [booking, setBooking] = useState(DEFAULT_BOOKING_URL);
+  useEffect(() => {
+    if (waSettings.data?.booking_url) setBooking(waSettings.data.booking_url);
+  }, [waSettings.data]);
+  const saveWa = useMutation({
+    mutationFn: async (patch: { booking_url?: string; meeting_reminders_enabled?: boolean }) => {
+      if (patch.booking_url !== undefined && !/^https:\/\/\S+$/.test(patch.booking_url)) throw new Error("Cole um link começando com https://");
+      const { error } = await supabase.from("whatsapp_settings" as never).update({ ...patch, updated_at: new Date().toISOString() } as never).eq("id", 1);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["whatsapp-settings"] });
+      toast.success("WhatsApp salvo");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  const meetingApproved = byNameOf(status.data).get("rsm_reuniao_lembrete") === "APPROVED";
 
   const [to, setTo] = useState("");
   const [tpl, setTpl] = useState<WaTemplateName>("rsm_cobranca_dia");
@@ -145,6 +172,38 @@ export function WhatsAppSettingsCard({ canEdit, isAdmin }: { canEdit: boolean; i
         </label>
         {isAdmin && s?.configured && !allApproved && !enabled && (
           <p className="text-xs text-muted-foreground">A chave libera quando os 3 modelos de cobrança estiverem aprovados pela Meta.</p>
+        )}
+
+        {isAdmin && (
+          <div className="space-y-3 rounded-md border p-3">
+            <p className="font-medium">Reuniões de acompanhamento</p>
+            <div className="space-y-1.5">
+              <Label htmlFor="wa-booking">Link de agendamento</Label>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Input id="wa-booking" value={booking} onChange={(e) => setBooking(e.target.value)} />
+                <Button
+                  variant="outline"
+                  onClick={() => saveWa.mutate({ booking_url: booking.trim() })}
+                  disabled={saveWa.isPending || booking.trim() === (waSettings.data?.booking_url ?? "")}
+                >
+                  Salvar link
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground">Vai no convite “Convidar pelo WhatsApp” (ficha do cliente › Reuniões e Retenção).</p>
+            </div>
+            <label className="flex items-center justify-between gap-3">
+              <span>
+                <span className="block">Lembrete no dia anterior</span>
+                <span className="text-xs text-muted-foreground">Para reuniões agendadas com horário e link, de clientes que recebem pelo WhatsApp.</span>
+              </span>
+              <Switch
+                checked={!!waSettings.data?.meeting_reminders_enabled}
+                disabled={saveWa.isPending || (!waSettings.data?.meeting_reminders_enabled && (!s?.configured || !meetingApproved))}
+                onCheckedChange={(v) => saveWa.mutate({ meeting_reminders_enabled: v })}
+                aria-label="Lembrete de reunião no dia anterior"
+              />
+            </label>
+          </div>
         )}
 
         {isAdmin && s?.configured && (

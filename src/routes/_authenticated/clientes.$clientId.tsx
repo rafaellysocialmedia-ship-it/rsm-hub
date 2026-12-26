@@ -6,6 +6,7 @@ import { Deliveries } from "@/components/workspace/deliveries";
 import { toast } from "sonner";
 import { InstagramConnectionCard } from "@/components/instagram/instagram-connection";
 import { FacebookPageCard } from "@/components/instagram/facebook-page-card";
+import { MeetingInviteButton } from "@/components/whatsapp/meeting-invite-button";
 import { ClientResultsSummary } from "@/components/instagram/client-results-summary";
 import { ClientCalendarPage } from "@/components/workspace/client-calendar";
 import { ClientPortal } from "@/components/workspace/client-approvals";
@@ -615,7 +616,12 @@ function ClientMasterPage() {
           <h3 className="text-base font-medium">Arquivos de relatórios</h3>
           <AccountFiles clientId={client.id} reportsOnly />
         </TabsContent>
-        <TabsContent value="meetings" className="mt-0">
+        <TabsContent value="meetings" className="mt-0 space-y-3">
+          {(isAdmin || level("reunioes") >= 2) && !client.churned && (
+            <div className="flex justify-end">
+              <MeetingInviteButton clientId={client.id} clientName={client.name} />
+            </div>
+          )}
           <AccountMeetings
             clientId={client.id}
             clientName={client.name}
