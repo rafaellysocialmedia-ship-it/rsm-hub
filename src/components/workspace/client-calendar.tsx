@@ -27,7 +27,7 @@ import { PostNetworkBadges } from "@/components/posts/post-network-badges";
 import { QueryState } from "./account-panels";
 import { statusMeta, postNetworks, POST_STATUS, matchesStageFilter, type Post } from "@/lib/posts";
 import { PostBadges } from "@/components/posts/post-badges";
-import { PostFormatBadge, PostFormatLegend } from "@/components/posts/post-format-badge";
+import { PostFormatBadge, PostFormatLegend, formatStyle } from "@/components/posts/post-format-badge";
 import { ProfileGrid } from "./profile-grid";
 export function ClientCalendarPage({
   clientId,
@@ -167,7 +167,7 @@ export function ClientCalendarPage({
         setDragging(null);
         setDestination(null);
       }}
-      className={`group min-w-0 select-none rounded-lg border bg-card ${extraPostIds?.has(p.id) ? "border-amber-500/60 bg-amber-500/[0.06]" : "border-border/70"} ${view === "month" && !modal ? "p-1.5" : density === "compact" && !modal ? "p-2" : "p-2.5"} shadow-none transition-colors hover:border-brand-accent/70 ${dragging?.id === p.id ? "opacity-50 ring-2 ring-brand-accent" : ""}`}
+      className={`group min-w-0 select-none rounded-lg border border-l-[3px] bg-card ${formatStyle(p.format)?.edge ?? ""} ${extraPostIds?.has(p.id) ? "border-amber-500/60 bg-amber-500/[0.06]" : "border-border/70"} ${view === "month" && !modal ? "p-1.5" : density === "compact" && !modal ? "p-2" : "p-2.5"} shadow-none transition-colors hover:border-brand-accent/70 ${dragging?.id === p.id ? "opacity-50 ring-2 ring-brand-accent" : ""}`}
     >
       <button
         type="button"
