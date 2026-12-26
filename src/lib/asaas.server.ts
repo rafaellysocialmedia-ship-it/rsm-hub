@@ -75,6 +75,10 @@ export async function createCustomer(c: { name: string; cnpj: string | null; ema
 
 export type AsaasPayment = { id: string; invoiceUrl?: string; status?: string; value?: number; dueDate?: string };
 
+/** Multa e juros de toda cobrança nova (25/12/2026): 2% de multa e 1% de juros ao mês após o vencimento. */
+export const LATE_FINE_PERCENT = 2;
+export const LATE_INTEREST_PERCENT_MONTH = 1;
+
 /** Cobrança com o cliente escolhendo a forma (Pix ou cartão) na página do app / do Asaas. */
 export function createPayment(p: { customer: string; value: number; dueDate: string; description: string; chargeId: string }) {
   return call<AsaasPayment>("/payments", {
@@ -86,6 +90,8 @@ export function createPayment(p: { customer: string; value: number; dueDate: str
       dueDate: p.dueDate,
       description: p.description.slice(0, 500),
       externalReference: p.chargeId,
+      fine: { value: LATE_FINE_PERCENT, type: "PERCENTAGE" },
+      interest: { value: LATE_INTEREST_PERCENT_MONTH },
     },
   });
 }
