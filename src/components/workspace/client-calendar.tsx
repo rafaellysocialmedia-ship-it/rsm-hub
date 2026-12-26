@@ -183,6 +183,7 @@ export function ClientCalendarPage({
         {view === "month" && !modal ? (
           <div className="min-w-0 space-y-1">
             <div className="flex min-w-0 items-center gap-1.5">
+              <PostFormatBadge format={p.format} size="xs" iconOnly />
               {p.scheduled_time && (
                 <span className="shrink-0 text-[10px] font-semibold tabular-nums text-brand">
                   {p.scheduled_time.slice(0, 5)}
