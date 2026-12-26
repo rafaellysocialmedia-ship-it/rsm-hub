@@ -5,6 +5,7 @@ import { ClientSwitcher } from "@/components/navigation/client-switcher";
 import { Deliveries } from "@/components/workspace/deliveries";
 import { toast } from "sonner";
 import { InstagramConnectionCard } from "@/components/instagram/instagram-connection";
+import { FacebookPageCard } from "@/components/instagram/facebook-page-card";
 import { ClientResultsSummary } from "@/components/instagram/client-results-summary";
 import { ClientCalendarPage } from "@/components/workspace/client-calendar";
 import { ClientPortal } from "@/components/workspace/client-approvals";
@@ -109,11 +110,13 @@ export const Route = createFileRoute("/_authenticated/clientes/$clientId")({
   },
   validateSearch: (
     search: Record<string, unknown>,
-  ): { tab?: string; secao?: string; ig?: string; motivo?: string } => ({
+  ): { tab?: string; secao?: string; ig?: string; motivo?: string; fb?: string; fbstate?: string } => ({
     tab: typeof search.tab === "string" ? search.tab : undefined,
     secao: typeof search.secao === "string" ? search.secao : undefined,
     ig: typeof search.ig === "string" ? search.ig : undefined,
     motivo: typeof search.motivo === "string" ? search.motivo : undefined,
+    fb: typeof search.fb === "string" ? search.fb : undefined,
+    fbstate: typeof search.fbstate === "string" ? search.fbstate : undefined,
   }),
   head: () => ({
     meta: [
@@ -224,7 +227,7 @@ function ClientMasterPage() {
   const canEdit = hasRole("administrator") || hasRole("team");
   const isAdmin = hasRole("administrator");
   const viewAs = useStartViewAs();
-  const { tab: requestedTab, secao, ig: igResult, motivo: igReason } = Route.useSearch();
+  const { tab: requestedTab, secao, ig: igResult, motivo: igReason, fb: fbResult, fbstate: fbState } = Route.useSearch();
   const navigate = Route.useNavigate();
   // Compatibilidade com links antigos: ?tab=settings&secao=integrations, ?tab=documents…
   const tab =
@@ -635,6 +638,7 @@ function ClientMasterPage() {
         </TabsContent>
         <TabsContent value="integrations" className="mt-0 space-y-4">
           <InstagramConnectionCard clientId={client.id} clientName={client.name} igResult={igResult} igReason={igReason} />
+          <FacebookPageCard clientId={client.id} fbResult={fbResult} fbReason={igReason} fbState={fbState} />
           <IntegrationsTab clientId={client.id} />
         </TabsContent>
         <TabsContent value="contacts" className="mt-0">

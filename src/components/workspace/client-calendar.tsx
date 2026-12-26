@@ -27,6 +27,7 @@ import { PostNetworkBadges } from "@/components/posts/post-network-badges";
 import { QueryState } from "./account-panels";
 import { statusMeta, postNetworks, POST_STATUS, matchesStageFilter, type Post } from "@/lib/posts";
 import { PostBadges } from "@/components/posts/post-badges";
+import { PostFormatBadge, PostFormatLegend } from "@/components/posts/post-format-badge";
 import { ProfileGrid } from "./profile-grid";
 export function ClientCalendarPage({
   clientId,
@@ -275,14 +276,7 @@ export function ClientCalendarPage({
                 maxVisible={view === "month" && !modal ? 2 : undefined}
               />
               <span className="mx-0.5 h-4 w-px shrink-0 bg-border" aria-hidden="true" />
-              {p.format && (
-                <span
-                  className="inline-flex min-w-0 max-w-full truncate rounded-full bg-brand-accent/10 px-2 py-0.5 text-[10px] font-semibold text-brand-accent"
-                  title={p.format}
-                >
-                  {p.format}
-                </span>
-              )}
+              <PostFormatBadge format={p.format} />
               <span
                 className={`inline-flex min-w-0 max-w-full items-center truncate rounded-full border px-2 py-0.5 text-[10px] font-semibold ${statusMeta(p.status).tone}`}
                 title={statusMeta(p.status).label}
@@ -624,6 +618,7 @@ export function ClientCalendarPage({
           />
         </div>
       )}
+      {view !== "profile" && <PostFormatLegend formats={all.map((p) => p.format ?? "")} />}
       {dragging && (
         <p role="status" className="text-xs text-brand">
           Solte em um dia ou nas setas para mover ao período anterior/seguinte. O horário será

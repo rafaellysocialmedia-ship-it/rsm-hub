@@ -32,6 +32,7 @@ import { PostNetworkBadges } from "@/components/posts/post-network-badges";
 import { CommemorativeDatesDialog } from "@/components/posts/commemorative-dates-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import { PostFormatBadge } from "@/components/posts/post-format-badge";
 
 type CommemorativeDate = {
   id: string;
@@ -284,7 +285,7 @@ const DayCell = memo(function DayCell({
                       {client && <span className="rounded bg-primary/10 px-1.5 py-0.5 text-primary">{client}</span>}
                       <span className={cn("rounded border px-1.5 py-0.5", meta.tone)}>{meta.label}</span>
                       <PostBadges post={p} />
-                      {p.format && <span className="rounded bg-muted px-1.5 py-0.5">{p.format}</span>}
+                      <PostFormatBadge format={p.format} />
                       <PostNetworkBadges networks={postNetworks(p)} />
                     </div>
                   </div>
@@ -322,7 +323,7 @@ const CalendarEvent = memo(function CalendarEvent({ post, clientMap, onOpen }: {
       </div>
       <div className="flex items-center gap-1 truncate opacity-80">
         <PostNetworkBadges networks={postNetworks(post)} compact />
-        {post.format && <span className="rounded bg-background/60 px-1 text-[9px] font-medium">{post.format}</span>}
+        <PostFormatBadge format={post.format} size="xs" />
         <PostBadges post={post} size="xs" />
         {post.client_id && clientMap.get(post.client_id) && (
           <span className="truncate">{clientMap.get(post.client_id)}</span>

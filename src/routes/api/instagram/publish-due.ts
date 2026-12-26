@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { Budget, decryptToken, igConfigured, IgError } from "@/lib/instagram.server";
+import { fbPagesConfigured, friendlyFbError, planFacebook, publishToPage } from "@/lib/facebook-pages.server";
 import {
   buildCaption,
   containerStatus,
@@ -27,6 +28,18 @@ type Item = {
   files: { path: string; mime: string | null }[];
 };
 
+type FbItem = {
+  post_id: string;
+  client_id: string;
+  format: string | null;
+  caption: string | null;
+  hashtags: string | null;
+  approved: boolean;
+  page_id: string | null;
+  token_enc: string | null;
+  files: { path: string; mime: string | null }[];
+};
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
@@ -41,13 +54,14 @@ export const Route = createFileRoute("/api/instagram/publish-due")({
         const body = (await request.json().catch(() => ({}))) as { key?: string };
         const { data: ok } = await supabaseAdmin.rpc("ig_publish_check_key" as never, { _key: body.key ?? "" } as never);
         if (!ok) return new Response("Forbidden", { status: 403 });
-        if (!igConfigured()) return json({ skipped: "not_configured" });
-
-        const { data, error } = await supabaseAdmin.rpc("ig_publish_claim" as never, { _limit: 4 } as never);
-        if (error) return json({ error: error.message }, 500);
-        const items = (data as unknown as Item[]) ?? [];
         const budget = new Budget(40);
         const results: { post_id: string; result: string }[] = [];
+        let items: Item[] = [];
+        if (igConfigured()) {
+          const { data, error } = await supabaseAdmin.rpc("ig_publish_claim" as never, { _limit: 4 } as never);
+          if (error) return json({ error: error.message }, 500);
+          items = (data as unknown as Item[]) ?? [];
+        }
 
         const finish = async (id: string, okFlag: boolean, mediaId: string | null, permalink: string | null, err: string | null) => {
           await supabaseAdmin.rpc("ig_publish_result" as never, {
@@ -122,6 +136,37 @@ export const Route = createFileRoute("/api/instagram/publish-due")({
             await finish(it.post_id, true, pub.mediaId, pub.permalink, null);
           } catch (e) {
             await finish(it.post_id, false, null, null, e instanceof IgError ? friendlyIgError(e) : (e as Error).message);
+          }
+        }
+        // Página do Facebook (depois do Instagram, na mesma rodada)
+        if (fbPagesConfigured()) {
+          const { data: fbData, error: fbErr } = await supabaseAdmin.rpc("fb_publish_claim" as never, { _limit: 4 } as never);
+          if (fbErr) console.error("fb publish: claim", fbErr.message);
+          for (const it of ((fbData as unknown as FbItem[]) ?? [])) {
+            const done = async (okFlag: boolean, id: string | null, link: string | null, err: string | null) => {
+              await supabaseAdmin.rpc("fb_publish_result" as never, {
+                _post_id: it.post_id, _ok: okFlag, _fb_post_id: id, _permalink: link, _error: err,
+              } as never);
+              results.push({ post_id: it.post_id, result: okFlag ? "fb published" : `fb failed: ${err}` });
+            };
+            try {
+              if (!it.approved) throw new Error("O post está Agendado, mas esta versão não foi aprovada pelo cliente nem agendada por uma administradora.");
+              if (!it.token_enc || !it.page_id) throw new Error("A Página do Facebook do cliente não está conectada. Reconecte na ficha do cliente.");
+              const kind = planFacebook(it.format, it.files.map((f) => ({ mime: f.mime ?? "" })));
+              const files: { url: string; mime: string }[] = [];
+              for (const f of it.files) {
+                const { data: s, error: se } = await supabaseAdmin.storage.from("post-files").createSignedUrl(f.path, 3600);
+                if (se || !s) throw new Error("Não foi possível preparar o arquivo do post para o Facebook.");
+                files.push({ url: s.signedUrl, mime: f.mime ?? "" });
+              }
+              const token = await decryptToken(it.token_enc);
+              const r = await publishToPage(it.page_id, token, kind, files, buildCaption(it.caption, it.hashtags), budget);
+              await done(true, r.id, r.permalink, null);
+            } catch (e) {
+              if (e instanceof IgError && e.code === 190)
+                await supabaseAdmin.rpc("fb_mark_page_error" as never, { _client_id: it.client_id, _error: e.message } as never);
+              await done(false, null, null, friendlyFbError(e));
+            }
           }
         }
         return json({ processed: results.length, results });
