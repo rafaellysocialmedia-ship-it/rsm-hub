@@ -131,6 +131,16 @@ const EMPTY: Partial<Post> = {
   status: "idea",
 } as Partial<Post>;
 
+/** Vazio é vazio: null, "", undefined e a legenda vazia do editor ("<p></p>") contam como a mesma coisa. */
+const draftValue = (v: unknown) =>
+  v === undefined || v === null || v === "" || v === "<p></p>" ? null : JSON.stringify(v);
+/** Compara rascunho e versão salva campo a campo (a ordem dos campos não importa). */
+function sameDraft(a: Partial<Post>, b: Partial<Post>) {
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]) as Set<keyof Post>;
+  for (const k of keys) if (draftValue(a[k]) !== draftValue(b[k])) return false;
+  return true;
+}
+
 export function PostEditorSheet({
   open,
   onOpenChange,
@@ -168,7 +178,7 @@ export function PostEditorSheet({
   const dirty =
     !!newComment.trim() ||
     !!editingCommentId ||
-    JSON.stringify(form) !== JSON.stringify(baseline.current) ||
+    !sameDraft(form, baseline.current) ||
     JSON.stringify(recurrence) !==
       JSON.stringify(baseline.current.recurrence ?? { frequency: "none" });
   const request = (action: () => void) => {
