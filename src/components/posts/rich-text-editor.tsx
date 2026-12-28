@@ -58,7 +58,8 @@ export function RichTextEditor({
       editor.commands.setContent(value || "", { emitUpdate: false });
   }, [editor, value]);
   useEffect(() => {
-    editor?.setEditable(!disabled);
+    // false = não dispara "update": ligar/desligar a edição não é uma alteração do texto
+    editor?.setEditable(!disabled, false);
   }, [editor, disabled]);
   if (!editor) return null;
 
